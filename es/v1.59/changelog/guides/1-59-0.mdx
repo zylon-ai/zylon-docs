@@ -1,0 +1,331 @@
+---
+title: "Actualizar a 1.59"
+description: "Pasos para actualizar tu instalación de Zylon a la versión 1.59."
+---
+
+import ApiMigrationWarning from "/snippets/v1.59/es/api-migration-warning.mdx";
+
+<Warning>
+  **Se requiere Zylon CLI versión 2.12.0 o posterior.** Los comandos usados en esta guía no están disponibles en versiones anteriores de la CLI.
+</Warning>
+
+<ApiMigrationWarning />
+
+## Qué cambia
+
+1.59 introduce un endurecimiento de seguridad significativo para el clúster:
+
+- **Políticas de Red (Network Policies)**: Se aplican NetworkPolicies de Kubernetes para restringir el tráfico entre pods por defecto.
+- **Alertas bajo Escalación**: Las alertas críticas se escalan automáticamente a través de los canales de notificación configurados.
+- **Usuarios No-Root**: Todos los contenedores ahora se ejecutan como usuarios no-root con capacidades eliminadas (dropped capabilities).
+- **Credenciales Rotadas**: Todas las credenciales de infraestructura se generan frescas en la instalación y pueden rotarse en cualquier momento.
+
+### Paso requerido después de la instalación
+
+Después de instalar 1.59 y una vez que todos los pods estén listos, **debes** ejecutar el comando de rotación de credenciales:
+
+```bash
+sudo zylon-cli rotate-passwords
+```
+
+Esto rota todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores fuertes nuevos y realiza un reinicio progresivo (rolling restart) de todos los pods consumidores para que se reconecten con las nuevas credenciales.
+
+<Info>
+  Es normal que la instalación normal deje algunos pods en estado `0/1` (no listos). El comando `rotate-passwords` eliminará y recreará los pods consumidores con las nuevas credenciales, tras lo cual todos los pods deberían estar listos.
+</Info>
+
+## Cómo actualizar
+
+<Info>
+  Si necesitas ayuda, [abre un ticket de soporte](https://zylonsupport.zendesk.com/hc/en-us/requests/new?tf_subject=1.59+Upgrade+Help) y nuestro equipo de ingeniería te asistirá.
+</Info>
+
+### Paso 1: Instalar 1.59
+
+Sigue los pasos para tu tipo de instalación.
+
+<Tabs>
+  <Tab title="Online">
+
+    <Steps>
+      <Step title="Actualizar la CLI (requerido)">
+        ```bash
+        sudo zylon-cli self-update
+        ```
+
+        Si el comando falla o la versión no cambia, ejecuta el instalador alternativo:
+
+        ```bash
+        curl -sL get.zylon.ai | sudo -E bash
+        ```
+
+        ```bash
+        sudo zylon-cli version  # Debe mostrar 2.12.0 o posterior
+        ```
+      </Step>
+      <Step title="Descargar el controlador NVIDIA (si actualizas desde < 1.58)">
+        Si estás actualizando desde una versión anterior a 1.58, descarga el controlador NVIDIA usado por 1.59:
+
+        ```bash
+        sudo zylon-cli download 1.59.0 --drivers
+        ```
+      </Step>
+      <Step title="Instalar 1.59">
+        ```bash
+        sudo zylon-cli list-versions
+        sudo zylon-cli install 1.59.0
+        ```
+      </Step>
+    </Steps>
+
+    Para detalles completos del entorno y solución de problemas, consulta la [guía de actualización online](/es/v1.59/operator-manual/installation/online#updating-zylon).
+
+  </Tab>
+  <Tab title="Semi-Airgap">
+
+    <Steps>
+      <Step title="Actualizar la CLI (requerido)">
+        ```bash
+        sudo zylon-cli self-update
+        ```
+
+        Si el comando falla o la versión no cambia, ejecuta el instalador alternativo:
+
+        ```bash
+        curl -sL get.zylon.ai | sudo -E bash
+        ```
+
+        ```bash
+        sudo zylon-cli version  # Debe mostrar 2.12.0 o posterior
+        ```
+      </Step>
+      <Step title="Reactivar acceso a internet">
+        Permite temporalmente operaciones online en tu configuración y aplícala:
+
+        ```yaml
+        airgap:
+          offlineOperation: false
+        ```
+
+        ```bash
+        sudo zylon-cli sync
+        ```
+      </Step>
+      <Step title="Verificar conectividad">
+        ```bash
+        sudo zylon-cli preflight --network -v
+        ```
+      </Step>
+      <Step title="Descargar el controlador NVIDIA (si actualizas desde < 1.58)">
+        Si estás actualizando desde una versión anterior a 1.58:
+
+        ```bash
+        sudo zylon-cli download 1.59.0 --drivers
+        ```
+      </Step>
+      <Step title="Instalar 1.59">
+        ```bash
+        sudo zylon-cli list-versions
+        sudo zylon-cli install 1.59.0
+        ```
+      </Step>
+      <Step title="Reactivar modo offline">
+        ```yaml
+        airgap:
+          offlineOperation: true
+        ```
+
+        ```bash
+        sudo zylon-cli sync
+        ```
+      </Step>
+    </Steps>
+
+    Para orientación sobre redes y proxy, consulta la [guía de actualización semi-airgap](/es/v1.59/operator-manual/installation/semi-airgap#updating-zylon).
+
+  </Tab>
+  <Tab title="Full Airgap">
+
+    Estos pasos se ejecutan en dos máquinas: una con conexión a internet para descargar, y la máquina objetivo offline.
+
+    <Steps>
+      <Step title="Máquina online: actualizar la CLI (requerido)">
+        ```bash
+        sudo zylon-cli self-update
+        ```
+
+        Si el comando falla o la versión no cambia, ejecuta el instalador alternativo:
+
+        ```bash
+        curl -sL get.zylon.ai | sudo -E bash
+        ```
+
+        ```bash
+        sudo zylon-cli version  # Debe mostrar 2.12.0 o posterior
+        ```
+      </Step>
+      <Step title="Máquina online: preparar paquete de transferencia de la CLI">
+        ```bash
+        sudo tar -czf zylon-update.tar.gz \
+          /usr/local/bin/zylon-cli \
+          /usr/local/bin/zylon-forge-cli
+        ```
+      </Step>
+      <Step title="Máquina online: descargar y exportar modelos (si se necesitan)">
+        ```bash
+        sudo zylon-cli models download --no-install NOMBRE_MODELO
+        sudo zylon-cli models export
+        ```
+      </Step>
+      <Step title="Máquina online: exportar el paquete de plataforma 1.59">
+        ```bash
+        sudo zylon-cli list-versions
+
+        # Usa --from si tu versión actual es conocida (paquete más pequeño)
+        sudo zylon-cli export 1.59.0 --from VERSION_ACTUAL
+
+        # De lo contrario exporta un paquete completo
+        sudo zylon-cli export 1.59.0
+        ```
+      </Step>
+      <Step title="Transferir artefactos a la máquina offline">
+        Mueve los archivos requeridos a través de tu medio de transferencia:
+
+        - `zylon-*.tar`
+        - `zylon-update.tar.gz`
+        - `zylon-models-<timestamp>.tar` (si aplica). Colócalo en su propia carpeta en la máquina offline, como `/tmp/models`, para que no sea recogido por `zylon-cli import zylon-*.tar`.
+      </Step>
+      <Step title="Máquina offline: extraer paquete de transferencia de la CLI">
+        ```bash
+        cd /tmp
+        sudo tar -xzf zylon-update.tar.gz -C /
+        sudo chmod +x /usr/local/bin/zylon-cli /usr/local/bin/zylon-forge-cli
+        sudo zylon-cli version  # Debe mostrar 2.12.0 o posterior
+        ```
+      </Step>
+      <Step title="Máquina offline: importar modelos (si se necesitan)">
+        ```bash
+        cd /tmp/models
+        sudo zylon-cli models import zylon-models-<timestamp>.tar
+        sudo zylon-cli models download --offline
+        sudo zylon-cli models list --installed
+        ```
+      </Step>
+      <Step title="Máquina offline: importar el paquete">
+        ```bash
+        # Importar el paquete de Zylon y verificar que la nueva versión está disponible
+        sudo zylon-cli import zylon-*.tar
+        sudo zylon-cli list-versions --offline
+        ```
+      </Step>
+      <Step title="Máquina offline: instalar 1.59">
+        ```bash
+        sudo zylon-cli install 1.59.0 --airgap
+        ```
+      </Step>
+    </Steps>
+
+    Para detalles sobre paquetes diferenciales y orientación de transferencia, consulta la [guía de actualización full-airgap](/es/v1.59/operator-manual/installation/airgap#updating-zylon).
+
+  </Tab>
+</Tabs>
+
+### Paso 2: Esperar a que los pods estén listos
+
+Espera hasta que cada pod en el namespace `zylon` muestre todos sus contenedores listos (por ejemplo `1/1`) y `Running` (o `Completed` para jobs). **Nota: Es normal que algunos pods muestren `0/1` inmediatamente después de la instalación** — esto es esperado y se resolverá después del paso de rotación de credenciales.
+
+```bash
+watch sudo kubectl get pods -n zylon
+```
+
+### Paso 3: Rotar credenciales (requerido)
+
+Una vez que todos los pods que *puedan* estar listos lo estén, ejecuta el comando de rotación de credenciales. Este es un paso **obligatorio** para 1.59.
+
+```bash
+sudo zylon-cli rotate-passwords
+```
+
+Salida esperada:
+
+```text
+2026/12/01 08:45:38 The following generated credentials will be rotated to fresh strong values:
+2026/12/01 08:45:38   • postgres       Postgres superuser (live ALTER USER)
+2026/12/01 08:45:38   • postgres-backend Postgres backend role (ALTER ROLE)
+2026/12/01 08:45:38   • postgres-gpt    Postgres gpt role (ALTER ROLE)
+2026/12/01 08:45:38   • postgres-n8n    Postgres n8n role (ALTER ROLE)
+2026/12/01 08:45:38   • rabbitmq       RabbitMQ user (live rabbitmqctl)
+2026/12/01 08:45:38   • redis          Redis (live CONFIG SET requirepass)
+2026/12/01 08:45:38   • s3fs           MinIO s3fs sub-user (live mc admin user)
+2026/12/01 08:45:38   • app            MinIO app sub-user (live mc admin user)
+2026/12/01 08:45:38   • flower         Flower basic-auth (applied on restart)
+2026/12/01 08:45:38   • minio          MinIO root (applied on restart)
+2026/12/01 08:45:38   • opensandbox    OpenSandbox API key (config.toml rewrite + restart)
+
+After rotating, all Deployments and DaemonSets in "zylon" (and opensandbox-server in "opensandbox") will be
+rolling-restarted so every consumer reconnects. The data store StatefulSets are updated in
+place and are NOT restarted. Expect a brief rolling unavailability of application pods.
+2026/12/01 08:45:46   ✓ postgres       rotated
+2026/12/01 08:45:48   ✓ postgres-backend rotated (+1 consumer copies)
+2026/12/01 08:45:50   ✓ postgres-gpt    rotated (+1 consumer copies)
+2026/12/01 08:45:52   ✓ postgres-n8n    rotated (+1 consumer copies)
+2026/12/01 08:45:57   ✓ rabbitmq       rotated (+2 consumer copies)
+2026/12/01 08:45:59   ✓ redis          rotated (+2 consumer copies)
+2026/12/01 08:46:02   ✓ s3fs           rotated
+2026/12/01 08:46:05   ✓ app            rotated (+2 consumer copies)
+2026/12/01 08:46:07   ✓ flower         rotated (+1 consumer copies)
+2026/12/01 08:46:07   ✓ minio          rotated
+2026/12/01 08:46:09   ✓ opensandbox    rotated (+1 consumer copies)
+
+Deleting consumer pods (Deployments + DaemonSets) for a clean credential cutover...
+2026/12/01 08:46:14   deleted 31 consumer pod(s) in "zylon"
+2026/12/01 08:46:22   deleted 5 consumer pod(s) in "opensandbox"
+Waiting for consumers to come back up with the new credentials...
+2026/12/01 08:48:23   all pods in "zylon" are ready
+
+Verifying each store accepts its new credential (login health check)...
+2026/12/01 08:48:24   ✓ postgres       login OK with the new credential
+2026/12/01 08:48:25   ✓ postgres-backend login OK with the new credential
+2026/12/01 08:48:26   ✓ postgres-gpt    login OK with the new credential
+2026/12/01 08:48:27   ✓ postgres-n8n    login OK with the new credential
+2026/12/01 08:48:30   ✓ rabbitmq       login OK with the new credential
+2026/12/01 08:48:31   ✓ redis          login OK with the new credential
+2026/12/01 08:48:33   ✓ s3fs           login OK with the new credential
+2026/12/01 08:48:34   ✓ app            login OK with the new credential
+2026/12/01 08:48:34   • flower         no direct login probe; health = consumer pods ready (rollout above)
+2026/12/01 08:48:35   ✓ minio          login OK with the new credential
+2026/12/01 08:48:37   ✓ opensandbox    login OK with the new credential
+
+✓ Credential rotation complete; all probed logins succeeded.
+```
+
+### Paso 4: Verificar que todos los pods estén corriendo
+
+Después de que la rotación complete, verifica que todos los pods estén listos:
+
+```bash
+sudo kubectl get pods -n zylon
+```
+
+Todos los pods deberían mostrar ahora `1/1` (o `2/2`, etc.) y `Running`.
+
+## Solución de problemas
+
+<AccordionGroup>
+  <Accordion title="rotate-passwords falla o se queda colgado">
+    Si el comando falla, revisa los logs de los pods afectados. Problemas comunes:
+    - **Políticas de red bloqueando conectividad**: Asegúrate de que el plugin CNI soporte NetworkPolicies (Calico, Cilium, etc.)
+    - **StatefulSet no se actualiza**: Los almacenes de datos (Postgres, Redis, RabbitMQ, MinIO) son StatefulSets y se actualizan en su lugar sin reiniciar. Si un almacén no acepta la nueva credencial, revisa sus logs.
+    - **Pods consumidores no vuelven a subir**: El comando espera a que todos los Deployments y DaemonSets hagan rollout. Si un pod se queda atascado, descríbelo para ver eventos.
+  </Accordion>
+  <Accordion title="Algunos pods permanecen en 0/1 después de la rotación">
+    Espera unos minutos más — los despliegues grandes pueden tardar más en hacer rollout. Si permanecen atascados:
+    ```bash
+    sudo kubectl describe pod <nombre-pod> -n zylon
+    ```
+    Revisa errores de descarga de imagen, restricciones de recursos, o descartes por NetworkPolicy.
+  </Accordion>
+  <Accordion title="Comando rotate-passwords no encontrado">
+    Asegúrate de estar ejecutando Zylon CLI **2.12.0 o posterior**. Ejecuta `sudo zylon-cli self-update` y verifica con `sudo zylon-cli version`.
+  </Accordion>
+</AccordionGroup>

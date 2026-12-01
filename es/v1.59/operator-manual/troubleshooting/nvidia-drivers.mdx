@@ -1,0 +1,140 @@
+---
+title: "Solución de Problemas de Controladores Nvidia"
+---
+
+Esta sección de solución de problemas proporciona soluciones a problemas comunes encontrados con los controladores Nvidia en instalaciones de Zylon.
+
+### Por qué podrías encontrar problemas con los controladores Nvidia
+
+Para proporcionar las últimas capacidades de GPU para Zylon generalmente requerimos las últimas versiones de los controladores Nvidia instalados, lo que significa que deben compilarse bajo demanda para tu versión específica del kernel que tu hardware está ejecutando.
+
+Al mismo tiempo, los controladores Nvidia de código abierto todavía están en desarrollo activo y a veces pueden surgir problemas durante la instalación o el tiempo de ejecución.
+
+En particular, durante las actualizaciones del kernel o cambios en la configuración del sistema, los controladores Nvidia pueden dejar de funcionar correctamente, fallando al detectar la GPU o causando que los servicios de IA funcionen mal debido a discrepancias en el uso de memoria.
+
+Aquí hay algunas formas comunes de diagnosticar si ese es el caso y cómo solucionarlo.
+
+### Elegir el controlador NVIDIA
+
+El CLI de Zylon elige el controlador NVIDIA en el momento de la instalación, no a partir de la versión de Zylon. Por defecto instala los **módulos de kernel abiertos de GPU** de la **rama `615` del controlador** (su última versión) y comprueba que el controlador soporte **CUDA 13.4 o superior**. En el host solo se instala el controlador; las bibliotecas de CUDA las proporcionan los contenedores de Zylon.
+
+Puedes cambiar la selección con dos banderas, disponibles en `install`, `install-drivers`, `download` y `export`:
+
+- `--driver-version`: una rama del controlador (p. ej. `615`, se usa su última versión) o una versión exacta (p. ej. `615.78.08`). Predeterminado: `615`.
+- `--cuda-version`: versión mínima de CUDA que debe soportar el controlador, según `nvidia-smi`. Predeterminado: `13.4`.
+
+```bash
+# Predeterminado: última versión de la rama 615, CUDA 13.4 o superior
+sudo zylon-cli install <version>
+
+# Fijar una versión exacta del controlador en una instalación existente (online y semi-airgap)
+sudo zylon-cli download <version> --drivers --driver-version 615.78.08
+sudo zylon-cli install-drivers --driver-version 615.78.08
+```
+
+Los controladores se reinstalan cuando el controlador instalado está en otra rama, es una versión anterior, soporta una versión de CUDA inferior o usa los módulos de kernel propietarios en lugar de los abiertos. Una vez descargada una versión de la rama, se reutiliza; ejecuta con `--force` para buscar una versión más reciente.
+
+`install` y `download` descargan el controlador seleccionado cuando hace falta. `install-drivers` no: solo instala un controlador ya descargado, así que en instalaciones online y semi-airgap ejecuta antes `sudo zylon-cli download <version> --drivers`, con las mismas banderas. `<version>` es tu versión instalada de Zylon.
+
+<Note>
+  Los módulos de kernel abiertos de GPU requieren una GPU NVIDIA Turing (p. ej. T4, RTX 20xx) o posterior. Todas las GPU indicadas en los [requisitos de hardware](/es/v1.59/operator-manual/installation/hardware-requirements) son compatibles.
+</Note>
+
+En instalaciones airgap, el controlador se incluye en el bundle creado por `zylon-cli export`. Si exportas con un `--driver-version` o `--cuda-version` distinto del predeterminado, usa las mismas banderas al instalar en la máquina offline (el comando de instalación que muestra `export` ya las incluye).
+
+### 1 - Verificar la página de Estado de Zylon
+
+Navega a la página de Estado de Zylon en `https://<your_zylon_domain>/status`. Verifica si hay algún error en la sección de Servicio de IA y en particular `zylon-triton`.
+
+Si el servicio no está en línea, continúa con los siguientes pasos para diagnosticar el problema.
+
+Si el sistema está en línea pero Zylon sigue fallando, la fuente es muy probablemente un problema a nivel de aplicación, por favor contacta al soporte de Zylon.
+
+Si no puedes acceder a la página de estado, salta al paso 2.
+
+### 2 - Verificar el Estado del Controlador Nvidia
+
+Verifica la salida de `nvidia-smi`:
+
+```bash
+nvidia-smi
+
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 575.51.03              Driver Version: 575.51.03      CUDA Version: 12.9     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    Off |   00000000:30:00.0 Off |                    0 |
+| N/A   38C    P0            104W /  350W |   40673MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A           18592      C   tritonserver                            490MiB |
+|    0   N/A  N/A           23968      C   VLLM::EngineCore                      38968MiB |
+|    0   N/A  N/A           26834      C   VLLM::EngineCore                       1196MiB |
++-----------------------------------------------------------------------------------------+
+```
+
+Debería reportar el estado de la GPU, junto con el proceso que la está usando.
+
+#### 2.1 - Controladores no funcionando: nvidia-smi no puede comunicarse con el controlador NVIDIA
+
+Este es el error más común, generalmente causado por una actualización del kernel durante una actualización desatendida. La solución requiere
+
+Ejecuta los siguientes comandos:
+
+```bash
+sudo zylon-cli download <version> --drivers --force # Solo online y semi-airgap: descarga la última versión del controlador (<version> es tu versión instalada de Zylon)
+sudo zylon-cli install-drivers --force # Reinstalar controladores Nvidia
+helm uninstall gpu-operator -n nvidia # Desinstalar operador GPU
+sudo reboot # Reiniciar el sistema para limpiar cualquier información de GPU en caché
+sudo zylon-cli sync # Reinstalar operador GPU cuando el sistema vuelva a estar en línea
+```
+
+Espera unos minutos y verifica la página de estado nuevamente, el problema debería estar resuelto. La instalación del controlador tomará de 10 a 15 minutos, y 3~5 minutos adicionales hasta que Triton vuelva a estar en línea.
+
+#### 2.2 - Controladores funcionando: nvidia-smi está funcionando correctamente pero el servicio Triton sigue fallando
+
+Si `nvidia-smi` está funcionando correctamente pero el servicio Triton está fallando (confirma esto en la página de estado), esto generalmente es causado por problemas de caché con respecto a la autodetección de GPU, para solucionarlo ejecuta:
+
+```bash
+helm uninstall gpu-operator -n nvidia
+sudo reboot # Reiniciar para limpiar cualquier información de GPU en caché
+sudo zylon-cli sync # Reinstalar operador GPU
+```
+
+Espera unos minutos y verifica la página de estado nuevamente, el problema debería estar resuelto. Ten en cuenta que en este caso Triton podría tomar 3~5 minutos para volver a estar en línea.
+
+#### 2.3 - Controladores funcionando, pero las soluciones para 2.1 y 2.2 no funcionaron
+
+Si `nvidia-smi` está funcionando pero las soluciones anteriores no funcionaron, el problema podría estar ubicado en la instalación de Nvidia Container Toolkit.
+
+Verifica que el archivo ubicado aquí: `/etc/k0s/containerd.d/nvidia.toml` existe, y tiene el siguiente contenido:
+
+```toml
+# Permitir que k0s containerd use nvidia-container-runtime
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia]
+privileged_without_host_devices = false
+runtime_engine = ""
+runtime_root = ""
+runtime_type = "io.containerd.runc.v2"
+
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia.options]
+BinaryName = "/usr/bin/nvidia-container-runtime"
+```
+
+Si el archivo falta, puedes recrearlo automáticamente ejecutando:
+
+```bash
+sudo zylon-cli setup
+sudo reboot # Reiniciar el sistema
+```
+
+Espera unos minutos y verifica la página de estado nuevamente, el problema debería estar resuelto.

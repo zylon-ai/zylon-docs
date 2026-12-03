@@ -1,0 +1,903 @@
+---
+title: "Registro de cambios"
+---
+
+<Update label="1.59.0" description="Versión pendiente">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión 1.59.X**
+
+    Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para rotar todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores criptográficamente fuertes. Esto realiza un reinicio progresivo (rolling restart) de todos los pods consumidores. Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) completa.
+  </Danger>
+
+  <Badge color="orange" size="xs">Pendiente</Badge> Esta versión aún no está disponible públicamente.
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Endurecimiento de Seguridad del Clúster**: 1.59 introduce mejoras de seguridad integrales para despliegues de producción:
+    - **Políticas de Red (Network Policies)**: Se aplican NetworkPolicies de Kubernetes por defecto para restringir el tráfico entre pods, imponiendo segmentación de red de menor privilegio.
+    - **Alertas bajo Escalación**: Las alertas críticas se escalan automáticamente a través de los canales de notificación configurados para una respuesta a incidentes más rápida.
+    - **Contenedores No-Root**: Todos los contenedores ahora se ejecutan como usuarios no-root con capacidades de Linux eliminadas (dropped capabilities), reduciendo la superficie de ataque.
+    - **Rotación de Credenciales**: Nuevo comando `zylon-cli rotate-passwords` que rota todas las credenciales de infraestructura generadas (superusuario/roles de Postgres, RabbitMQ, Redis, root/sub-usuarios de MinIO, Flower, OpenSandbox) a valores criptográficamente fuertes nuevos, con reinicio progresivo automatizado de consumidores y verificación de salud de login.
+  - **CLI de Rotación de Credenciales**: Los operadores pueden ahora rotar todas las credenciales de infraestructura en cualquier momento usando `sudo zylon-cli rotate-passwords`. El comando actualiza los secretos en su lugar para StatefulSets (sin reinicio de almacenes de datos) y realiza un reinicio progresivo de todos los Deployments/DaemonSets en los namespaces `zylon` y `opensandbox`, con verificación automática de que cada almacén acepta la nueva credencial.
+
+  ### 🐛 Correcciones
+
+  - **Listado de pods tras la instalación**: Corregido un problema donde algunos pods permanecían en estado `0/1` tras la instalación inicial; el paso de rotación de credenciales ahora resuelve esto recreando los pods consumidores con credenciales nuevas.
+</Update>
+
+<Update label="1.58.0" description="22 de octubre de 2026">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión 1.58.X**
+
+    Usa Zylon CLI **2.11.1 o posterior**. Después de actualizar la CLI, reinstala los controladores NVIDIA con `sudo zylon-cli install-drivers --force` antes de instalar 1.58. Cuando termine la instalación y todos los pods estén listos, previsualiza el backfill de Skills y Documentos con `backfill-projections --dry-run`, ejecuta el backfill y después aplica `configure --max-pods 200`. Cambiar el límite de pods interrumpe brevemente todos los servicios de Zylon. Sigue la [guía de actualización a 1.58](/es/v1.59/changelog/guides/1-58-0) completa.
+
+    **Los cambios incompatibles en la API requieren migrar las integraciones afectadas.** Han cambiado las rutas y los cuerpos de contenido de artefactos, y los mensajes de Workspace y ZylonGPT usan nuevos bloques de respuesta de herramientas del servidor. Los campos de creador identifican ahora **cuentas**; las operaciones de pertenencia siguen usando **IDs de miembros del workspace**. Migra las llamadas afectadas y actualiza los mapas de IDs guardados aunque las URLs legacy sigan funcionando. Revisa la [guía de migración de API de 1.57 a 1.58](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58).
+  </Danger>
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **Ejecución de código — Beta**: Ejecuta código en un entorno aislado para analizar archivos, realizar cálculos y generar hojas de cálculo, gráficos e informes. Está habilitada por defecto en los despliegues estándar de 1.58. Si un operador la desactiva en Workspace, el chat y las demás herramientas disponibles siguen funcionando, pero el asistente no puede ejecutar código ni completar los pasos de una Skill que lo requieran. Consulta [Ejecución de código](/es/v1.59/user-manual/tools/code-execution) y la [configuración del operador](/es/v1.59/operator-manual/configuration/features/feat-code-execution#cuando-está-desactivada).
+  - **Creador y editor de Skills**: Crea Skills reutilizables con el chat, edita sus instrucciones y archivos de apoyo, y reutiliza paquetes de Skills compatibles con Anthropic. Para crear una con el chat, instala primero **Skill Creator** desde la biblioteca de tu organización en tu proyecto y elige **Skills > New Skill > Create with Chat**. Sigue la [guía paso a paso](/es/v1.59/user-manual/skills/creating-a-skill), que también explica cómo instalar y usar la Skill generada.
+  - **Archivos generados en Documentos AI**: Los archivos creados en el chat pueden guardarse en el proyecto, previsualizarse y descargarse desde Documentos AI.
+  - **Búsqueda en texto generado por IA**: Encuentra documentos de texto creados por el asistente buscando palabras de su contenido. Consulta [Buscar en el espacio de trabajo](/es/v1.59/user-manual/search-workspace-content).
+  - **Cronología de ejecución de herramientas**: Consulta pasos desplegables, descripciones, tiempo empleado, salida de comandos y errores.
+  - **Indicadores de chats sin leer**: Identifica en el menú lateral los chats que contienen respuestas del asistente sin leer.
+  - **Modo oscuro y preferencias compartidas**: Ampliado el soporte de temas en Workspace y Backoffice, con preferencias de cuenta compartidas entre ambos.
+
+  ## 🛠️ Backoffice
+  ### ✨ Novedades
+
+  - **Gestor de conectores**: Busca y consulta los conectores de las organizaciones, comprueba a qué proyecto pertenecen y quién los creó, y revoca sus credenciales sin eliminar los archivos importados.
+  - **System Monitor**: Consulta en directo el uso de CPU, RAM, disco, GPU y VRAM, además de las colas de modelos, solicitudes de inferencia activas y velocidad de generación de tokens. Requiere habilitar System Monitor. Consulta [System Monitor](/es/v1.59/operator-manual/backoffice/system-monitor).
+  - **Soporte de idiomas**: Añadidas preferencias de idioma en Backoffice y traducciones al español.
+  - **Cuotas y límites de uso** <Badge color="orange" size="xs">Beta</Badge>: Los operadores pueden configurar límites de solicitudes y tokens para cuentas y gateways, consultar el uso y reiniciar cuotas. Requiere la opción `features.quotas.enabled`, desactivada por defecto. Consulta [Cuotas y límites de uso](/es/v1.59/operator-manual/configuration/features/feat-quotas) para ver la configuración y el uso.
+
+  <Warning>
+  **Cuotas y límites de uso — Beta**
+
+  Esta característica está en Beta y puede presentar limitaciones o un comportamiento inesperado. Pruébala y valida su funcionamiento en tu despliegue antes de decidir si la mantienes habilitada.
+  </Warning>
+
+  ## 🔌 APIs para desarrolladores
+  ### ✨ Novedades
+
+  - **APIs unificadas**: Consolidadas las rutas de artefactos y separados los perfiles de cuenta de las pertenencias al workspace. Las rutas legacy de artefactos, integraciones y miembros quedan obsoletas en 1.58, con eliminación prevista para 1.59. Consulta la [guía de migración de API](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para los límites de compatibilidad y ejemplos.
+  - **Tokens de API de solo lectura**: Elige permisos de lectura o de lectura y escritura al crear tokens de Workspace y gateway. Consulta [gestión de tokens](/es/v1.59/developer-manual/get-started/token-management).
+  - **Respuestas de herramientas actualizadas**: Las herramientas integradas usan `server_tool_use` y bloques de resultado tipados. Las herramientas personalizadas mantienen su flujo de herramientas del cliente. Consulta los [ejemplos de migración](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#bloques-de-herramientas-de-servidor).
+  - **Filtros de la API de búsqueda**: Acota las búsquedas por tipo de recurso, proyectos incluidos o excluidos, tipo de artefacto y fecha de creación. Consulta la [API de búsqueda](/es/v1.59/developer-manual/build-with-zylon/workspace-api/general/search).
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Qwen3.8 en `baseline-96g`**: El preset ahora usa `nvidia/Qwen3.8-27B-NVFP4`. Descarga el nuevo modelo antes de actualizar o selecciona el preset de compatibilidad documentado para mantener el modelo anterior. Consulta la [guía de actualización a 1.58](/es/v1.59/changelog/guides/1-58-0) y los [presets de IA](/es/v1.59/operator-manual/ai-presets/presets).
+  - **Documentación offline**: Los operadores pueden servir la documentación incluida en el despliegue en `/docs` activando `zylonDocs.enabled`; está desactivada por defecto.
+  - **Verificación de artefactos**: Las descargas de la CLI se comprueban con los checksums de la versión.
+  - **Backup y restauración más seguros**: Las cargas de trabajo se detienen de forma ordenada antes de copiar o reemplazar los datos, y después se reanuda la programación. Consulta [backup y restauración](/es/v1.59/operator-manual/operations/backup).
+  - **n8n actualizado**: Actualizado el despliegue de n8n incluido a 2.39.9 y corregida la compatibilidad del ingress MCP.
+
+  ### 🐛 Correcciones
+
+  - **Búsqueda de archivos más clara**: Los resultados muestran el proyecto desde el que puedes abrir cada archivo enlazado.
+  - **Sincronización más fluida**: Las carpetas conectadas se sincronizan de forma más fiable y los operadores pueden ajustar el límite de tamaño de los archivos importados.
+  - **Conexiones más fiables**: Mejoradas las comprobaciones de conexión de MCP y la renovación de credenciales durante las conversaciones.
+  - **Mejor gestión de archivos**: Mejor lectura de documentos, errores más claros si falta un archivo y descargas que respetan las políticas de tu organización.
+  - **Mejoras en el chat**: Las conversaciones usan el contexto del proyecto adecuado, respetan la desactivación de herramientas y reciben títulos automáticos más claros.
+  - **Gestión de Skills más sencilla**: Mensajes más claros sobre conflictos con nombres de Skills integradas. Las Skills existentes ya no impiden instalar las predeterminadas.
+</Update>
+
+<Update label="1.57.0" description="August 17, 2026">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión 1.57.X**
+
+    Sigue la [guía de migración 1.57](/es/v1.59/changelog/guides/1-57-0) completa antes de actualizar.
+  </Danger>
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **Skills**: Enseña a tu agente de Zylon a realizar tareas complejas con paquetes de instrucciones ya preparados. [Más información](/es/v1.59/user-manual/skills/introduction-to-skills)
+  - **Skills de Organización**: Añade y gestiona Skills a nivel de organización, permitiendo un despliegue centralizado de skills en todos los workspaces. [Más información](/es/v1.59/user-manual/managing-organization-skills)
+  - **Integración con Google Drive**: Conecta tu Google Drive directamente a Zylon para un acceso y colaboración documental sin fricciones. [Más información](/es/v1.59/user-manual/connectors/google-drive)
+  - **Interfaz de Guardrails**: Interfaz visual para configurar y gestionar guardrails de IA, para interacciones más seguras y controladas. [Más información](/es/v1.59/operator-manual/backoffice/guardrails)
+  - **Frescura de Sesión**: Gestión de sesión mejorada con comprobaciones automáticas de frescura para mantener la estabilidad de la conexión.
+  - **Adjuntar documentos en el chat**: Arrastra imágenes y documentos directamente a un mensaje de chat para que Zylon pueda leerlos y usarlos como contexto. [Más información](/es/v1.59/user-manual/tools/attachments)
+  - **Bloqueo de descargas por configuración del administrador de la organización**: Los administradores pueden bloquear ahora las descargas de archivos subidos a la Base de conocimiento y de recursos generados por IA a nivel de organización.
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Monitor de Recursos**: Nueva API para monitorizar los recursos del sistema y las métricas de carga de trabajo de IA en tiempo real.
+  - **Soporte ARM64**: Soporte completo para despliegues en arquitectura ARM64.
+  - **Rendimiento mejorado**: Inferencia más rápida, mejor gestión de la concurrencia y una búsqueda web más eficiente.
+
+</Update>
+
+<Update label="1.56.0" description="June 17, 2026">
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **Rediseño completo empresarial**: Workspace se ha rediseñado por completo con una nueva apariencia y experiencia orientada a entornos empresariales.
+  - **Rediseño de la Base de conocimiento**: La Base de conocimiento se ha rediseñado por completo para ser mucho más flexible.
+    - Ahora puedes soltar carpetas completas desde tu sistema dentro de la Base de conocimiento.
+    - Puedes navegar por carpetas con una interacción de doble clic al estilo macOS.
+    - Puedes subir documentos o carpetas directamente a una carpeta específica.
+    - Puedes seleccionar múltiples documentos o carpetas y moverlos.
+    - Puedes usar un menú contextual con clic derecho.
+  - **Flujos de Agente renombrados a Documentos AI**: Los Flujos de Agente ahora se llaman Documentos AI en todo el producto.
+  - **Mejor soporte para pantallas pequeñas**: Aunque Zylon no es una app móvil, el nuevo rediseño mejora significativamente la experiencia en pantallas pequeñas.
+
+  ## 🛠️ Backoffice
+  ### ✨ Novedades
+
+  - **Panel de uso para consumo de tokens**: Backoffice ahora incluye un panel para rastrear el consumo de tokens. Esta función requiere que [el registro de auditoría](/es/v1.59/operator-manual/configuration/features/feat-audit) esté activado.
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Registros de auditoría para flujos de trabajo SIEM y seguridad**: Zylon ahora proporciona mayor auditabilidad y registros de seguridad para integraciones SIEM y revisiones operativas. Consulta [Auditabilidad y gobernanza de IA](/es/v1.59/operator-manual/auditability-ai-safety/), [entrega y almacenamiento de logs](/es/v1.59/operator-manual/backoffice/log-delivery-storage) y la [API de logging del Backoffice](/es/v1.59/developer-manual/build-with-zylon/backoffice-api/logging).
+  - **Controles de política de retención de logs**: Añadido soporte para políticas de retención de logs almacenados. Consulta [configuración de borrado definitivo](/es/v1.59/operator-manual/configuration/cron-tasks/hard-delete).
+  - **Soporte Active Directory / LDAP**: Zylon ahora soporta integración con directorios empresariales mediante [Active Directory / LDAP](/es/v1.59/operator-manual/authentication/ldap).
+  - **Contraseña de un solo uso para administrador root tras cada login en CLI**: El acceso de administrador root a través de la CLI ahora requiere una contraseña de un solo uso tras cada login. Consulta [configuración CLI](/es/v1.59/operator-manual/configuration/cli).
+  - **Pipeline de extracción de PPTX basado en visión**: Añadido un nuevo pipeline para archivos PPTX que aprovecha modelos de visión para mejorar la precisión y calidad de la extracción de información. Consulta [procesado de archivos basado en visión](/es/v1.59/operator-manual/configuration/features/feat-file-vision).
+
+  ### 🐛 Correcciones
+
+  - Se corrigió un error que a veces provocaba que los MCP fallaran un chat incluso cuando no estaban seleccionados.
+  - **Gestión de memoria mejorada en Búsqueda Web**: Mejorada la gestión de memoria en la [herramienta Búsqueda Web](/es/v1.59/user-manual/tools/web-search).
+  - Se entregaron múltiples correcciones de UI y pulido como parte del despliegue del rediseño.
+
+</Update>
+
+<Update label="1.55.0" description="April 15, 2026">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión 1.55.X**
+
+    Esta versión cambia la familia de modelos IA por defecto a Qwen 3.5 y desactiva la descarga automática de modelos por defecto.
+    Si instalas la actualización de la plataforma antes de descargar el modelo requerido, los servicios de IA fallarán al iniciar.
+
+    Sigue la [guía de migración 1.55](/es/v1.59/changelog/guides/1-55-0) completa antes de actualizar.
+  </Danger>
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **Soporte de nuevos modelos + nueva familia por defecto**: Añadido soporte para Qwen 3.5, experimentalmente Ministral, GLM 4.7 y modelos NVIDIA Nemotron. Qwen 3.5 es ahora la familia baseline por defecto, mejorando la calidad de razonamiento, comportamiento agente y calidad de respuesta.
+  - **Nuevas herramientas de Workspace en el chat**: Con la nueva pila de modelos, el chat puede ahora listar contenido, obtener contenido, crear resúmenes/análisis y generar documentos en blanco a partir del contexto del chat.
+  - **Renovación de instrucciones personalizadas de proyecto**: La configuración de proyecto ahora usa una única entrada de instrucciones personalizadas en lugar de dos. Esto simplifica la configuración y mejora la UX.
+  - **Sincronización automática de la Base de conocimiento**: Las integraciones ahora pueden sincronizarse automáticamente tras la configuración. Los flujos de sincronización manual ya no son necesarios para el uso estándar.
+  - **Tokens de Workspace personales**: Todos los usuarios pueden ahora generar sus propios tokens de API de workspace directamente desde su configuración de cuenta, sin intervención del administrador.
+
+  ## 🛠️ Backoffice
+  ### ✨ Novedades
+
+  - **Rediseño completo del Backoffice**: El Backoffice se ha rediseñado por completo con importantes mejoras de UI/UX para hacer la administración de la plataforma más clara, rápida y consistente.
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Métricas de plataforma para visibilidad de IA/GPU**: Ahora puedes recopilar y consumir métricas de plataforma, incluyendo métricas de GPU y carga de trabajo IA, para mejorar la observabilidad y la visibilidad operativa. Consulta [Configuración de observabilidad](/es/v1.59/operator-manual/configuration/observability/overview).
+
+  ### 🐛 Correcciones
+
+  - Corregidos errores cuando el sistema se ejecuta en una máquina con IPv6 activado.
+
+</Update>
+
+<Update label="1.54.0" description="March 09, 2026">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión ≥ 1.54.0**
+
+    Esta versión requiere migrar a la nueva versión de CLI antes de actualizar. Saltar este paso causará un fallo crítico y Zylon no podrá iniciar.
+    Esta actualización requiere 45–60 minutos de inactividad planificada. Planifica en consecuencia y avisa a tus usuarios antes de empezar.
+    Esta versión contiene un cambio incompatible respecto a los tokens de API de Workspace.
+    Sigue la [guía de migración 1.54.0](/es/v1.59/changelog/guides/1-54-0) completa para todos los detalles.
+  </Danger>
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **Renovación de Logs de Auditoría:** Visibilidad y filtrado mejorados para los rastros de auditoría con seguimiento granular de las acciones de usuario.
+  - **Conector Confluence On-Prem:** Integración con instancias Confluence on-premise para acceso documental y colaboración sin fricciones. [Más información](/es/v1.59/user-manual/connectors/confluence-server)
+
+  ### 🐛 Correcciones
+
+    - Corregidos fallos al procesar consultas SQL excesivamente grandes con el Conector DB.
+    - Añadidos títulos adecuados para conectores MCP cuando solo hay una herramienta presente.
+    - Corregido error en chats cuando ocurría la compresión de contexto.
+    - Optimizado el selector de organización para listas largas, mejorando la usabilidad.
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Backoffice:** El Backoffice de la plataforma es usado por Operadores para gestionar el acceso a nivel de plataforma y entornos de desarrollo. [Más información.](/es/v1.59/operator-manual/backoffice/introduction)
+  - **AI Gateways:** Un servicio de software dedicado y aislado que se sitúa en la frontera entre clientes y las APIs internas de Zylon. [Más información.](/es/v1.59/operator-manual/backoffice/platform-backoffice#gateways)
+
+</Update>
+
+<Update label="1.53.0" description="February 23, 2026">
+  <Danger>
+    **⚠️ Acción requerida antes de actualizar a la versión ≥ 1.53.0**
+
+    Esta versión requiere migrar a la nueva versión de CLI antes de actualizar. Saltar este paso causará un fallo crítico y Zylon no podrá iniciar.
+    Esta actualización requiere 45–60 minutos de inactividad planificada. Planifica en consecuencia y avisa a tus usuarios antes de empezar.
+
+    Sigue la [guía de migración 1.53.0](/es/v1.59/changelog/guides/1-53-0) completa para todos los detalles.
+  </Danger>
+
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+
+  - **Instalación Airgap Completa**: Zylon puede ahora operar en entornos completamente aislados (air-gapped) de extremo a extremo — incluyendo actualizaciones — no solo en tiempo de ejecución. Para entornos con aislamiento de red estricto, esto desbloquea la gestión completa del ciclo de vida sin acceso a internet.
+    - Consulta la nueva [guía de instalación airgap](/es/v1.59/operator-manual/installation/airgap) para empezar o migrar tu instancia existente.
+
+  - **Zylon CLI 2.0.0**: Una revisión mayor de la interfaz de línea de comandos que simplifica todo el proceso de instalación a un solo comando — `sudo zylon-cli install <version>`. No más secuencias de configuración multi-paso.
+    - **Asistente de configuración**: Configura cada aspecto de tu instancia Zylon de forma interactiva, sin editar archivos YAML manualmente. El asistente te guía a través de todas las opciones de configuración paso a paso.
+
+    ![](/images/changelog/1.53.0/image1.png)
+    ![](/images/changelog/1.53.0/image2.png)
+
+</Update>
+
+<Update label="1.52.0" description="January 28, 2026">
+
+  ## 💼 Workspace
+  - **Soporte DB2**: Ahora puedes conectar tus bases de datos DB2 directamente a Zylon, permitiendo a la IA razonar sobre tus datos empresariales manteniendo control y seguridad totales.
+  - **Mejoras en integraciones MCP** La autenticación con token Bearer ahora es compatible con integraciones MCP, proporcionando opciones de seguridad más flexibles. También puedes activar o desactivar todas las herramientas MCP a la vez, agilizando la configuración del workspace.
+  - **Selección de carpeta en SharePoint**: Al usar el selector de SharePoint, ahora puedes establecer una carpeta de inicio predeterminada para toda la organización, ahorrando tiempo al navegar a ubicaciones frecuentes.
+  - **Ventana de analítica extendida**: Los datos de analítica están disponibles para los últimos 12 meses, ofreciendo una vista más larga del uso y tendencias del workspace.
+  - **Visibilidad de conectores**: Ahora puedes ver quién creó cada conector, mejorando la transparencia y facilitando la gestión de integraciones en tu equipo.
+  - **Columna de proyecto en reporte de incidencias**: El rastreador de incidencias ahora muestra una columna de proyecto con los nombres de los proyectos, facilitando la organización y el filtrado de incidencias reportadas.
+
+  ## 🛠️ Plataforma
+  - **Despliegues N8N privados**: Ahora puedes desplegar tu propio clúster N8N privado en tu infraestructura. Úsalo de forma independiente para crear flujos de trabajo personalizados, o crea tus propios servidores MCP para capacidades extendidas de IA. N8N gestiona tu automatización personalizada mientras Zylon proporciona la capa de IA, asegurando que todos los datos permanezcan seguros en tu entorno.
+
+  ## 🐛 Correcciones
+  - **Mejoras en redirecciones** en toda la plataforma.
+  - **Estabilidad en creación y edición de conectores**: Corregidos múltiples casos donde la creación y edición de conectores fallaban inesperadamente.
+
+</Update>
+
+
+<Update label="1.51.0" description="December 16, 2025">
+  ## 💼 Workspace
+  ### ✨ Novedades
+  - **Adjuntar imágenes en el chat**: Ahora puedes adjuntar imágenes directamente en conversaciones de chat. Esta función requiere que tu modelo soporte capacidades de imagen.
+  - **Conectores a nivel de proyecto**: MCPs y bases de datos ahora pueden configurarse a **nivel de proyecto**, haciéndolos reutilizables entre múltiples agentes y flujos manteniendo control de acceso consistente. [Cómo habilitar conectores.](/es/v1.59/operator-manual/configuration/features/overview)
+  - **Herramienta de búsqueda web en el chat**: Búsqueda web ahora disponible directamente dentro del chat, permitiendo a los usuarios obtener información actualizada sin salir de la conversación. [Cómo habilitar búsqueda web.](/es/v1.59/operator-manual/configuration/features/feat-websearch)
+  - **Editar y eliminar última interacción**: Corrige errores o refina prompts rápidamente editando o eliminando tu **última interacción** directamente desde la interfaz de chat.
+
+  ### 🐛 Correcciones
+  - **Visibilidad mejorada**: Hemos mejorado el contraste y la colocación de algunos elementos de UI para mejor descubrimiento y usabilidad.
+  - **Duplicar documento AI en flujos en ejecución**: Ahora puedes duplicar Documentos AI incluso mientras se están ejecutando, permitiendo iteración y experimentación más rápida.
+  - **Corrección duplicación Bulk Q&A masivo**: Resuelto un problema donde la duplicación masiva de Q&A fallaba bajo ciertas condiciones.
+  - **Bloqueo de chat al seleccionar herramienta MCP**: Corregido un error donde seleccionar una herramienta rota impedía a los usuarios continuar interacciones de chat mientras MCP estaba activo.
+
+  ## Tiempo de inactividad esperado
+  Alrededor de 1 hora porque hay cambios en la capa Low AI que requieren descargar contenido grande.
+
+  ## Recomendaciones de cuándo actualizar
+  Actualiza fuera del horario laboral para evitar impactar a los usuarios por un período largo.
+
+</Update>
+
+<Update label="1.50.0" description="December 9, 2025">
+
+## 💼 Workspace
+### ✨ Novedades
+- **Edición y eliminación de mensajes**: ¿Un error en el chat? ¡No hay problema! Ahora puedes eliminar y editar tus últimos mensajes en chats privados y colaborativos, dándote más control sobre tu historial de conversación y reduciendo la fricción al refinar tus entradas.
+- **Mejoras en el conector de base de datos**: El conector de base de datos ahora soporta vistas y procedimientos almacenados, proporcionando acceso rápido a tus datos sin riesgos de fuga. Esto permite una integración de datos más flexible manteniendo los límites de seguridad.
+- **Mejoras de rendimiento en la Base de conocimiento**: Hemos entregado mejoras importantes de rendimiento en toda la Base de conocimiento, especialmente al cargar y buscar documentos en toda la aplicación.
+### 🐛 Correcciones
+- **UX mejorada al vincular desde proyectos**: más espacio para navegar tus artefactos
+</Update>
+
+
+<Update label="1.49.1" description="November 18, 2025">
+## 💼 Workspace
+### ✨ Novedades
+- **Carga masiva de usuarios por CSV**: Ahora puedes subir múltiples usuarios a la vez mediante CSV, integrado totalmente con control de asientos y seguimiento de licencias. Ahorra tiempo a los admins en la incorporación de equipos grandes y reduce errores manuales.
+- **Mejoras en gestión de contraseñas**: Los usuarios pueden ahora actualizar sus propias contraseñas, y los admins pueden restablecer contraseñas directamente desde el workspace. Mejor higiene de seguridad y menos carga administrativa.
+- **Modo desarrollador**: Presentamos el **Modo Desarrollador de Zylon**, permitiendo a los usuarios autenticarse e interactuar con la API de Zylon, desbloqueando integraciones más profundas y personalización de flujos de trabajo.
+Esto permitirá a las organizaciones automatizar operaciones de workspace desde scripts internos y conectar Zylon en servicios backend personalizados.
+  - **Gestión de tokens**: Desarrolladores y admins de Zylon pueden ahora crear, revocar y gestionar tokens de API directamente dentro del workspace. Este cambio reduce la fricción operativa al construir integraciones.
+- **Actualización de permisos**: Los visualizadores (Viewers) ahora tienen **restringida la descarga de archivos** en la Base de conocimiento, asegurando que la información sensible permanece controlada.
+### 🐛 Correcciones
+- Centrada la barra de búsqueda en el rastreador de incidencias para mejor usabilidad.
+- Los visualizadores ahora tienen prohibido descargar archivos.
+
+## 🛠️ Plataforma
+### ✨ Novedades
+- **Amplía Zylon con tus propias herramientas y flujos sin infraestructura adicional: Zylon** ahora soporta **endpoints de API compatibles con Anthropic**, permitiendo integraciones de herramientas sin fricciones.
+Esto desbloquea compatibilidad con:
+  - **N8N**
+  - **Herramientas LangChain**
+  - **Automatizaciones personalizadas** creadas internamente
+  - **Monitorización mejorada y seguimiento de rendimiento**: Hemos mejorado la observabilidad de cargas de inferencia para ajuste de rendimiento y diagnóstico más precisos
+</Update>
+
+<Update label="1.48.2" description="October 30, 2025">
+  ## 🛠️ Plataforma
+  ### 🐛 Correcciones
+  - Página de estado:
+    - Ahora requiere login para ser accesible.
+## 💼 Workspace
+  ### 🐛 Correcciones
+  - Estabilidad mejorada de Omnisearch al trabajar con archivos vinculados.
+
+</Update>
+<Update label="1.48.1" description="October 27, 2025">
+  ## 🛠️ Plataforma
+  ### ✨ Novedades
+  - Zylon ahora ofrece soporte para proxy. Más información [aquí](/es/v1.59/operator-manual/configuration/network/proxy).
+  - Introducida una página de estado que proporciona información sobre la salud general del sistema en `https://tu-instancia-zylon.com/status`
+  ### 🐛 Correcciones
+  - Mejora de estabilidad para chats largos: Corregidos fallos que ocurrían al reducir el tamaño de la ventana de contexto.
+  - Rendimiento del sistema mejorado durante pruebas de estrés.
+  - Aumentado el número de conexiones de base de datos permitidas.
+
+  ## 💼 Workspace
+  ### 🐛 Correcciones
+  - Conector de base de datos: ahora soporta todos los tipos de columnas SQL.
+  - Panel de analítica: Precisión mejorada en reportes semanales.
+  - Panel de incidencias:
+    - El contenido completo del chat ahora se muestra al reportar una incidencia.
+    - Añadida la capacidad de limpiar el filtro de fecha.
+  - Documento AI:
+    - Corregido un problema que impedía usar Zylon AI como fuente para crear un flujo draft.
+    - Permitido el uso de comillas dobles en preguntas para el flujo Bulk Q&A.
+
+</Update>
+<Update label="1.47.1" description="October 3, 2025">
+  ## 💼 Workspace
+
+  ### ✨ Novedades
+
+  - **Mejoras en el conector de base de datos**: Ahora soporta vistas de base de datos y proporciona datos contextuales más ricos, permitiendo al modelo generar respuestas más precisas y fundamentadas.
+  - **Vista de usuarios principales personalizable**: Ajusta el número de usuarios principales mostrados en el Panel de Uso según las necesidades de tu organización.
+  - **Integración de conector MCP**: Ahora puedes usar conectores MCP en tu instancia de Zylon.
+    - Esta función está en fase **Alpha** y [debe habilitarse](/es/v1.59/operator-manual/configuration/features/overview).
+    - Aprende a usarla con el [Manual de Usuario](/es/v1.59/user-manual/tools/mcp-connector).
+  - **Soporte de imágenes en chats**: Ahora puedes chatear con tus imágenes, _si el modelo de imagen está habilitado_.
+
+  ### 🐛 Correcciones
+  - Estabilidad y rendimiento mejorados en los selectores de archivos en todos los módulos de la aplicación.
+  - Mecanismos de manejo de errores refinados para una mejor experiencia de usuario en casos límite.
+  - Funciones de colaboración mejoradas en entornos de chat compartidos para un trabajo en equipo más fluido.
+
+  ## 🛠️ Plataforma
+  - Resuelto problema de validación de licencia en la Interfaz de Línea de Comandos (CLI).
+</Update>
+
+<Update label="1.46.2" description="September 24, 2025">
+  <Warning>
+    Una nueva versión de CLI está disponible, con un proceso de actualización mejorado y más robusto. El proceso ahora valida la preparación del sistema antes de proceder e incluye capacidades de auto-reparación automáticas cuando ocurren errores.
+    Debes descargar la nueva versión ejecutando sudo zylon-cli self-update.
+  </Warning>
+
+  ## 💼 Workspace
+
+  ### ✨ Novedades
+
+  - **Modelo GPT-OSS ahora disponible**: Ahora puedes acceder a nuestro modelo experimental GPT-OSS en configuraciones de 24GB y 48GB, dándote capacidades de IA más potentes para tareas complejas. Más información en [presets experimentales](/es/v1.59/operator-manual/ai-presets/presets#experimental-presets).
+
+  ### 🐛 Correcciones
+
+  - Estabilidad y fiabilidad de conexión mejoradas.
+  - Corregido un error que podía causar fallos al configurar nuevos Documentos AI.
+  - Corregido un problema raro que podía hacer que la IA se quedara atascada procesando peticiones.
+  - Corregido un error donde no se podían crear nuevos Documentos AI si no se generaba el título automáticamente.
+  - El sistema ahora elige el modelo de lenguaje correcto para cada tarea de forma más consistente.
+  - Corregido un problema que afectaba la sincronización de datos entre sistemas.
+  - Corregido un problema que ocasionalmente afectaba la interpretación de imágenes en archivos PPTX.
+
+  ## 🛠️ Plataforma
+
+  - Usa tus propios modelos de IA: Ahora puedes conectar tus propios modelos de IA afinados sin perder ninguna funcionalidad de la plataforma. Esto te da más control y flexibilidad sobre cómo se comporta la IA. Más información en [personalizando los presets por defecto](/es/v1.59/operator-manual/ai-presets/advanced-customization).
+  - Soporte de visión mejorado: Corregido un error que a veces impedía que las herramientas de IA cargaran cuando las funciones visuales (imagen) estaban activadas.
+
+  </Update>
+<Update label="1.45.1" description="September 17, 2025">
+
+## 💼 Workspace
+### ✨ Novedades
+- Conector de base de datos: Conecta sin problemas a bases de datos PostgreSQL, MySQL y MSSQL y haz preguntas en chats, permitiendo recuperación intuitiva de datos sin
+escribir consultas SQL.
+  - Esta función está en fase **Alpha** y [debe habilitarse](/es/v1.59/operator-manual/configuration/features/overview).
+  - Aprende a usarla con el [Manual de Usuario](/es/v1.59/user-manual/tools/database-connector).
+- Documento AI - Nuevas opciones de menú para una experiencia de usuario mejorada:
+  - Reintentar: Permite a los usuarios reiniciar flujos fallidos con un solo clic.
+  - Duplicar: El usuario accede a un nuevo flujo prellenado con los mismos datos que el original
+
+### 🐛 Correcciones
+
+- Al añadir nuevos miembros a proyectos, la búsqueda encuentra usuarios por email.
+- Cuando la base de conocimiento solo tenía archivos en procesamiento, el selector de fuente mostraba 0 archivos en lugar de estado vacío.
+- Omnisearch encuentra carpetas correctamente.
+
+## 🛠️ Plataforma
+- Refactorización de API: API de ZGPT mejorada con gestión automática de contexto e integración directa de herramientas, agilizando flujos de desarrollo mediante gestión inteligente de peticiones
+
+</Update>
+<Update label="1.44.0" description="September 15, 2025">
+  <Danger>
+    Esta actualización implica 15-30 minutos de inactividad.
+    Sigue [esta guía de migración antes de actualizar.](/es/v1.59/changelog/guides/1-43-0)
+  </Danger>
+
+## 🛠️ Plataforma
+- ¡Zylon se vuelve multimodal! Ahora nuestra plataforma puede gestionar varios modelos de IA ejecutándose en paralelo dentro de la misma instancia.
+
+## 💼 Workspace
+### ✨ Novedades
+- Extracción mejorada de contenido de diapositivas gracias a la ejecución de un Modelo de Lenguaje Visual (VLM) junto con un Modelo de Lenguaje Grande (LLM). Consulta los nuevos presets alternativos para entender [cómo configurarlo y habilitarlo](/es/v1.59/operator-manual/ai-presets/presets#alternative-presets). Las nuevas capacidades añadidas son:
+  - **Comprensión inteligente de contenido**: Extracción impulsada por VLM que puede analizar y entender contenido visual complejo incluyendo diapositivas, diagramas, gráficos e imágenes.
+  - **Análisis contextual**: La integración de VLM permite mejor comprensión del contexto de diapositivas, relaciones entre elementos visuales y contenido textual dentro de imágenes.
+- Mostrar la última hora de actualización para Documentos AI.
+
+### 🐛 Correcciones
+- Soporte para exportar archivos DOCX con elementos personalizados (ej. citas, fuentes de conocimiento).
+- Resuelto un problema donde las exportaciones PDF tenían problemas de formato con listas anidadas.
+- Corregido un problema con el análisis de respuestas parciales durante el streaming.
+- Solucionado un problema donde el panel de reporte de incidencias mostraba una fecha vacía.
+- Resuelto un problema de visualización en el modal de vinculación de artefactos en Microsoft Edge.
+
+</Update>
+<Update label="1.43.1" description="September 10, 2025">
+  <Danger>
+    Esta actualización implica 15-30 minutos de inactividad.
+    
+    Sigue [esta guía de migración antes de actualizar.](/es/v1.59/changelog/guides/1-43-0)
+  </Danger>
+
+  ## 💼 Workspace
+  
+  ### ✨ Novedades
+
+  - 🔎 **Omnisearch**: Ahora capaz de buscar contenido dentro de Documentos AI y Documentos de la Base de conocimiento
+    - Sigue las [instrucciones para habilitarlo](/es/v1.59/changelog/guides/1-43-0#post-update)
+  - 📝 **Reporte de incidencias**: Los usuarios pueden ahora reportar chats a organizaciones admin al encontrar problemas con las respuestas de Zylon.
+
+  ![](/images/changelog/1.43.0/image1.png)
+  ![](/images/changelog/1.43.0/image2.png)
+  ![](/images/changelog/1.43.0/issue_reporting_panel_filters.png)
+  - 🎨 **Nuevo motor de renderizado**: Chats con Zylon más rápidos y fluidos
+    - Zylon ahora puede entender y renderizar diagramas Mermaid directamente en el chat
+    - Legibilidad mejorada de bloques de código para mejor claridad y atractivo visual
+    - Las respuestas del chat ahora se renderizan suavemente sin causar saltos de formato durante el streaming
+  - 💬 **Comportamiento por defecto del chat mejorado**: Uso forzado de búsqueda semántica cuando se seleccionan archivos y no se eligen otras herramientas
+  - 🔐 **Control de logs de auditoría**: Añadida la capacidad de desactivar logs de auditoría — sigue la guía de configuración para desactivar
+
+  ### 🐛 Correcciones
+  - Asegurar que el proyecto se carga antes de navegar al primer chat
+  - Impedir al usuario acceder a chats eliminados por URL y mostrar aviso al intentar acceder a recursos eliminados (chat, proyectos)
+  - Corregido un problema con migas de pan en Omnisearch que causaba problemas de accesibilidad
+  - Resuelto un problema donde el análisis numérico se desactivaba incorrectamente durante el procesamiento de documentos
+  - Corregida la navegación a proyectos eliminados limpiando el último proyecto visitado si ya no existe
+  - Impedido a los usuarios navegar a Documentos AI eliminados vía Omnisearch
+  - Corregidos bloques de código rotos en streaming cuando no se detectaba el lenguaje de programación
+  
+  ## 🛠️ Plataforma
+  - Ingest: Un endpoint unificado para ingestión que soporta texto, archivos y URIs, incluyendo soporte para ingestión asíncrona.
+  - Reorganizar la estructura de endpoints para mejor claridad agrupando endpoints relacionados bajo una ruta base común.
+
+  <Warning>
+    Si estás usando la API de bajo nivel directamente, por favor revisa cuidadosamente nuestro [Manual de Desarrollador](/es/v1.59/developer-manual/get-started/intro-to-zylon)
+  </Warning>
+</Update>
+
+
+<Update label="1.40.1" description="August 21, 2025">
+  ### ✨ Novedades
+
+  - 📁 **Carpetas**: Organiza tu base de conocimiento sin esfuerzo usando carpetas para mejor gestión de documentos subidos directamente
+
+  ![](/images/changelog/1.40.0/image1.png)
+
+  - 💬 **Chats asíncronos**: Ahora puedes cerrar Zylon mientras tu chat continúa en segundo plano — ¡multitarea más fácil!
+  - 🔎 **Omnisearch**: Busca instantáneamente tu contenido para navegar rápidamente a tus recursos: Documentos, Chats, Documentos AI.
+
+  ![image.png](/images/image.png)
+
+  💡 _Tip: Usa_ `Cmd + K` _(Mac)_ _o_ `Ctrl + K` _(Windows/Linux)_ _para abrir Omnisearch aún más rápido!_
+
+  - 🔗 **Enlaces**: Los archivos vinculados en una base de conocimiento desde otro proyecto ahora se mantienen sincronizados con el original — sin duplicados ni versiones obsoletas
+
+  ### 🛠️ Plataforma
+
+  - 🚫 Endpoints obsoletos en API de bajo nivel han sido eliminados
+</Update>
+
+<Update label="1.39.0" description="August 12, 2025">
+  ### ✨ Novedades
+
+  - Los usuarios pueden ahora crear carpetas en la base de conocimiento
+  - Los usuarios pueden ahora mover carpetas y archivos dentro de la base de conocimiento mediante arrastrar y soltar
+
+  ![](/images/changelog/1.39.0/image1.png)
+</Update>
+
+<Update label="1.38.0" description="August 8, 2025">
+  ### ✨ Novedades
+
+  - Nuevo Documento AI. Leer y extraer.
+
+  ![](/images/changelog/1.38.0/image1.png)
+
+  ![](/images/changelog/1.38.0/image2.png)
+</Update>
+
+<Update label="1.37.1" description="August 7, 2025">
+  ### ✨ Novedades
+
+  - Exportar Documento AI a PDF/DOCX
+
+  ![CleanShot 2025-07-15 at 15.46.03.png](https://i.imgur.com/r39V4S9.png)
+
+  - Reanudabilidad en chat (ahora el usuario puede conectar en tiempo real a una respuesta de zylon y el usuario puede refrescar o salir de la app y volver sin detener la respuesta)
+
+  ### Correcciones y mejoras
+
+  - Corregido un error que impedía dejar las instrucciones de proyecto vacías
+  - Las conexiones a base de datos se cierran correctamente para evitar alcanzar el límite
+  - Crear una nueva integración Claromentis no era posible debido a un error
+</Update>
+
+<Update label="1.34.2" description="July 16, 2025">
+  <Warning>
+    Es esencial actualizar la app web de Zylon inmediatamente al recibir la notificación de actualización, pulsando el
+    botón Actualizar. La app no funcionará correctamente hasta que se complete la actualización. Si algún usuario tiene problemas, limpiar
+    caché y recargar.
+  </Warning>
+  ### ✨ Novedades
+
+  - **Selector de herramientas**: El usuario tiene la capacidad de seleccionar herramientas entre las disponibles: Análisis numérico, y Pensamiento extendido (solo disponible con Qwen 3).
+  - Análisis numérico (actualmente en beta): Permite operaciones estándar sobre datos tabulares en formato textual, incluyendo
+    cálculos como promedios, filtrado, selección y visualización de datos mediante gráficos. Actualmente, esta
+    funcionalidad está disponible solo cuando se selecciona un archivo CSV de la base de conocimiento. Para rendimiento óptimo, recomendamos
+    seguir las siguientes pautas:
+  - Debe incluirse una sola fila de cabecera.
+  - Las fechas deben tener formato yyyy-mm-dd.
+  - Los números deben seguir el formato XXXXXXX(.XX).
+  - Las celdas vacías deben contener uno de los siguientes
+    valores: "nan", "none", "null", "", "undefined", "n/a", "na", "nat".
+
+  ### Correcciones y mejoras
+
+  - Corregido un error que impedía a Qwen generar gráficos en ciertas situaciones
+  - Corregido un problema con el nombre del asistente cuando se estableció el contexto de la empresa
+  - Mejor experiencia de usuario en dispositivos pequeños en la vista de analíticas
+
+</Update>
+
+<Update label="1.33.0" description="July 11, 2025">
+  <Note>
+    Esta actualización implica entre 15m y 30m de inactividad.
+  </Note>
+  ### ✨ Novedades
+
+  - Nuevo modelo disponible y establecido como predeterminado en todos los presets baseline. Consulta la página de [Qwen
+    3](https://qwenlm.github.io/blog/qwen3/) para información más detallada.
+  - Para presets pequeños (24, 32 GB), nuestro nuevo modelo por defecto es `Qwen 3 14B`.
+  - Para presets mayores (48, 96 GB), nuestro nuevo modelo por defecto es `Qwen 3 32B`.
+  - Pensamiento extendido: Nuevas capacidades de pensamiento gracias a los modelos Qwen 3.
+
+  ![](https://i.imgur.com/mua1O7B.png)
+
+  ### Correcciones y mejoras
+
+  - Corregido un problema en la generación de título de chat que creaba títulos sin mayúsculas.
+  - Mostrar vista de árbol completa para documentos de confluence al seleccionar archivos para vincular
+  - Al hacer una interacción, los documentos sin contenido se ignoran
+  - En una integración confluence existente, en caso de error durante la autenticación ahora intenta iniciar sesión de nuevo
+  - Forzar modo streaming en API de bajo nivel
+
+  <Note>
+    Esta versión cambia el modelo actual a los modelos Qwen 3. **Esta es la forma que recomendamos para usar Zylon y
+    soportar nuevas características y funcionalidades.**
+
+    En caso de que quieras mantener cualquiera de los ajustes anteriores (modelo, ventana de contexto, etc), tienes que revertir el preset
+    como se detalla en [**Configuración de Presets de IA**](/es/v1.59/operator-manual/ai-presets/getting-started).
+  </Note>
+</Update>
+
+<Update label="1.32.0" description="July 9, 2025">
+  ### Correcciones y mejoras
+
+  - Mejorada la experiencia de usuario cuando un usuario se elimina a sí mismo de un proyecto, mostrando un aviso.
+</Update>
+
+<Update label="1.31.1" description="TODO: Add release date">
+  - Released to Sandbox: July 8, 2025
+  - Released to Stable: -
+
+  ### Correcciones y mejoras
+
+  - Optimizado cómo funciona la caché del FE
+  - Añadido soporte para citas en bloques de pensamiento
+  - Corregido un problema que causaba que los resúmenes fallaran en algunos escenarios
+  - Corregido un problema en el selector de fuente, que impedía usar Zylon AI incluso cuando estaba seleccionado
+</Update>
+
+<Update label="1.31.0" description="July 4, 2025">
+  ### Selector de herramientas
+
+  Ahora es posible seleccionar qué herramienta usar
+
+  ### Zylon AI agente
+
+  Varias mejoras y correcciones para tener mejor estabilidad.
+
+  ### Correcciones y mejoras
+
+  - Intentar ingerir documentos de Confluence fallaba debido a un cambio incompatible en la API de Atlassian
+  - Eliminar archivo del selector de fuente cuando el documento original ha sido eliminado
+  - Interfaz de chat mejorada
+  - Mostrar estado vacío para integración de sistema de archivos
+  - Cita con archivos PDF ahora abre la página correcta
+</Update>
+
+<Update label="1.30.1" description="June 30, 2025">
+  ### Zylon AI agente - Programa de alpha testers
+
+  El núcleo de Zylon AI ahora está impulsado por agentes que usan diferentes herramientas según la tarea a resolver.
+
+  El primer agente orientado al cliente disponible para alpha testers proporciona capacidades de **consulta analítica** para extraer
+  información valiosa de fuentes de datos tabulares como CSVs.
+
+  Avísanos si quieres unirte al programa para empezar a probarlo.
+
+  ### Transferir propiedad de proyecto
+
+  En caso de que quieras dejar de ser el propietario de un proyecto, ahora puedes transferir la propiedad a otro usuario.
+
+  ![image.png](https://i.imgur.com/ambkIvz.png)
+
+  ![image.png](https://i.imgur.com/JRJEgui.png)
+
+  ### Vincular archivos de diferentes proyectos
+
+  Ahora es posible subir archivos una vez y reutilizarlos en diferentes proyectos sin necesidad de ingerirlos de nuevo,
+  mejorando así la usabilidad y la gestión de recursos.
+
+  ![image.png](https://i.imgur.com/FNFv2c1.png)
+
+  ![image.png](https://i.imgur.com/7rww4mp.png)
+
+  ![image.png](https://i.imgur.com/lidZHlY.png)
+
+  ![image.png](https://i.imgur.com/3p9usWU.png)
+
+  ![image.png](https://i.imgur.com/kvOcDG1.png)
+
+  **Correcciones y mejoras:**
+
+  - Los archivos ligeros tienen mayor prioridad que los pesados en la cola de ingestión para agilizar el proceso y evitar colas
+    bloqueadas por un único archivo pesado. Más info en [Configuración de Rendimiento](/es/v1.59/operator-manual/configuration/performance)
+  - Cuando un HTML no-UTF-8 se ingiere, ahora el contenido se procesa correctamente
+  - Detección automática de delimitadores y cabeceras CSV mejorada
+  - Ingestión de tablas mejorada para mayor precisión en la recuperación de datos
+  - En caso de que las credenciales de Claromentis hayan cambiado, aparece un modal para actualizarlas
+</Update>
+
+<Update label="1.29.0" description="June 17, 2025">
+  ### Integración de Base de conocimiento con Sistema de archivos
+
+  Ahora es posible añadir una nueva integración para la Base de conocimiento, en caso de que tengas un Sistema de archivos impulsado por SMB.
+  Consulta cómo configurar esta integración en la [documentación de Base de conocimiento con Sistema de archivos](/es/v1.59/operator-manual/knowledge-base/file-system)
+
+  ![image.png](https://i.imgur.com/grtGwyG.png)
+
+  ![image.png](https://i.imgur.com/IBpzwqr.png)
+
+  ![image.png](https://i.imgur.com/eN3OGJO.png)
+
+  ![image.png](https://i.imgur.com/LC2CO9N.png)
+
+  **Correcciones y mejoras:**
+
+  - Cambiar el contenido de Documentos AI lanzaba un error aunque el contenido se guardara correctamente
+  - Cambiar de organización en diferentes pestañas ya no genera parpadeo
+  - Navegar a ajustes sin proyectos
+  - La extensión de bloque de código dentro del editor ha mejorado
+
+</Update>
+
+<Update label="1.28.5" description="May 30, 2025">
+  ### Panel de analíticas para admins
+
+  Como admin ahora puedes revisar cómo interactúan los usuarios con el sistema para una organización dada. Revisa
+  total de proyectos, chats, consultas de chat y ve analíticas agregadas por semanas.
+
+  ![image.png](https://i.imgur.com/jaT4oPh.png)
+
+  ### Nombre de chat automático
+
+  Similar a Documentos AI, ahora los chats obtienen un nombre automático basado en el mensaje inicial del usuario
+
+
+  ### Marca blanca
+
+  Hemos añadido soporte completo de marca blanca, para que ahora puedas personalizar el nombre del asistente IA para que coincida con tu marca empresarial.
+
+  ![Screenshot 2025-06-03 at 11.01.22.png](https://i.imgur.com/SsK65Ic.png)
+
+  Por defecto, el nombre del asistente es **Zylon**. Para cambiarlo, simplemente actualiza el campo `assistantName` en tu
+  archivo de configuración con tu nombre preferido.
+
+  **Directrices de nomenclatura**
+
+  - Mantén el nombre de tu agente por debajo de 20 caracteres.
+  - Evita usar mayúsculas/minúsculas mixtas (ej. "MiAsistenteIA").
+  - No incluyas símbolos inusuales, caracteres especiales o puntuación excesiva (por ejemplo, "$uper_Bot!").
+
+  ```yaml
+  
+  assistantName: "Zylon"
+  ```
+</Update>
+
+<Update label="1.27.4" description="May 19, 2025">
+  **Correcciones y mejoras:**
+
+  - `Qwen 2.5 14B` es el nuevo modelo por defecto en el preset `baseline-24g`.
+</Update>
+
+<Update label="1.27.3" description="May 13, 2025">
+  <Danger>
+    Esta actualización implica 30m/1h de inactividad.
+
+    ¡Se requiere una actualización de controladores antes de actualizar a esta versión!
+    ejecuta `sudo zylon-cli install-drivers --force` para actualizar los controladores.
+  </Danger>
+  ### Los propietarios de integraciones de Confluence, Claromentis o SharePoint pueden sincronizar archivos y carpetas ingeridos
+
+  ![image.png](https://i.imgur.com/ZeWRNYL.png)
+
+  ** Solo los archivos ingeridos después de la actualización son elegibles para sincronización.*
+
+  ### Fija tus proyectos favoritos para acceso rápido
+
+  ![image.png](https://i.imgur.com/lTbhjcW.png)
+
+  **Correcciones y mejoras:**
+
+  - Rendimiento de UI
+  - Mejora legibilidad en columnas largas en tablas dentro de Documentos AI
+  - Añadido preset de IA para 32Gb (Mistral Small 3 2501)
+  - Soportadas GPUs Blackwell (RTX 5080, RTX 5090)
+  - La vista de organización de proyectos ha mejorado. Ahora puedes verificar fácilmente proyectos privados, compartidos y fijados.
+  - Las fuentes en Documentos AI BulkQ&A ahora apuntan a la referencia del documento en lugar de mostrar el nombre de archivo y página.
+  - Chats largos ahora soportados, anteriormente cuando había un chat largo, los nuevos mensajes desaparecían tras la respuesta de Zylon.
+  - Archivos PPT ahora se ingieren correctamente.
+  - Mejora en la recuperación de documentos.
+
+  ## Cambios requeridos antes de actualizar a Zylon 1.27.3
+
+  Los controladores Nvidia CUDA necesitan actualizarse a la versión 12.9. Para ello, sigue estos pasos:
+
+  1. Actualiza Zylon-CLI:
+
+  ```bash
+  sudo zylon-cli self-update
+  ```
+
+  1. (Opcional) Haz un [backup usando zylon-cli](/es/v1.59/operator-manual/operations/backup) antes de empezar el proceso.
+  2. Prepara y actualiza controladores y Toolkit de Nvidia:
+
+  ```bash
+  sudo zylon-cli setup
+  ```
+
+  1. Reinicia la máquina y verifica que `nvidia-smi` funciona correctamente:
+
+  ```bash
+  sudo reboot
+  nvidia-smi
+  ```
+
+  1. Actualiza Zylon a 1.27.0 usando:
+
+  ```bash
+  sudo zylon-cli update
+  ```
+</Update>
+
+<Update label="1.25.0" description="April 24, 2025">
+  ### Nuevo selector de organización para cambiar de organización sin cerrar sesión
+
+  ![Screenshot 2025-04-24 at 19.50.23.png](https://i.imgur.com/sQfoh6H.png)
+
+  ### Conector SharePoint
+
+  ![Screenshot 2025-04-24 at 19.44.14.png](https://i.imgur.com/Zftol5l.png)
+
+  **Otras funciones:**
+
+  - Marco de observabilidad
+  - Ahora se muestra un tooltip con el nombre completo cuando un nombre de fuente es demasiado largo en la Base de conocimiento.
+
+  **Correcciones y mejoras:**
+
+  - Restablecer modal de instrucciones personalizadas a estado vacío cuando se cerraba sin guardar
+  - El flujo para añadir usuarios manualmente a una organización ha mejorado para hacerlo más fácil.
+  - Mejoras de usabilidad en varios flujos de la aplicación
+
+  **Cambios requeridos por el nuevo marco de métricas de observabilidad**
+
+  Para proporcionar mejor soporte en caso de problemas, en esta versión hemos actualizado cómo funciona el
+  marco de observabilidad incluyendo una nueva herramienta basada en Grafana, más allá del mecanismo de reporte de fallos
+  que teníamos con Sentry. Para que funcione, asegúrate de que tu firewall no bloquea conexiones a estos sitios:
+
+  - sentry.io (ya deberías tenerlo configurado correctamente)
+  - *.grafana.net (este es el nuevo requerido)
+
+  Recuerda que cualquier dato que enviamos es completamente anónimo y agregado, y nos ayudará a diagnosticar cualquier
+  malfuncionamiento en la plataforma y entender cómo se usa Zylon para agilizar acciones de soporte.
+
+  Para quienes quieran saber más sobre qué ha cambiado, hemos evolucionado el archivo de configuración anterior:
+
+  ```yaml
+  sentry:
+  enabled: true
+  environment: "my-company"
+  ```
+
+  a este nuevo y más granular:
+
+  ```yaml
+  observability:
+  crashReporting: true
+  usageMetrics: true
+  
+  companyIdentifier: "my-company"
+  ```
+
+  En caso de que quieras excluirte, puedes añadir el siguiente fragmento al archivo de configuración, pero recuerda que
+  hacerlo nos dejará ciegos ante cualquier acción de soporte por nuestra parte:
+
+  ```yaml
+  observability:
+  crashReporting: false
+  usageMetrics: false
+  ```
+</Update>
+
+<Update label="1.23.10" description="April 9, 2025">
+  ### Nuevas funciones
+
+  - Los chats ahora pueden copiarse y pegarse respetando el formato
+  - El selector de archivos permite subida múltiple
+
+  ### Correcciones
+
+  - Integración de Claromentis mejorada para tener en cuenta archivos con enlaces simbólicos que provocaban fallos en la integración. Los symlinks no se ingieren.
+  - La extracción de archivos de Claromentis es más resistente. Un archivo fallido no romperá el proceso de ingestión; el archivo se marcará como fallido y el proceso continuará.
+</Update>
+
+<Update label="1.23.1" description="April 7, 2025">
+  ## **Editor AI mejorado**
+
+  Hemos renovado completamente el editor de texto en Documentos AI, centrándonos en funcionalidad mejorada y mejor
+  experiencia de usuario:
+
+  - **AI en línea**: Ahora puedes solicitar en línea dentro de un documento para incluir más información o modificar texto existente.
+    Simplemente empieza a escribir `/zylon`.
+  - **Colaboración en tiempo real**: ¡Co-crea con tus compañeros en tiempo real!
+  - **Exportar tablas a CSV**: Descarga los resultados de Bulk Q&A o cualquier otra tabla como archivo CSV.
+  - **UX mejorada**: Disfruta de una experiencia de edición de tablas más flexible y funciones de edición de texto más versátiles.
+
+  ## **Búsqueda en Base de conocimiento**
+
+  Hemos añadido una barra de búsqueda dedicada en la página de Base de conocimiento de cada proyecto para que puedas encontrar contenido más rápido.
+
+  ## **Soporte EML**
+
+  La plataforma ahora soporta el popular formato de email EML. Sube tus archivos .eml y úsalos en Chats y Documentos AI
+  para resumir hilos largos, consultar información específica y más.
+
+  ## **Exportar CSV en Chat**
+
+  Ahora puedes descargar tablas de conversaciones de Chat como archivos CSV.
+</Update>

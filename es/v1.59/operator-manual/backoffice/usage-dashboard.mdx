@@ -1,137 +1,60 @@
 ---
 title: Panel de uso
-description: Supervisa el uso de IA por gateways, tokens de API y actividad de Workspace.
+description: Averigua por qué cambian el consumo de tokens, el volumen de solicitudes o los tiempos de respuesta y consulta las solicitudes correspondientes.
 icon: chart-column
 ---
 
-## Resumen
+Abre **Backoffice > Plataforma > Uso de IA** con el rol **Operator** o **Super Admin**. El panel reúne la actividad de Workspace y de la API registrada por los gateways. Al abrirlo verás los **últimos 30 días**.
 
-El Panel de uso ofrece a los Operadores una vista centralizada del uso de IA en la plataforma Zylon. Ayuda a responder preguntas operativas como cuánto consumo de tokens hay, qué gateways tienen actividad y si se están usando búsquedas de conocimiento, archivos y web.
+En el ejemplo, el consumo se dispara el 10 de diciembre. La mayor parte del aumento corresponde a tokens de entrada. Para saber si hubo más solicitudes o si cada una incluía más contexto, compara ese día con el gráfico **Solicitudes a lo largo del tiempo** y la columna **Tokens / solicitud** de la clasificación.
 
-Usa este panel cuando necesites:
+![Uso de IA con todos los gateways, cuatro indicadores y un pico de tokens de entrada el 10 de diciembre](/images/operator-manual/backoffice/1.59/es-usage.png)
 
-- Supervisar el uso de IA a lo largo del tiempo.
-- Comparar el uso total con el uso por gateway.
-- Revisar el uso de uno o varios gateways.
-- Inspeccionar actividad asociada a tokens de API.
-- Entender cómo la actividad de Workspace contribuye al uso de la plataforma.
+## Acotar los resultados
 
-El panel está disponible en **Backoffice > Platform > Usage** para usuarios con acceso **Operator** o **Super Admin**. Las métricas de uso requieren que el almacenamiento de uso/auditoría esté habilitado en el despliegue.
+Elige primero el periodo y el tráfico que quieres comparar. Selecciona los usuarios al final, ya que cambiar el gateway, la clave de API, el estado o las fechas restablece la selección de usuarios.
 
-## Información disponible
+| Filtro | Cómo utilizarlo |
+| --- | --- |
+| **Intervalo de fechas** | Elige la semana o el mes en curso, los últimos 7, 14 o 30 días, o un intervalo personalizado de hasta 90 días. |
+| **Gateway** | Selecciona uno o varios gateways. Al cambiar la selección, se descartan las claves de API incompatibles. |
+| **Clave de API** | Elige una o varias claves para aislar integraciones. **Usuarios Sin API** agrupa las solicitudes sin clave registrada, como los chats de Workspace. **Todas las claves de API** incluye ambos tipos de tráfico. |
+| **Estado** | Selecciona **Error** para investigar fallos o **Correcto** para ver solicitudes sin errores registrados. |
+| **Usuario atribuido** | Selecciona una o varias cuentas. Las solicitudes de API se atribuyen al propietario de la clave, que puede ser distinto del usuario final. **Sin Atribución** agrupa las solicitudes sin cuenta registrada. |
 
-El panel muestra tarjetas de resumen y gráficos según los filtros seleccionados.
+Pulsa **Restablecer filtros** para volver a la vista inicial. La URL conserva la selección y permite que otro operador autorizado abra la misma vista.
 
-### Total tokens in
+## Interpretar los totales y las tendencias
 
-**Total tokens in** es el número total de tokens de entrada consumidos por solicitudes de chat dentro del rango de fechas y el alcance de gateways seleccionados.
+- **Tokens de chat registrados** suma las cifras disponibles de entrada y salida. La nota bajo el gráfico indica cuántas solicitudes tienen ambos datos. Si faltan valores de salida, el consumo puede parecer menor.
+- **Solicitudes de chat** incluye tanto las solicitudes correctas como las que fallaron. **Solicitudes completadas** cuenta las que no tienen errores registrados. En el ejemplo, al restar las 3670 completadas de las 3803 solicitudes, quedan **133 solicitudes con errores**.
+- **Usuarios atribuidos** indica cuántas cuentas distintas se registraron durante el periodo. Una persona activa varios días aparece en cada uno de ellos en **Usuarios activos a lo largo del tiempo**. Por eso, sumar los valores diarios puede duplicar usuarios.
+- **Rendimiento de respuesta** compara el tiempo medio hasta el primer bloque con el tiempo medio de respuesta. Si el primero se mantiene estable y el segundo aumenta, comprueba si ha crecido la salida. Cada media solo incluye los tiempos registrados.
 
-Usa esta métrica para entender la cantidad de entrada de usuario, sistema y contexto enviada a los proveedores de IA.
+## Identificar quién consume más
 
-### Total tokens out
+**Tokens por clave de API** muestra qué integraciones consumen más tokens. **Concentración del consumo de tokens** compara a los cinco usuarios de mayor consumo con el resto. **Usuarios más activos** ordena por número de solicitudes. Un usuario con pocas solicitudes largas puede destacar en consumo y aparecer más abajo en actividad.
 
-**Total tokens out** es el número total de tokens de salida generados por respuestas de chat dentro del rango de fechas y el alcance de gateways seleccionados.
+![Tiempos de respuesta, consumo por clave de API, concentración del consumo y usuarios más activos](/images/operator-manual/backoffice/1.59/es-consumers.png)
 
-Usa esta métrica para entender cuánto contenido generado por IA se está produciendo.
+En **Quién consume más**, alterna entre **Usuarios** y **Claves de API**. Compara los tokens, las solicitudes, los tokens por solicitud y la proporción del total. Pulsa **Mostrar todos** si hay más entradas. Si aparece un límite, la tabla solo incluye los primeros puestos.
 
-### Token usage
+## Consultar un informe y sus solicitudes
 
-El gráfico **Token usage** muestra el consumo total de tokens de chat a lo largo del tiempo. Combina tokens de entrada y salida para cada día del rango seleccionado.
+1. Pulsa **Ampliar informe** en un gráfico para revisar el periodo seleccionado o elige un día de la serie temporal para centrarte en esa fecha.
+2. Para investigar el consumo de un usuario o una clave de API, selecciona su nombre en la clasificación. Comprueba las fechas y los filtros de la cabecera. En el ejemplo, Elena Ruiz acumula 584 solicitudes y su mayor volumen de entrada corresponde al 10 de diciembre.
+3. Desplázate hasta el desglose. Si está activado el [Explorador de actividad](/es/v1.59/operator-manual/backoffice/activity-tracker), pulsa **Ver solicitudes** para abrirlo con los filtros del informe. También puedes seleccionar una fila con enlace para acotar más los resultados. Este acceso directo no está disponible en el informe de herramientas.
 
-Cuando **Group by** está en **All Gateways**, el gráfico muestra una única serie total. Cuando **Group by** está en **Gateways**, el gráfico separa el mismo total en una serie por cada gateway seleccionado.
+![Informe de Elena Ruiz con los filtros seleccionados, el consumo total y las entradas y salidas diarias](/images/operator-manual/backoffice/1.59/es-report.png)
 
-### Files ingested
+## Revisar la actividad de archivos y herramientas
 
-El gráfico **Files ingested** muestra el número de archivos únicos ingeridos a lo largo del tiempo.
+**Archivos ingeridos** cuenta los archivos distintos procesados cada día. **Búsquedas de archivos** cuenta las llamadas de búsqueda registradas y **Embeddings** cuenta los eventos de generación de embeddings. Un aumento de los embeddings durante una importación puede explicar la actividad de un día con pocos chats.
 
-Ayuda a los Operadores a confirmar si la ingestión de conocimiento está ocurriendo y cuándo ocurrió.
+**Herramientas registradas** desglosa las llamadas por herramienta. El modelo puede tener una herramienta disponible y no utilizarla. Una llamada registrada indica que el modelo solicitó su uso, aunque la operación podría haber fallado. Para comprobar una respuesta concreta, consulta los [detalles de la solicitud](/es/v1.59/operator-manual/backoffice/activity-tracker#inspeccionar-una-solicitud).
 
-### Embeddings
+![Gráficos diarios de archivos y embeddings junto al desglose de llamadas a seis herramientas](/images/operator-manual/backoffice/1.59/es-tools.png)
 
-El gráfico **Embeddings** muestra actividad de embeddings a lo largo del tiempo. Cada evento de embedding registrado cuenta una vez.
-
-Usa este gráfico para entender cuándo se producen cargas de trabajo de embeddings.
-
-### File searches
-
-El gráfico **File searches** muestra el uso de herramientas de búsqueda en archivos encontrado en la actividad de chat.
-
-Usa este gráfico para entender cuándo los usuarios o aplicaciones piden a Zylon buscar en conocimiento y archivos disponibles durante interacciones de IA.
-
-### Web searches
-
-El gráfico **Web searches** muestra el uso de herramientas de búsqueda web encontrado en la actividad de chat.
-
-Usa este gráfico para entender cuándo las interacciones de IA usan búsqueda web.
-
-## Filtros
-
-El estado de los filtros se mantiene en la URL de la página, por lo que una vista filtrada se puede refrescar o compartir con otro usuario autorizado de Backoffice.
-
-### Group by
-
-**Group by** controla cómo se muestran los gráficos.
-
-- **All Gateways** muestra una única serie total combinada.
-- **Gateways** divide los gráficos por gateway.
-
-Este filtro solo cambia la agrupación visual. No cambia qué registros de uso se incluyen.
-
-### Show
-
-**Show** controla el alcance de gateways.
-
-- **All** incluye todos los gateways disponibles.
-- Seleccionar uno o varios gateways limita el panel a esos gateways.
-
-Cuando **Show** cambia, **Keys** se restablece a **All tokens**. Esto evita que una selección de tokens de un alcance de gateway anterior siga activa después de cambiar el alcance.
-
-### Keys
-
-**Keys** filtra la actividad de tokens de API para los gateways seleccionados.
-
-- **All tokens** incluye todo el uso dentro del alcance de gateways seleccionado, incluida la actividad generada desde Workspace.
-- Seleccionar uno o varios tokens de API muestra solo el uso asociado a esos tokens.
-
-El uso generado desde Workspace no se asocia a un token de API. Por eso, la actividad de Workspace aparece cuando **Keys** está en **All tokens**, pero no aparece al filtrar por un token de API específico.
-
-### Date range
-
-**Date range** controla el periodo mostrado por el panel.
-
-Los presets disponibles son:
-
-- **Week to date**
-- **Month to date**
-- **Last 7 days**
-- **Last 14 days**
-- **Last 30 days**
-
-El rango predeterminado es **Last 14 days**. También puedes seleccionar un rango personalizado. Las fechas futuras no están disponibles y el calendario empieza el **1 de enero de 2026**.
-
-Si un rango personalizado se introduce con la fecha final antes de la fecha inicial, Zylon normaliza el rango.
-
-## Entender la recopilación de uso
-
-Cada Workspace está asociado a un Gateway predeterminado. Las solicitudes de IA realizadas por usuarios de Workspace, como Chat y otras interacciones de IA, se enrutan a través de ese Gateway.
-
-Estas interacciones consumen tokens de proveedores de IA de la misma forma que las solicitudes realizadas con tokens de API. Por eso, la actividad de Workspace contribuye al Panel de uso general del Gateway que gestionó la solicitud.
-
-Los usuarios de Workspace se autentican con sesiones de Workspace, no con tokens de API. Como resultado, el uso generado desde Workspace no se asocia a un token de API específico.
-
-Esto significa que:
-
-- **All tokens** incluye uso generado desde Workspace.
-- Seleccionar un token de API específico filtra solo la actividad de ese token.
-- El uso generado desde Workspace no puede filtrarse actualmente por token de API individual.
-- Este comportamiento es esperado y refleja cómo se recopila el uso.
-
-## Notas y limitaciones
-
-- El panel es de solo lectura. No crea, edita ni elimina datos de la plataforma.
-- No hay controles de exportación o descarga disponibles desde este panel.
-- No hay filtros por organización, proyecto, usuario o email de cuenta.
-- Si no hay gateways disponibles, el panel muestra un estado vacío.
-- Si existen gateways pero ningún uso coincide con los filtros seleccionados, los gráficos muestran un estado sin datos.
-- Las métricas de uso dependen del almacenamiento de uso/auditoría. Si está deshabilitado, el panel no puede mostrar métricas de uso.
-- El uso almacenado es más útil cuando los relojes del sistema están sincronizados en todo el despliegue.
+<Note>
+  Uso de IA requiere el [registro de auditoría](/es/v1.59/operator-manual/configuration/features/feat-audit) y utiliza los [registros almacenados internamente](/es/v1.59/operator-manual/configuration/features/log-delivery-storage). Si un periodo aparece vacío, restablece los filtros y revisa el almacenamiento y la política de conservación. Los registros eliminados dejan de computar en el panel.
+</Note>

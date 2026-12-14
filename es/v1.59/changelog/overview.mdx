@@ -9,7 +9,24 @@ title: "Registro de cambios"
     Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para rotar todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores criptográficamente fuertes. Esto realiza un reinicio progresivo (rolling restart) de todos los pods consumidores. Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) completa.
   </Danger>
 
+  <Warning>
+    **Migra las llamadas a la API antigua antes de actualizar a 1.59**
+
+    Zylon 1.59 elimina los endpoints de artefactos, integraciones y miembros de 1.57 que quedaron obsoletos en 1.58. Las llamadas a esas rutas fallarán tras la actualización. Sigue la [guía de migración de la API](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para sustituir las rutas, adaptar los cuerpos de las solicitudes y comprobar los identificadores de cuenta y de miembro del espacio de trabajo. Prueba las integraciones afectadas con los nuevos endpoints antes de actualizar.
+  </Warning>
+
   <Badge color="orange" size="xs">Pendiente</Badge> Esta versión aún no está disponible públicamente.
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **[Filtros de estado de ingesta](/es/v1.59/user-manual/uploading-files#filtrar-archivos-por-estado-de-ingesta)** — Selecciona **Completados**, **Pendientes**, **Alertas** o **Errores** para comprobar una importación y localizar los archivos que requieren atención.
+
+  ## 🛠️ Backoffice
+  ### ✨ Novedades
+
+  - **[Panel de uso](/es/v1.59/operator-manual/backoffice/usage-dashboard)** — Compara el consumo de tokens, los resultados de las solicitudes, los tiempos de respuesta y las llamadas a herramientas. Filtra por gateway, clave de API, usuario, estado y fecha para abrir un informe detallado.
+  - **[Explorador de actividad](/es/v1.59/operator-manual/backoffice/activity-tracker)** — Investiga solicitudes concretas desde Backoffice, un informe de uso o una respuesta de Workspace. [Activa la función](/es/v1.59/operator-manual/configuration/features/feat-activity-tracker) para utilizarla.
 
   ## 🛠️ Plataforma
   ### ✨ Novedades
@@ -20,6 +37,12 @@ title: "Registro de cambios"
     - **Contenedores No-Root**: Todos los contenedores ahora se ejecutan como usuarios no-root con capacidades de Linux eliminadas (dropped capabilities), reduciendo la superficie de ataque.
     - **Rotación de Credenciales**: Nuevo comando `zylon-cli rotate-passwords` que rota todas las credenciales de infraestructura generadas (superusuario/roles de Postgres, RabbitMQ, Redis, root/sub-usuarios de MinIO, Flower, OpenSandbox) a valores criptográficamente fuertes nuevos, con reinicio progresivo automatizado de consumidores y verificación de salud de login.
   - **CLI de Rotación de Credenciales**: Los operadores pueden ahora rotar todas las credenciales de infraestructura en cualquier momento usando `sudo zylon-cli rotate-passwords`. El comando actualiza los secretos en su lugar para StatefulSets (sin reinicio de almacenes de datos) y realiza un reinicio progresivo de todos los Deployments/DaemonSets en los namespaces `zylon` y `opensandbox`, con verificación automática de que cada almacén acepta la nueva credencial.
+  - **[Límites de inicio de sesión](/es/v1.59/operator-manual/authentication/login-limits)** — Un límite configurable por cuenta de tipo *leaky bucket* protege frente a los intentos fallidos repetidos con contraseña. Está activado de forma predeterminada para las cuentas locales y LDAP.
+
+  ### ⚡ Rendimiento
+
+  - **Recuperación de artefactos** — Se han optimizado las consultas a la base de datos al cargar artefactos y sus registros relacionados.
+  - **Datos de uso** — Se ha mejorado el rendimiento de las consultas de uso y del cálculo de totales con grandes volúmenes de datos.
 
   ### 🐛 Correcciones
 
@@ -136,7 +159,7 @@ title: "Registro de cambios"
   ## 🛠️ Plataforma
   ### ✨ Novedades
 
-  - **Registros de auditoría para flujos de trabajo SIEM y seguridad**: Zylon ahora proporciona mayor auditabilidad y registros de seguridad para integraciones SIEM y revisiones operativas. Consulta [Auditabilidad y gobernanza de IA](/es/v1.59/operator-manual/auditability-ai-safety/), [entrega y almacenamiento de logs](/es/v1.59/operator-manual/backoffice/log-delivery-storage) y la [API de logging del Backoffice](/es/v1.59/developer-manual/build-with-zylon/backoffice-api/logging).
+  - **Registros de auditoría para flujos de trabajo SIEM y seguridad**: Zylon ahora proporciona mayor auditabilidad y registros de seguridad para integraciones SIEM y revisiones operativas. Consulta [Auditabilidad y gobernanza de IA](/es/v1.59/operator-manual/auditability-ai-safety/), [entrega y almacenamiento de logs](/es/v1.59/operator-manual/backoffice/log-delivery-storage) y la [API de registros de Backoffice (en inglés)](/en/v1.59/developer-manual/build-with-zylon/backoffice-api/logging).
   - **Controles de política de retención de logs**: Añadido soporte para políticas de retención de logs almacenados. Consulta [configuración de borrado definitivo](/es/v1.59/operator-manual/configuration/cron-tasks/hard-delete).
   - **Soporte Active Directory / LDAP**: Zylon ahora soporta integración con directorios empresariales mediante [Active Directory / LDAP](/es/v1.59/operator-manual/authentication/ldap).
   - **Contraseña de un solo uso para administrador root tras cada login en CLI**: El acceso de administrador root a través de la CLI ahora requiere una contraseña de un solo uso tras cada login. Consulta [configuración CLI](/es/v1.59/operator-manual/configuration/cli).

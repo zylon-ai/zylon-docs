@@ -9,9 +9,9 @@ import ApiMigrationWarning from "/snippets/v1.59/en/api-migration-warning.mdx";
 
 The Workspace API lets you programmatically manage **everything in Zylon Workspace**—organizations, workspace members, projects, chats, artifacts, integrations, and reporting. Use it to automate admin workflows or integrate Zylon into your internal systems.
 
-## Upgrading to 1.58
+## Before upgrading to 1.59
 
-Follow the [1.57 → 1.58 migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) for retained legacy routes, artifact bodies, and chat/thread changes. If your integration uses user or account IDs, migrate affected mappings and comparisons: creator IDs now identify accounts, while membership APIs still use workspace-member IDs. Successful requests do not guarantee that stored IDs still match. For integrations that need user identity or creator filtering, use the current API and follow the [member-ID-to-account-ID lookup](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrate-saved-user-ids); retained legacy URLs do not perform this conversion.
+Use the [1.57 → 1.58 migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to replace deprecated endpoints and update artifact payloads and chat clients. Review stored identifiers as well. Creator fields identify accounts, while membership operations still use workspace-member IDs. Follow the [member-ID-to-account-ID lookup](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrate-saved-user-ids) before relying on existing comparisons or filters.
 
 ## Base URL
 

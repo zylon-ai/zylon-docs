@@ -8,7 +8,7 @@ Zylon 1.58 unifies artifact routes and separates workspace memberships from acco
 <Warning>
 **Breaking changes: migrate integrations before upgrading.**
 
-The legacy artifact, integration, and member routes are deprecated in 1.58, with removal planned for 1.59. Other accepted aliases have their own compatibility notes below. Use the current 1.58 routes for new or maintained integrations.
+**Zylon 1.59 removes the 1.57 artifact, integration and member routes deprecated in 1.58.** Replace these calls before upgrading to 1.59. The compatibility notes below describe what still works on **1.58** so you can test the migration there. Other aliases have separate compatibility notes.
 
 **If your integration depends on user identity, creator IDs, or creator filters, migrate the affected calls to the current API and update your identity mappings.** A working legacy URL does not restore the 1.57 identity model. Creator fields now identify accounts; membership routes still use workspace-member IDs. Follow the [saved user-ID migration](#migrate-saved-user-ids) before relying on existing lookups, comparisons, or filters.
 </Warning>
@@ -146,7 +146,7 @@ Create and update use different encodings: **Base64 for JSON creation, plain tex
 
 The same update format applies to update-validation and each `artifacts[].update` entry in bulk updates. Bulk entries still use `artifactId` and `update`. Remove `plain_text_content`; it was separate search text, and current search text is derived from the document. For file replacement, use multipart `file_data` on the current update route. See [updating artifacts](/en/v1.59/developer-manual/build-with-zylon/workspace-api/content/artifacts#update-an-artifact).
 
-### What legacy artifact requests still support
+### Legacy artifact support in 1.58
 
 - JSON creation, validation, and retry accept `raw_content`; multipart creation also accepts file bytes. Legacy creation takes the project from the URL and rejects body `project_id`, `organization_id`, and new JSON `content`.
 - Legacy JSON updates convert Base64 editor state to Markdown before saving. This requires the deployment's document conversion service to be available. Binary content can be supplied with or without `plain_text_content`; that field alone does not replace document content.
@@ -272,7 +272,7 @@ For your own identity, `GET /api/v1/app/me` returns the same `id` and `account_i
 
 Legacy `/app/user` reads can restore selected profile fields such as `name` and `email`, but their `id` remains a member ID and their `account_id` remains an account ID. Legacy artifact creator objects already use account IDs. `include=User` on supported creator queries selects account data; it does not restore the old workspace-user object or convert creator IDs.
 
-Use legacy aliases only as a temporary bridge for the request shapes documented in this guide. If your integration needs the old user-ID relationships, creator filters, or profile-update behavior, migrate to the current API and the account/member model above. Changing only the URL or field name is insufficient.
+In 1.58, use legacy aliases only as a temporary bridge for the request shapes documented in this guide. If your integration needs the old user-ID relationships, creator filters, or profile-update behavior, migrate to the current API and the account/member model above. Changing only the URL or field name is insufficient.
 
 ### Use canonical field names
 

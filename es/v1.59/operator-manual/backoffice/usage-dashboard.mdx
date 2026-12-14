@@ -1,0 +1,60 @@
+---
+title: Panel de uso
+description: Averigua por qué cambian el consumo de tokens, el volumen de solicitudes o los tiempos de respuesta y consulta las solicitudes correspondientes.
+icon: chart-column
+---
+
+Abre **Backoffice > Plataforma > Uso de IA** con el rol **Operator** o **Super Admin**. El panel reúne la actividad de Workspace y de la API registrada por los gateways. Al abrirlo verás los **últimos 30 días**.
+
+En el ejemplo, el consumo se dispara el 10 de diciembre. La mayor parte del aumento corresponde a tokens de entrada. Para saber si hubo más solicitudes o si cada una incluía más contexto, compara ese día con el gráfico **Solicitudes a lo largo del tiempo** y la columna **Tokens / solicitud** de la clasificación.
+
+![Uso de IA con todos los gateways, cuatro indicadores y un pico de tokens de entrada el 10 de diciembre](/images/operator-manual/backoffice/1.59/es-usage.png)
+
+## Acotar los resultados
+
+Elige primero el periodo y el tráfico que quieres comparar. Selecciona los usuarios al final, ya que cambiar el gateway, la clave de API, el estado o las fechas restablece la selección de usuarios.
+
+| Filtro | Cómo utilizarlo |
+| --- | --- |
+| **Intervalo de fechas** | Elige la semana o el mes en curso, los últimos 7, 14 o 30 días, o un intervalo personalizado de hasta 90 días. |
+| **Gateway** | Selecciona uno o varios gateways. Al cambiar la selección, se descartan las claves de API incompatibles. |
+| **Clave de API** | Elige una o varias claves para aislar integraciones. **Usuarios Sin API** agrupa las solicitudes sin clave registrada, como los chats de Workspace. **Todas las claves de API** incluye ambos tipos de tráfico. |
+| **Estado** | Selecciona **Error** para investigar fallos o **Correcto** para ver solicitudes sin errores registrados. |
+| **Usuario atribuido** | Selecciona una o varias cuentas. Las solicitudes de API se atribuyen al propietario de la clave, que puede ser distinto del usuario final. **Sin Atribución** agrupa las solicitudes sin cuenta registrada. |
+
+Pulsa **Restablecer filtros** para volver a la vista inicial. La URL conserva la selección y permite que otro operador autorizado abra la misma vista.
+
+## Interpretar los totales y las tendencias
+
+- **Tokens de chat registrados** suma las cifras disponibles de entrada y salida. La nota bajo el gráfico indica cuántas solicitudes tienen ambos datos. Si faltan valores de salida, el consumo puede parecer menor.
+- **Solicitudes de chat** incluye tanto las solicitudes correctas como las que fallaron. **Solicitudes completadas** cuenta las que no tienen errores registrados. En el ejemplo, al restar las 3670 completadas de las 3803 solicitudes, quedan **133 solicitudes con errores**.
+- **Usuarios atribuidos** indica cuántas cuentas distintas se registraron durante el periodo. Una persona activa varios días aparece en cada uno de ellos en **Usuarios activos a lo largo del tiempo**. Por eso, sumar los valores diarios puede duplicar usuarios.
+- **Rendimiento de respuesta** compara el tiempo medio hasta el primer bloque con el tiempo medio de respuesta. Si el primero se mantiene estable y el segundo aumenta, comprueba si ha crecido la salida. Cada media solo incluye los tiempos registrados.
+
+## Identificar quién consume más
+
+**Tokens por clave de API** muestra qué integraciones consumen más tokens. **Concentración del consumo de tokens** compara a los cinco usuarios de mayor consumo con el resto. **Usuarios más activos** ordena por número de solicitudes. Un usuario con pocas solicitudes largas puede destacar en consumo y aparecer más abajo en actividad.
+
+![Tiempos de respuesta, consumo por clave de API, concentración del consumo y usuarios más activos](/images/operator-manual/backoffice/1.59/es-consumers.png)
+
+En **Quién consume más**, alterna entre **Usuarios** y **Claves de API**. Compara los tokens, las solicitudes, los tokens por solicitud y la proporción del total. Pulsa **Mostrar todos** si hay más entradas. Si aparece un límite, la tabla solo incluye los primeros puestos.
+
+## Consultar un informe y sus solicitudes
+
+1. Pulsa **Ampliar informe** en un gráfico para revisar el periodo seleccionado o elige un día de la serie temporal para centrarte en esa fecha.
+2. Para investigar el consumo de un usuario o una clave de API, selecciona su nombre en la clasificación. Comprueba las fechas y los filtros de la cabecera. En el ejemplo, Elena Ruiz acumula 584 solicitudes y su mayor volumen de entrada corresponde al 10 de diciembre.
+3. Desplázate hasta el desglose. Si está activado el [Explorador de actividad](/es/v1.59/operator-manual/backoffice/activity-tracker), pulsa **Ver solicitudes** para abrirlo con los filtros del informe. También puedes seleccionar una fila con enlace para acotar más los resultados. Este acceso directo no está disponible en el informe de herramientas.
+
+![Informe de Elena Ruiz con los filtros seleccionados, el consumo total y las entradas y salidas diarias](/images/operator-manual/backoffice/1.59/es-report.png)
+
+## Revisar la actividad de archivos y herramientas
+
+**Archivos ingeridos** cuenta los archivos distintos procesados cada día. **Búsquedas de archivos** cuenta las llamadas de búsqueda registradas y **Embeddings** cuenta los eventos de generación de embeddings. Un aumento de los embeddings durante una importación puede explicar la actividad de un día con pocos chats.
+
+**Herramientas registradas** desglosa las llamadas por herramienta. El modelo puede tener una herramienta disponible y no utilizarla. Una llamada registrada indica que el modelo solicitó su uso, aunque la operación podría haber fallado. Para comprobar una respuesta concreta, consulta los [detalles de la solicitud](/es/v1.59/operator-manual/backoffice/activity-tracker#inspeccionar-una-solicitud).
+
+![Gráficos diarios de archivos y embeddings junto al desglose de llamadas a seis herramientas](/images/operator-manual/backoffice/1.59/es-tools.png)
+
+<Note>
+  Uso de IA requiere el [registro de auditoría](/es/v1.59/operator-manual/configuration/features/feat-audit) y utiliza los [registros almacenados internamente](/es/v1.59/operator-manual/configuration/features/log-delivery-storage). Si un periodo aparece vacío, restablece los filtros y revisa el almacenamiento y la política de conservación. Los registros eliminados dejan de computar en el panel.
+</Note>

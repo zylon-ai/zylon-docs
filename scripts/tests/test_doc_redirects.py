@@ -13,7 +13,7 @@ spec.loader.exec_module(doc_versions)
 class DocumentationRedirectTests(unittest.TestCase):
     def test_reported_section_index_redirects_are_rejected(self):
         for locale in ("en", "es"):
-            for version in ("1.57", "1.58"):
+            for version in doc_versions.RELEASES:
                 for section in ("operator-manual", "changelog"):
                     path = f"/{locale}/v{version}/{section}"
                     with self.subTest(path=path):

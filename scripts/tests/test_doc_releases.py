@@ -9,24 +9,27 @@ spec = importlib.util.spec_from_file_location(
 doc_versions = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(doc_versions)
 
+UPCOMING = {"version": "1.59 (Upcoming release)"}
+
 
 class DocumentationReleaseTests(unittest.TestCase):
     def test_released_default_is_first_for_mintlify_root_navigation(self):
         doc_versions.validate_releases([
-            {"version": "1.58", "default": True}, {"version": "1.59"}, {"version": "1.57"},
+            {"version": "1.58", "default": True}, UPCOMING, {"version": "1.57"},
         ])
         with self.assertRaisesRegex(AssertionError, "must be first"):
             doc_versions.validate_releases([
-                {"version": "1.57"}, {"version": "1.58", "default": True}, {"version": "1.59"},
+                {"version": "1.57"}, {"version": "1.58", "default": True}, UPCOMING,
             ])
 
     def test_invalid_labels_and_defaults_are_rejected(self):
         for versions in (
+            [{"version": "1.58", "default": True}, {"version": "1.59"}, {"version": "1.57"}],
             [{"version": "1.58", "default": True}, {"version": "1.57"}],
-            [{"version": "1.57", "default": True}, {"version": "1.58"}, {"version": "1.59"}],
-            [{"version": "1.57", "default": True}, {"version": "1.58", "default": True}, {"version": "1.59"}],
-            [{"version": "1.57"}, {"version": "1.58"}, {"version": "1.59"}],
-            [{"version": "1.57"}, {"version": "1.58 (Upcoming release)", "default": True}, {"version": "1.59"}],
+            [{"version": "1.57", "default": True}, {"version": "1.58"}, UPCOMING],
+            [{"version": "1.57", "default": True}, {"version": "1.58", "default": True}, UPCOMING],
+            [{"version": "1.57"}, {"version": "1.58"}, UPCOMING],
+            [{"version": "1.57"}, {"version": "1.58 (Upcoming release)", "default": True}, UPCOMING],
         ):
             with self.subTest(versions=versions), self.assertRaises(AssertionError):
                 doc_versions.validate_releases(versions)

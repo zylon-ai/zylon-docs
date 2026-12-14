@@ -8,6 +8,8 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RELEASES = ("1.57", "1.58", "1.59")
 DEFAULT_RELEASE = "1.58"
+UPCOMING_RELEASE = "1.59"
+UPCOMING_BADGES = {"en": "Upcoming release", "es": "Próxima versión"}
 RELEASE_NOTICE = re.compile(
     r"UpcomingRelease|upcoming-release|upcoming (?:release|version|documentation|guide)|próxima versión",
     re.IGNORECASE,
@@ -38,7 +40,8 @@ def pages(node):
 
 def validate_releases(versions):
     labels = [version["version"] for version in versions]
-    assert len(labels) == len(set(labels)) and set(labels) == set(RELEASES), ("Unexpected release labels", labels)
+    expected = {f"{v} (Upcoming release)" if v == UPCOMING_RELEASE else v for v in RELEASES}
+    assert len(labels) == len(set(labels)) and set(labels) == expected, ("Unexpected release labels", labels)
     defaults = [version["version"] for version in versions if version.get("default") is True]
     assert defaults == [DEFAULT_RELEASE], ("Incorrect default release", defaults)
     assert labels[0] == DEFAULT_RELEASE, "Default release must be first for Mintlify root navigation"
@@ -75,8 +78,9 @@ def main():
     versions = navigation["versions"]
     validate_releases(versions)
     counts = {}
+    relative_pages = []
     for version in versions:
-        release = version["version"]
+        release = version["version"].removesuffix(" (Upcoming release)")
         slug = "v" + release
         references = list(pages(version))
         for page in references:
@@ -93,12 +97,17 @@ def main():
             home = (ROOT / base / "overview.mdx").read_text()
             assert f'href="/{base}/developer-manual/get-started/intro-to-zylon"' in home, base
             for path in (ROOT / base).rglob("*.mdx"):
-                validate_published_content(path.read_text(), path)
+                text = path.read_text()
+                if release == UPCOMING_RELEASE and path == ROOT / base / "changelog/overview.mdx":
+                    badge = f">{UPCOMING_BADGES[lang]}</Badge>"
+                    assert badge in text.partition("</Update>")[0], ("Missing upcoming release badge", path)
+                    text = text.replace(badge, "", 1)
+                validate_published_content(text, path)
         assert len(references) == len(set(references)), "Duplicate canonical navigation references"
         assert not any(page.endswith("/index") for page in references), "Navigation must use canonical paths"
         counts[release] = len(references)
+        relative_pages.append({page.replace(f"/{slug}/", "/", 1) for page in references})
 
-    relative_pages = [{page.replace(f"/v{v['version']}/", "/", 1) for page in pages(v)} for v in versions]
     assert all(relative == relative_pages[0] for relative in relative_pages), "Every page needs an equivalent article or availability page"
 
     current_slug = "v" + DEFAULT_RELEASE

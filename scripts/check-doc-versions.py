@@ -70,6 +70,32 @@ def validate_normalized_redirects(redirects):
         assert destination not in normalized, ("Normalized redirect chain or cycle", source, destination)
 
 
+def validate_references(text, path, slug):
+    relative = path.relative_to(ROOT)
+    lang = relative.parts[0]
+    allowed = set()
+    # The 1.57 upgrade guide deliberately pins its original preset list.
+    if relative.as_posix() == f"{lang}/{slug}/changelog/guides/1-57-0.mdx":
+        presets = f"/{lang}/v1.57/operator-manual/ai-presets/presets"
+        assert presets in text, path
+        allowed.add(presets)
+    # Availability pages may link to the same topic in the release that added it.
+    if "version-availability" in text:
+        topic = "/".join(relative.with_suffix("").parts[2:])
+        allowed.update(f"/{lang}/v{release}/{topic}" for release in RELEASES)
+
+    for target in re.findall(r"""(?:\]\(|href=["'])(/(?:en|es)(?:/[^)"'\s]*)?)(?=[)"'\s])""", text):
+        route = urlsplit(target).path
+        if route not in allowed:
+            assert route.startswith((f"/en/{slug}/", f"/es/{slug}/")), ("Cross-version link", path, target)
+
+    # The frozen 1.57 installation snippets predate versioned directories.
+    prefix = "/snippets/" if slug == "v1.57" else f"/snippets/{slug}/"
+    for snippet in re.findall(r"""from ["'](/snippets/[^"']+)["']""", text):
+        assert snippet.startswith((prefix + "en/", prefix + "es/")), ("Cross-version snippet", path, snippet)
+        assert (ROOT / snippet.lstrip("/")).is_file(), (path, snippet)
+
+
 def main():
     config = json.loads((ROOT / "docs.json").read_text())
     navigation = config["navigation"]
@@ -78,6 +104,7 @@ def main():
     versions = navigation["versions"]
     validate_releases(versions)
     counts = {}
+    snippet_count = 0
     relative_pages = []
     for version in versions:
         release = version["version"].removesuffix(" (Upcoming release)")
@@ -103,6 +130,13 @@ def main():
                     assert badge in text.partition("</Update>")[0], ("Missing upcoming release badge", path)
                     text = text.replace(badge, "", 1)
                 validate_published_content(text, path)
+                validate_references(text, path, slug)
+            snippet_dir = ROOT / "snippets" / lang if slug == "v1.57" else ROOT / "snippets" / slug / lang
+            for path in snippet_dir.rglob("*.mdx"):
+                text = path.read_text()
+                validate_published_content(text, path)
+                validate_references(text, path, slug)
+                snippet_count += 1
         assert len(references) == len(set(references)), "Duplicate canonical navigation references"
         assert not any(page.endswith("/index") for page in references), "Navigation must use canonical paths"
         counts[release] = len(references)
@@ -110,28 +144,16 @@ def main():
 
     assert all(relative == relative_pages[0] for relative in relative_pages), "Every page needs an equivalent article or availability page"
 
-    current_slug = "v" + DEFAULT_RELEASE
-    current_pages = [path for lang in ("en", "es") for path in (ROOT / lang / current_slug).rglob("*.mdx")]
-    snippets = list((ROOT / "snippets" / current_slug).rglob("*.mdx"))
-    for path in current_pages + snippets:
-        text = path.read_text()
-        validate_published_content(text, path)
-        # Historical upgrade guides explicitly identify their frozen target release.
-        if path.name == "1-57-0.mdx":
-            lang = path.relative_to(ROOT).parts[0]
-            stable_presets = f"/{lang}/v1.57/operator-manual/ai-presets/presets"
-            assert stable_presets in text, path
-            text = text.replace(stable_presets, f"/{lang}/{current_slug}/operator-manual/ai-presets/presets")
-        assert not re.search(r'\]\(/(?:en|es)(?:/(?!' + re.escape(current_slug) + r'/)|\))|href=["\']/(?:en|es)/(?!' + re.escape(current_slug) + r'/)', text), path
-        for snippet in re.findall(r'from ["\'](/snippets/[^"\']+)["\']', text):
-            assert snippet.startswith(f"/snippets/{current_slug}/"), (path, snippet)
-            assert (ROOT / snippet.lstrip("/")).is_file(), (path, snippet)
-
     redirects = {entry["source"]: entry["destination"] for entry in config["redirects"]}
     assert len(redirects) == len(config["redirects"]), "Duplicate redirect sources"
     validate_normalized_redirects(redirects)
     for lang in ("en", "es"):
         for release in RELEASES:
+            root = f"/{lang}/v{release}"
+            for source in (root, root + "/index"):
+                assert redirects.get(source) == root + "/overview", ("Missing version home", source)
+            presets = root + "/operator-manual/ai-presets"
+            assert redirects.get(presets) == presets + "/presets", ("Missing preset list", presets)
             for section in SECTION_LANDINGS:
                 old = f"/{lang}/v{release}/{section}"
                 for source in (old, old + "/index"):
@@ -151,7 +173,7 @@ def main():
 
     entries = ", ".join(f"{release}: {counts[release]}" for release in RELEASES)
     print(f"OK: navigation entries ({entries}); default {DEFAULT_RELEASE}; "
-          f"{len(current_pages)} current pages, {len(snippets)} snippets; {len(redirects)} redirects.")
+          f"{sum(counts.values())} pages, {snippet_count} snippets; {len(redirects)} redirects.")
 
 
 if __name__ == "__main__":

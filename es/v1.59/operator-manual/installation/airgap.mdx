@@ -3,13 +3,13 @@ title: "Instalación Full-Airgap"
 description: "Instala Zylon en entornos completamente offline"
 ---
 
-import InstallationCli from "/snippets/v1.58/es/installation/installation-cli.mdx";
-import InstallationConfig from "/snippets/v1.58/es/installation/installation-config.mdx";
-import InstallationManualConfig from "/snippets/v1.58/es/installation/installation-manual-config.mdx";
-import InstallationSeed from "/snippets/v1.58/es/installation/installation-seed.mdx";
-import InstallationSsl from "/snippets/v1.58/es/installation/installation-ssl.mdx";
-import InstallationNextSteps from "/snippets/v1.58/es/installation/installation-next-steps.mdx";
-import InstallationPrerequisites from "/snippets/v1.58/es/installation/installation-prerequisites.mdx";
+import InstallationCli from "/snippets/v1.59/es/installation/installation-cli.mdx";
+import InstallationConfig from "/snippets/v1.59/es/installation/installation-config.mdx";
+import InstallationManualConfig from "/snippets/v1.59/es/installation/installation-manual-config.mdx";
+import InstallationSeed from "/snippets/v1.59/es/installation/installation-seed.mdx";
+import InstallationSsl from "/snippets/v1.59/es/installation/installation-ssl.mdx";
+import InstallationNextSteps from "/snippets/v1.59/es/installation/installation-next-steps.mdx";
+import InstallationPrerequisites from "/snippets/v1.59/es/installation/installation-prerequisites.mdx";
 
 La instalación airgap permite el despliegue de Zylon en entornos con acceso cero a internet. Este proceso requiere **dos máquinas Linux separadas**: una con conectividad a internet para descargar bundles, y una máquina offline para ejecutar Zylon.
 
@@ -120,7 +120,7 @@ En tu máquina online, asegura acceso de firewall a estos dominios:
     <Tabs>
       <Tab title="Configuración Automática">
         Si ejecutaste `sudo zylon-cli config init`, toda la configuración está establecida.
-        Revisa `/etc/zylon/zylon-conf.yaml` para confirmar la configuración. Puedes obtener más información sobre qué configuraciones son requeridas en la sección [Configuración Manual](#configuraci%C3%B3n-manual).
+        Revisa `/etc/zylon/zylon-conf.yaml`. Abre la pestaña **Configuración Manual** para consultar los ajustes necesarios.
 
         <Info>
           Si necesitas volver a ejecutar el asistente de configuración, ejecuta:
@@ -457,6 +457,10 @@ En tu máquina online, asegura acceso de firewall a estos dominios:
 ---
 
 ## Actualizando Zylon
+
+<Warning>
+  **¿Vas a actualizar a 1.59?** Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) antes de aplicar las instrucciones generales de esta sección. Esta versión requiere Zylon CLI 2.12.0 o posterior y una rotación completa de las credenciales con [`sudo zylon-cli rotate-passwords`](/es/v1.59/operator-manual/configuration/cli#rotate-passwords) después de la instalación.
+</Warning>
 
 Las actualizaciones en entornos airgap siguen un flujo de trabajo similar de dos máquinas. El proceso es más rápido que la instalación inicial ya que solo estás transfiriendo cambios, no toda la plataforma.
 

@@ -9,9 +9,14 @@ import ApiMigrationWarning from "/snippets/v1.59/es/api-migration-warning.mdx";
 
 La Workspace API te permite gestionar por API **todo lo que ocurre en Zylon Workspace**: organizaciones, miembros del espacio de trabajo, proyectos, chats, artefactos, integraciones e informes. Úsala para automatizar tareas de administración o integrar Zylon con tus sistemas internos.
 
-## Antes de actualizar a 1.59
+## Cambios incompatibles en 1.59
 
-Usa la [guía de migración de 1.57 a 1.58](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para sustituir los endpoints obsoletos y actualizar los cuerpos de las solicitudes de artefactos y los clientes de chat. Revisa también los identificadores guardados. Los campos de creador identifican cuentas y las operaciones de membresía siguen usando identificadores de miembro. Consulta [cómo obtener el ID de cuenta a partir del ID de miembro](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrar-ids-de-usuario-guardados) antes de utilizar comparaciones o filtros existentes.
+Revisa los clientes que aún dependen de la compatibilidad con 1.57, aunque funcionen en 1.58.
+
+- Sustituye las URL antiguas de artefactos, integraciones y miembros según las [tablas de rutas](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58). Revisa los [identificadores guardados](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrar-ids-de-usuario-guardados). Los filtros de creador usan el ID de cuenta. Las operaciones de miembros usan el ID de miembro del espacio de trabajo.
+- Envía las peticiones de chat de proyecto a `POST /api/v1/app/chat` con `project_id` en el cuerpo. Procesa los [eventos enviados por el servidor](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#mover-el-chat-de-proyecto-a-la-ruta-unificada) aunque la solicitud desactive el streaming.
+- Sustituye `user_id` por `ws_member_id` en los miembros del proyecto y en los metadatos de chat. Para transferir la propiedad, usa `old_owner_ws_member_id` y `new_owner_ws_member_id`.
+- En consultas de artefactos, hilos, interacciones e incidencias, sustituye `include=User` por `include=Account`. Al listar cuentas, sustituye `include=Users` por `include=WorkspaceMembers`. Los valores antiguos devuelven HTTP 400.
 
 ## Base URL
 

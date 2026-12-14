@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, access, symlink } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRenderer, rewriteHtml, localUrl } from '../render.mjs';
-import { readNavigation, matchingRoute } from '../navigation.mjs';
+import { readNavigation, matchingRoute, routePath } from '../navigation.mjs';
 import { buildSite } from '../build.mjs';
 import { readAirgapVersion, projectAirgap } from '../airgap.mjs';
 
@@ -252,6 +252,34 @@ test('quota pages and changelog entries show localized inline Beta warnings', as
       assert.ok(warnings.some(warning => warning.includes(message) && warning.includes('<strong>')));
       assert.doesNotMatch(html, /data-feature-status|aria-haspopup="dialog"/);
       if (page === 'changelog/overview') assert.match(html, /class="badge">Beta<\/span>/);
+    }
+  }
+});
+
+test('1.59 and upcoming manuals link to existing articles and translated headings', async () => {
+  const root = join(import.meta.dirname, '../..'), render = createRenderer(root);
+  const config = JSON.parse(await readFile(join(root, 'docs.json'), 'utf8'));
+  const { pages } = readNavigation(config);
+  const routes = new Set(pages.map(page => page.route));
+  const redirects = new Map(config.redirects.map(entry => [entry.source, entry.destination]));
+  const headings = new Map(), links = [];
+  for (const { route, context } of pages) {
+    if (context.product !== 'Zylon') continue;
+    if (context.version !== '1.59' && !context.version.endsWith('(Upcoming release)')) continue;
+    const { html } = await render(join(root, route + '.mdx'));
+    headings.set(route, new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1])));
+    for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+      if (!href.startsWith('#') && !/^\/(en|es)\//.test(href)) continue;
+      const [path, fragment] = href.split('#');
+      const target = routePath(path.split('?')[0] || route);
+      links.push({ route, href, target: redirects.get(target) ?? target, fragment });
+    }
+  }
+  assert.ok(links.length, 'Expected internal links in the release manuals');
+  for (const { route, href, target, fragment } of links) {
+    assert.ok(routes.has(target), 'Missing page from ' + route + ' to ' + href);
+    if (fragment) {
+      assert.ok(headings.get(target)?.has(decodeURIComponent(fragment)), 'Missing heading from ' + route + ' to ' + href);
     }
   }
 });

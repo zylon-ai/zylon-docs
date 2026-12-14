@@ -6,9 +6,9 @@ description: "Migrate existing Workspace API integrations to the 1.58 routes, re
 Zylon 1.58 unifies artifact routes and separates workspace memberships from accounts. Use this guide to update integrations built against 1.57. It covers changes to existing Workspace APIs, plus the new [server tool content blocks](#server-tool-content-blocks) returned in chat messages by both the Workspace and ZylonGPT APIs.
 
 <Warning>
-**Breaking changes: migrate integrations before upgrading.**
+**This guide covers 1.57 → 1.58. Legacy support ends in 1.59.**
 
-**Zylon 1.59 removes the 1.57 artifact, integration and member routes deprecated in 1.58.** Replace these calls before upgrading to 1.59. The compatibility notes below describe what still works on **1.58** so you can test the migration there. Other aliases have separate compatibility notes.
+The compatibility notes below apply to **1.58 only**. In 1.59 the old artifact, integration, member and project chat URLs stop working. Replace the [temporary field and query aliases](#use-canonical-field-names) and [migrate project chat](#move-project-chat-to-the-unified-route) before upgrading.
 
 **If your integration depends on user identity, creator IDs, or creator filters, migrate the affected calls to the current API and update your identity mappings.** A working legacy URL does not restore the 1.57 identity model. Creator fields now identify accounts; membership routes still use workspace-member IDs. Follow the [saved user-ID migration](#migrate-saved-user-ids) before relying on existing lookups, comparisons, or filters.
 </Warning>
@@ -276,7 +276,7 @@ In 1.58, use legacy aliases only as a temporary bridge for the request shapes do
 
 ### Use canonical field names
 
-The temporary aliases below accept selected old input names. Responses keep the current model and field names; aliases do not convert member IDs to account IDs.
+In 1.58 only, the following aliases accept older input names. In 1.59, use the current names. Responses keep the current model and field names; aliases do not convert member IDs to account IDs.
 
 | Where | Old | Current / required action |
 | --- | --- | --- |
@@ -324,7 +324,7 @@ curl -N -X POST "https://{BASE_URL}/api/v1/app/chat" \
 </Accordion>
 
 <Warning>
-The current `/app/chat` response is **always SSE**, including when `pgpt.stream` is `false`. The retained project-chat URL returns JSON when that flag is `false` and SSE when it is `true`. Update clients that expect a JSON response before switching URLs. No removal version is assigned to the project-chat alias.
+The current `/app/chat` response is **always SSE**, including when `pgpt.stream` is `false`. In 1.58, the legacy project-chat URL returns JSON when that flag is `false` and SSE when it is `true`. Update clients that expect a JSON response before switching URLs. Version 1.59 removes the project-chat URL.
 </Warning>
 
 For explicit artifact selection, use `artifacts.document`, `artifacts.connector`, `artifacts.skill`, or `artifacts.agent_flow`. Each is an array of selectors with `scope` (`organization` or `project`), optional `all_artifacts`, and optional `artifacts_ids` (note the plural spelling). For example:

@@ -6,9 +6,9 @@ description: "Adapta tus integraciones de la API de Workspace a las rutas, cuerp
 Zylon 1.58 unifica las rutas de artefactos y separa las membresías del espacio de trabajo de las cuentas. Usa esta guía para actualizar integraciones creadas para 1.57. Abarca cambios en APIs existentes de Workspace y los nuevos [bloques de herramientas de servidor](#bloques-de-herramientas-de-servidor) que devuelven los mensajes de chat, tanto en la API de Workspace como en la de ZylonGPT.
 
 <Warning>
-**Cambios incompatibles: migra las integraciones antes de actualizar.**
+**Esta guía cubre la migración de 1.57 a 1.58. La compatibilidad con la API antigua termina en 1.59.**
 
-**Zylon 1.59 elimina las rutas de artefactos, integraciones y miembros de 1.57 que quedaron obsoletas en 1.58.** Sustituye estas llamadas antes de actualizar a 1.59. Las notas de compatibilidad siguientes describen lo que aún funciona en **1.58** para que puedas probar allí la migración. Los demás alias tienen sus propias notas de compatibilidad.
+Las notas de compatibilidad de esta guía solo se aplican a **1.58**. En 1.59 dejan de funcionar las URL antiguas de artefactos, integraciones, miembros y chats de proyecto. Sustituye los [alias temporales de campos y consultas](#usar-nombres-de-campo-canónicos) y [migra el chat de proyecto](#mover-el-chat-de-proyecto-a-la-ruta-unificada) antes de actualizar.
 
 **Si tu integración depende de la identidad del usuario, IDs de creador o filtros de creador, migra las llamadas afectadas a la API actual y actualiza tus mapeos de identidad.** Que una URL antigua funcione no restaura el modelo de identidad de 1.57. Los campos de creador ahora identifican cuentas; las rutas de membresía siguen usando IDs de miembro. Sigue la [migración de IDs de usuario guardados](#migrar-ids-de-usuario-guardados) antes de confiar en búsquedas, comparaciones o filtros existentes.
 </Warning>
@@ -276,7 +276,7 @@ En 1.58, usa los alias antiguos solo como puente temporal para los formatos de p
 
 ### Usar nombres de campo canónicos
 
-Los alias temporales siguientes aceptan ciertos nombres de entrada antiguos. Las respuestas mantienen el modelo y los nombres de campo actuales; los alias no convierten IDs de miembro en IDs de cuenta.
+Solo en 1.58 se aceptan los siguientes alias de entrada. En 1.59, usa los nombres actuales. Las respuestas mantienen el modelo y los nombres de campo actuales; los alias no convierten IDs de miembro en IDs de cuenta.
 
 | Dónde | Anterior | Actual / acción necesaria |
 | --- | --- | --- |
@@ -324,7 +324,7 @@ curl -N -X POST "https://{BASE_URL}/api/v1/app/chat" \
 </Accordion>
 
 <Warning>
-La respuesta actual de `/app/chat` es **siempre SSE**, incluso con `pgpt.stream: false`. La URL de chat de proyecto conservada devuelve JSON cuando ese indicador es `false` y SSE cuando es `true`. Adapta los clientes que esperan JSON antes de cambiar la URL. El alias de chat de proyecto no tiene asignada una versión de retirada.
+La respuesta actual de `/app/chat` es **siempre SSE**, incluso con `pgpt.stream: false`. En 1.58, la URL antigua del chat de proyecto devuelve JSON cuando ese indicador es `false` y SSE cuando es `true`. Adapta los clientes que esperan JSON antes de cambiar la URL. La versión 1.59 elimina la URL antigua del chat de proyecto.
 </Warning>
 
 Para seleccionar artefactos, usa `artifacts.document`, `artifacts.connector`, `artifacts.skill` o `artifacts.agent_flow`. Cada campo es un array de selectores con `scope` (`organization` o `project`), `all_artifacts` opcional y `artifacts_ids` opcional (observa el plural). Por ejemplo:

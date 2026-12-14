@@ -325,7 +325,7 @@ curl -X POST "https://{BASE_URL}/api/v1/app/project/{projectID}/info" \
 
 ## Chat con alcance de proyecto
 
-Usa el endpoint actual `POST /api/v1/app/chat` con `project_id` en el cuerpo. La URL de compatibilidad `POST /api/v1/app/project/{projectID}/chat` sigue disponible; migra los clientes al endpoint actual. La ruta actual siempre devuelve SSE.
+Usa `POST /api/v1/app/chat` con `project_id` en el cuerpo de la solicitud. Zylon 1.59 elimina `POST /api/v1/app/project/{projectID}/chat`. Procesa la respuesta como eventos enviados por el servidor (SSE), incluso cuando `pgpt.stream` sea `false`.
 
 <Accordion title="Parametros del endpoint">
 | Tipo | Nombre | Obligatorio | Notas |

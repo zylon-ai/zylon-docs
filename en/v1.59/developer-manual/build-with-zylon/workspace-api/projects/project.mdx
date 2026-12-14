@@ -325,7 +325,7 @@ curl -X POST "https://{BASE_URL}/api/v1/app/project/{projectID}/info" \
 
 ## Project-scoped chat
 
-Use the current `POST /api/v1/app/chat` with `project_id` in the body. The compatibility URL `POST /api/v1/app/project/{projectID}/chat` remains available; migrate new clients to the current route. The current route always returns SSE.
+Send `POST /api/v1/app/chat` with `project_id` in the request body. Zylon 1.59 removes `POST /api/v1/app/project/{projectID}/chat`. Read the response as server-sent events (SSE), even when `pgpt.stream` is `false`.
 
 <Accordion title="Endpoint parameters">
 | Type | Name | Required | Notes |

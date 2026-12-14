@@ -8,18 +8,19 @@ title: "Registro de cambios"
   <Danger>
     **⚠️ Acción requerida antes de actualizar a la versión 1.59.X**
 
-    Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para rotar todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores criptográficamente fuertes. Esto realiza un reinicio progresivo (rolling restart) de todos los pods consumidores. Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) completa.
+    Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para rotar todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores criptográficamente fuertes. Prevé una breve interrupción mientras se vuelven a crear los pods de las aplicaciones. Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) completa.
   </Danger>
 
   <Warning>
-    **Migra las llamadas a la API antigua antes de actualizar a 1.59**
+    **Cambio incompatible en 1.59 — retirada de la API antigua**
 
-    Zylon 1.59 elimina los endpoints de artefactos, integraciones y miembros de 1.57 que quedaron obsoletos en 1.58. Las llamadas a esas rutas fallarán tras la actualización. Sigue la [guía de migración de la API](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para sustituir las rutas, adaptar los cuerpos de las solicitudes y comprobar los identificadores de cuenta y de miembro del espacio de trabajo. Prueba las integraciones afectadas con los nuevos endpoints antes de actualizar.
+    Zylon 1.59 elimina las rutas de 1.57 para artefactos, integraciones, miembros y chats de proyecto, así como los alias obsoletos de campos y de `include`. Antes de actualizar, sigue la [guía de migración de 1.57 a 1.58](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para sustituir esas llamadas y probar tus clientes en 1.58. Si siguen dependiendo de la compatibilidad anterior, las llamadas fallarán o perderán el contexto esperado en 1.59.
   </Warning>
 
   ## 💼 Workspace
   ### ✨ Novedades
 
+  - **[Launcher](/es/v1.59/operator-manual/backoffice/introduction#acceder-a-backoffice-desde-launcher)** — Inicia sesión en la URL de Zylon. Launcher abre la página solicitada si tienes permiso o te lleva a la primera aplicación disponible para tu cuenta.
   - **[Filtros de estado de ingesta](/es/v1.59/user-manual/uploading-files#filtrar-archivos-por-estado-de-ingesta)** — Selecciona **Completados**, **Pendientes**, **Alertas** o **Errores** para comprobar una importación y localizar los archivos que requieren atención.
 
   ## 🛠️ Backoffice
@@ -35,8 +36,7 @@ title: "Registro de cambios"
     - **Políticas de Red (Network Policies)**: Se aplican NetworkPolicies de Kubernetes por defecto para restringir el tráfico entre pods, imponiendo segmentación de red de menor privilegio.
     - **Alertas bajo Escalación**: Las alertas críticas se escalan automáticamente a través de los canales de notificación configurados para una respuesta a incidentes más rápida.
     - **Contenedores No-Root**: Todos los contenedores ahora se ejecutan como usuarios no-root con capacidades de Linux eliminadas (dropped capabilities), reduciendo la superficie de ataque.
-    - **Rotación de Credenciales**: Nuevo comando `zylon-cli rotate-passwords` que rota todas las credenciales de infraestructura generadas (superusuario/roles de Postgres, RabbitMQ, Redis, root/sub-usuarios de MinIO, Flower, OpenSandbox) a valores criptográficamente fuertes nuevos, con reinicio progresivo automatizado de consumidores y verificación de salud de login.
-  - **CLI de Rotación de Credenciales**: Los operadores pueden ahora rotar todas las credenciales de infraestructura en cualquier momento usando `sudo zylon-cli rotate-passwords`. El comando actualiza los secretos en su lugar para StatefulSets (sin reinicio de almacenes de datos) y realiza un reinicio progresivo de todos los Deployments/DaemonSets en los namespaces `zylon` y `opensandbox`, con verificación automática de que cada almacén acepta la nueva credencial.
+  - **[Rotación de credenciales](/es/v1.59/operator-manual/configuration/cli#rotate-passwords)** — Los operadores pueden renovar las credenciales de infraestructura generadas por Zylon con `sudo zylon-cli rotate-passwords`. La CLI vuelve a crear los pods de las aplicaciones y verifica el acceso a los servicios cuando es posible.
   - **[Límites de inicio de sesión](/es/v1.59/operator-manual/authentication/login-limits)** — Un límite configurable por cuenta de tipo *leaky bucket* protege frente a los intentos fallidos repetidos con contraseña. Está activado de forma predeterminada para las cuentas locales y LDAP.
 
   ### ⚡ Rendimiento
@@ -99,6 +99,7 @@ title: "Registro de cambios"
   - **Verificación de artefactos**: Las descargas de la CLI se comprueban con los checksums de la versión.
   - **Backup y restauración más seguros**: Las cargas de trabajo se detienen de forma ordenada antes de copiar o reemplazar los datos, y después se reanuda la programación. Consulta [backup y restauración](/es/v1.59/operator-manual/operations/backup).
   - **n8n actualizado**: Actualizado el despliegue de n8n incluido a 2.39.9 y corregida la compatibilidad del ingress MCP.
+  - **[Salamandra 7B Instruct](/es/v1.59/operator-manual/ai-presets/presets#presets-experimentales)** — El preset `experimental.salamandra-48g` permite trabajar con texto en varios idiomas, entre ellos español, catalán, gallego y euskera. No admite herramientas ni razonamiento.
 
   ### 🐛 Correcciones
 
@@ -108,6 +109,10 @@ title: "Registro de cambios"
   - **Mejor gestión de archivos**: Mejor lectura de documentos, errores más claros si falta un archivo y descargas que respetan las políticas de tu organización.
   - **Mejoras en el chat**: Las conversaciones usan el contexto del proyecto adecuado, respetan la desactivación de herramientas y reciben títulos automáticos más claros.
   - **Gestión de Skills más sencilla**: Mensajes más claros sobre conflictos con nombres de Skills integradas. Las Skills existentes ya no impiden instalar las predeterminadas.
+
+  ### Actualizaciones de mantenimiento de 1.58
+
+  Las actualizaciones hasta 1.58.4 corrigen las citas en mensajes de seguimiento, la configuración de integraciones Samba y la sincronización de archivos, incluidos los documentos de Office. También mejoran la gestión de mensajes demasiado grandes, conservan los adjuntos si falla el inicio de un chat y permiten que los editores vuelvan a editar integraciones.
 </Update>
 
 <Update label="1.57.0" description="August 17, 2026">
@@ -403,7 +408,7 @@ Esto desbloquea compatibilidad con:
 
   ### ✨ Novedades
 
-  - **Modelo GPT-OSS ahora disponible**: Ahora puedes acceder a nuestro modelo experimental GPT-OSS en configuraciones de 24GB y 48GB, dándote capacidades de IA más potentes para tareas complejas. Más información en [presets experimentales](/es/v1.59/operator-manual/ai-presets/presets#experimental-presets).
+  - **Modelo GPT-OSS ahora disponible**: Ahora puedes acceder a nuestro modelo experimental GPT-OSS en configuraciones de 24GB y 48GB, dándote capacidades de IA más potentes para tareas complejas. Más información en [presets experimentales](/es/v1.59/operator-manual/ai-presets/presets#presets-experimentales).
 
   ### 🐛 Correcciones
 
@@ -454,7 +459,7 @@ escribir consultas SQL.
 
 ## 💼 Workspace
 ### ✨ Novedades
-- Extracción mejorada de contenido de diapositivas gracias a la ejecución de un Modelo de Lenguaje Visual (VLM) junto con un Modelo de Lenguaje Grande (LLM). Consulta los nuevos presets alternativos para entender [cómo configurarlo y habilitarlo](/es/v1.59/operator-manual/ai-presets/presets#alternative-presets). Las nuevas capacidades añadidas son:
+- Extracción mejorada de contenido de diapositivas gracias a la ejecución de un Modelo de Lenguaje Visual (VLM) junto con un Modelo de Lenguaje Grande (LLM). Consulta los nuevos presets alternativos para entender [cómo configurarlo y habilitarlo](/es/v1.59/operator-manual/ai-presets/presets#presets-alternativos). Las nuevas capacidades añadidas son:
   - **Comprensión inteligente de contenido**: Extracción impulsada por VLM que puede analizar y entender contenido visual complejo incluyendo diapositivas, diagramas, gráficos e imágenes.
   - **Análisis contextual**: La integración de VLM permite mejor comprensión del contexto de diapositivas, relaciones entre elementos visuales y contenido textual dentro de imágenes.
 - Mostrar la última hora de actualización para Documentos AI.

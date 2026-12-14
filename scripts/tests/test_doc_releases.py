@@ -34,6 +34,24 @@ class DocumentationReleaseTests(unittest.TestCase):
             with self.subTest(versions=versions), self.assertRaises(AssertionError):
                 doc_versions.validate_releases(versions)
 
+    def test_preview_rejects_stable_links_and_imports(self):
+        path = doc_versions.ROOT / "es/v1.59/operator-manual/installation/online.mdx"
+        for text in (
+            "[Logging](/en/v1.58/developer-manual/logging)",
+            '<Card href="/es/operator-manual/installation" />',
+            'import Config from "/snippets/v1.58/es/installation/installation-config.mdx"',
+        ):
+            with self.subTest(text=text), self.assertRaisesRegex(AssertionError, "Cross-version"):
+                doc_versions.validate_references(text, path, "v1.59")
+        doc_versions.validate_references("[Logging](/en/v1.59/developer-manual/logging)", path, "v1.59")
+
+    def test_availability_link_is_limited_to_the_matching_article(self):
+        path = doc_versions.ROOT / "en/v1.57/operator-manual/backoffice/quotas.mdx"
+        text = "{/* version-availability */} [1.58 guide](/en/v1.58/operator-manual/backoffice/quotas)"
+        doc_versions.validate_references(text, path, "v1.57")
+        with self.assertRaisesRegex(AssertionError, "Cross-version"):
+            doc_versions.validate_references(text.replace("quotas", "other"), path, "v1.57")
+
     def test_retired_notices_and_localized_prose_are_rejected(self):
         for text in ("<UpcomingRelease />", 'import Notice from "/snippets/v1.58/en/upcoming-release.mdx"',
                      "Upcoming release", "the upcoming guide", "Próxima versión"):

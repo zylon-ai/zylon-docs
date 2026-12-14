@@ -9,9 +9,14 @@ import ApiMigrationWarning from "/snippets/v1.59/en/api-migration-warning.mdx";
 
 The Workspace API lets you programmatically manage **everything in Zylon Workspace**—organizations, workspace members, projects, chats, artifacts, integrations, and reporting. Use it to automate admin workflows or integrate Zylon into your internal systems.
 
-## Before upgrading to 1.59
+## Breaking changes in 1.59
 
-Use the [1.57 → 1.58 migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to replace deprecated endpoints and update artifact payloads and chat clients. Review stored identifiers as well. Creator fields identify accounts, while membership operations still use workspace-member IDs. Follow the [member-ID-to-account-ID lookup](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrate-saved-user-ids) before relying on existing comparisons or filters.
+Check clients that still use the 1.57 compatibility layer, even if they work on 1.58.
+
+- Replace legacy artifact, integration and member URLs using the [route tables](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58). Check [saved IDs](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#migrate-saved-user-ids). Creator filters use account IDs. Membership operations use workspace-member IDs.
+- Send project chat requests to `POST /api/v1/app/chat` with `project_id` in the body. Handle [server-sent events](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#move-project-chat-to-the-unified-route) even when streaming is disabled in the request.
+- Replace `user_id` with `ws_member_id` in project members and chat metadata. For ownership transfers, use `old_owner_ws_member_id` and `new_owner_ws_member_id`.
+- For artifact, thread, interaction and issue queries, replace `include=User` with `include=Account`. For account lists, replace `include=Users` with `include=WorkspaceMembers`. The old values return HTTP 400.
 
 ## Base URL
 

@@ -1,5 +1,5 @@
 <Warning>
-**Migrate legacy API calls before upgrading to 1.59**
+**Breaking change in 1.59 — legacy API support removed**
 
-Zylon 1.59 removes the 1.57 artifact, integration and member endpoints deprecated in 1.58. Replace these calls even if they still work on 1.58. Follow the [API migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to check artifact payloads, account and workspace-member IDs, and server-tool response blocks in Workspace and ZylonGPT messages. Test affected integrations before upgrading.
+Zylon 1.59 removes the 1.57 routes for artifacts, integrations, members and project chat, along with their deprecated field and `include` aliases. Before upgrading, use the [1.57 → 1.58 migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to replace these calls and test your clients on 1.58. Calls that still depend on the compatibility layer will fail or lose the intended context in 1.59.
 </Warning>

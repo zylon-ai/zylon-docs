@@ -1,0 +1,30 @@
+---
+title: "Login Limits"
+description: "Limit repeated failed password sign-ins for local and LDAP accounts."
+---
+
+Zylon temporarily limits password sign-ins after repeated failures on the same account. This protection is enabled by default for local and [LDAP](/en/v1.59/operator-manual/authentication/ldap) accounts. If a user sees a temporary limit, ask them to wait for the time shown before trying again.
+
+### Configuration
+
+| Key | Default | Values | Description |
+| --- | --- | --- | --- |
+| `auth.loginThrottle.enabled` | `true` | `true`, `false` | Enables login limits for password authentication. |
+| `auth.loginThrottle.capacity` | `5` | Positive integer | Maximum number of failed attempts allowed in a burst per account. |
+| `auth.loginThrottle.leakIntervalSeconds` | `300` | Positive integer | Recovery interval in seconds for one failed attempt. |
+
+### Example
+
+The following settings show the defaults in `/etc/zylon/zylon-conf.yaml`.
+
+```yaml
+auth:
+  loginThrottle:
+    enabled: true
+    capacity: 5
+    leakIntervalSeconds: 300
+```
+
+If you use LDAP or Active Directory, review these values against your directory's account lockout policy before changing them. The directory enforces its own limits.
+
+Run `sudo zylon-cli sync` after changing the configuration.

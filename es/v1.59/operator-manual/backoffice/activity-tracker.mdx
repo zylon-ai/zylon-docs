@@ -1,0 +1,53 @@
+---
+title: Explorador de actividad
+description: Localiza las solicitudes del gateway que explican una respuesta de Workspace o un pico en el uso de IA.
+icon: magnifying-glass-chart
+---
+
+Cuando alguien avisa de que una respuesta ha tardado demasiado o no era la esperada, usa el **Explorador de actividad** para localizar la solicitud, comparar tiempos y comprobar qué herramientas utilizó el modelo. Si la solicitud procede de Workspace, también puedes leer la conversación registrada para entender la respuesta.
+
+Los usuarios con el rol **Operator** o **Super Admin** pueden abrir **Backoffice > Plataforma > Explorador de actividad** si [la función está activada](/es/v1.59/operator-manual/configuration/features/feat-activity-tracker). De forma predeterminada está desactivada.
+
+## Acceder desde un chat o un informe de uso
+
+- **Desde Workspace**, pasa el cursor sobre la respuesta del asistente. Junto a **Copiar**, pulsa el icono de enlace externo **Abrir en el explorador de actividad**. Backoffice se abre en una pestaña nueva con la interacción ya filtrada. Si solo hay una solicitud, se abren sus detalles automáticamente.
+- **Desde [Uso de IA](/es/v1.59/operator-manual/backoffice/usage-dashboard)**, abre un informe y pulsa **Ver solicitudes**. Se conservan los filtros del informe. Para investigar un solo día, selecciona una fecha con enlace en el desglose.
+
+![Chat de Workspace con el acceso Abrir en el explorador de actividad bajo la última respuesta](/images/operator-manual/backoffice/1.59/es-chat.png)
+
+Una interacción de Workspace puede generar varias solicitudes. Al acceder desde un enlace, la lista indica qué interacción o chat se está mostrando y se ocultan los totales generales. Pulsa **Quitar** para eliminar solo esa restricción o **Restablecer filtros** para empezar de nuevo.
+
+## Buscar una solicitud en Backoffice
+
+Elige el intervalo de fechas, el gateway, la clave de API y el estado. Selecciona después el usuario atribuido. Las tarjetas muestran el volumen de solicitudes y el porcentaje sin errores registrados. El **Explorador de solicitudes** muestra 25 solicitudes por página.
+
+![Explorador de actividad con el porcentaje de solicitudes correctas, la hora, el usuario, la clave de API, los tokens, la latencia y el estado](/images/operator-manual/backoffice/1.59/es-activity.png)
+
+Por ejemplo, la solicitud de las 11:38 tardó 11,8 segundos y terminó con un error. Elige **Estado > Error** para comprobar si hubo más fallos a esa hora. Pulsa **Detalles** en la fila para consultar el error registrado y el identificador de la solicitud. Un guion en el desglose de tokens indica que falta ese dato.
+
+## Inspeccionar una solicitud
+
+Comprueba primero la hora, el identificador, el estado, el usuario, la clave de API y el gateway. La hora se muestra en la zona horaria del navegador. En las llamadas a la API, el usuario atribuido puede ser el propietario de la clave.
+
+![Detalles de una solicitud con tiempos de respuesta, tokens, configuración solicitada y la herramienta Búsqueda de conocimiento resaltada](/images/operator-manual/backoffice/1.59/es-details.png)
+
+| Pregunta | Dónde mirar |
+| --- | --- |
+| ¿Por qué tardó en responder? | Compara **Tiempo hasta el primer bloque de respuesta**, **Latencia de respuesta** y **Latencia del modelo**. En el ejemplo, el primer bloque llegó en 0,3 segundos y la respuesta completa tardó 2,7 segundos. |
+| ¿Llamó el modelo a una herramienta concreta? | **Herramientas ofrecidas** muestra las opciones disponibles, incluidos los servidores MCP, las bases de datos y las Skills registrados. Las herramientas resaltadas recibieron una llamada. Revisa **Herramientas llamadas** y la salida para comprobar el resultado de la operación. |
+| ¿Qué pidió el cliente? | **Configuración solicitada** muestra ajustes registrados como la temperatura y el máximo de tokens. Si falta un ajuste, se desconoce qué valor predeterminado aplicó el modelo. |
+| ¿Qué devolvió el modelo? | **Respuesta estructurada** recoge metadatos como el modelo, el motivo de finalización y los tokens. **Entrada** y **Salida** muestran el último mensaje registrado del usuario y la respuesta cuando están disponibles. |
+
+Las vistas desplegables de JSON muestran una selección de campos. Omiten los argumentos de herramientas, las credenciales y los bloques de razonamiento. También pueden faltar el mensaje del sistema y parte del contexto anterior.
+
+## Leer la conversación
+
+Si la solicitud está vinculada a un chat de Workspace, pulsa **Cargar hilo completo** debajo de la salida. Los intercambios registrados aparecen en orden cronológico. **Esta solicitud** identifica el intercambio seleccionado. Si hay más historial disponible, pulsa **Cargar solicitudes anteriores**.
+
+![Historial de Workspace con tres intercambios y la solicitud seleccionada marcada](/images/operator-manual/backoffice/1.59/es-thread.png)
+
+En este ejemplo, el último mensaje pregunta qué debería hacer primero el equipo de soporte. Los mensajes anteriores explican por qué el asistente recomendó una guía de ajuste para los auriculares.
+
+<Note>
+  Las conversaciones registradas pueden contener información sensible. Consulta solo los registros necesarios. Si un enlace al chat no devuelve resultados, revisa las fechas y el [almacenamiento y la conservación de registros](/es/v1.59/operator-manual/configuration/features/log-delivery-storage). Es posible que la solicitud fallara antes de llegar al gateway o que el registro estuviera desactivado.
+</Note>

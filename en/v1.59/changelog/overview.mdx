@@ -9,7 +9,24 @@ title: "Changelog"
     Use Zylon CLI **2.12.0 or later**. After installing 1.59, you **must** run `sudo zylon-cli rotate-passwords` to rotate all generated infrastructure credentials (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) to fresh strong values. This performs a rolling restart of all consumer pods. Follow the complete [1.59 upgrade guide](/en/v1.59/changelog/guides/1-59-0).
   </Danger>
 
+  <Warning>
+    **Migrate legacy API calls before upgrading to 1.59**
+
+    Zylon 1.59 removes the 1.57 artifact, integration and member endpoints deprecated in 1.58. Calls to these routes will fail after the upgrade. Use the [API migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to replace the routes, update request bodies and verify account and workspace-member IDs. Test affected integrations against the replacement endpoints before upgrading.
+  </Warning>
+
   <Badge color="orange" size="xs">Pending</Badge> This release is not yet publicly available.
+
+  ## 💼 Workspace
+  ### ✨ Features
+
+  - **[Knowledge Base ingestion filters](/en/v1.59/user-manual/uploading-files#filter-files-by-ingestion-status)** — Select **Completed**, **Pending**, **Alert** or **Error** to check an import and find files that need attention.
+
+  ## 🛠️ Backoffice
+  ### ✨ Features
+
+  - **[Usage Dashboard](/en/v1.59/operator-manual/backoffice/usage-dashboard)** — Compare token consumption, request outcomes, response times and tool calls. Filter by gateway, API key, user, status and date, then open a detailed report.
+  - **[Activity Tracker](/en/v1.59/operator-manual/backoffice/activity-tracker)** — Investigate individual requests in **Activity explorer** from Backoffice, a usage report or a Workspace response. [Enable the feature](/en/v1.59/operator-manual/configuration/features/feat-activity-tracker) to use it.
 
   ## 🛠️ Platform
   ### ✨ Features
@@ -20,6 +37,12 @@ title: "Changelog"
     - **Non-root Containers**: All containers now run as non-root users with dropped Linux capabilities, reducing the attack surface.
     - **Credential Rotation**: New `zylon-cli rotate-passwords` command rotates all generated infrastructure credentials (Postgres superuser/roles, RabbitMQ, Redis, MinIO root/sub-users, Flower, OpenSandbox) to fresh cryptographically strong values, with automated rolling restart of consumers and login health verification.
   - **Credential Rotation CLI**: Operators can now rotate all infrastructure credentials at any time using `sudo zylon-cli rotate-passwords`. The command updates secrets in-place for StatefulSets (no data store restart) and performs a rolling restart of all Deployments/DaemonSets in the `zylon` and `opensandbox` namespaces, with automatic verification that each store accepts the new credential.
+  - **[Login limits](/en/v1.59/operator-manual/authentication/login-limits)** — A configurable leaky bucket limits repeated failed password sign-ins per account. Protection is enabled by default for local and LDAP accounts.
+
+  ### ⚡ Performance
+
+  - **Artifact retrieval** — Reduced database work when loading artifacts and their related records.
+  - **Usage data** — Improved the performance of usage queries and the calculation of totals for large datasets.
 
   ### 🐛 Bug Fixes
 

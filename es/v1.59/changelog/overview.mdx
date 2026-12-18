@@ -2,20 +2,21 @@
 title: "Registro de cambios"
 ---
 
-<Update label="1.59.0" description="Por confirmar">
+<Update label="1.59.0" description="Beta">
   <Badge color="purple" size="xs">Próxima versión</Badge> Esta versión aún no está disponible públicamente.
 
   <Danger>
-    **⚠️ Acción requerida antes de actualizar a la versión 1.59.X**
+    **⚠️ Acción requerida al actualizar a 1.59**
 
-    Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para rotar todas las credenciales de infraestructura generadas (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) a valores criptográficamente fuertes. Esto realiza un reinicio progresivo (rolling restart) de todos los pods consumidores. Sigue la [guía de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0) completa.
+    Usa Zylon CLI **2.12.0 o posterior**. Después de instalar 1.59, **debes** ejecutar `sudo zylon-cli rotate-passwords` para renovar las credenciales de infraestructura generadas. El reinicio de los componentes afectados provoca una breve interrupción del servicio. Sigue la [guía completa de actualización a 1.59](/es/v1.59/changelog/guides/1-59-0).
+
+    Antes de actualizar, revisa las [conexiones a bases de datos privadas](/es/v1.59/operator-manual/configuration/network/private-databases) si tus integraciones usan bases de datos internas. Zylon 1.59 bloquea estas conexiones por defecto.
   </Danger>
 
   <Warning>
-    **Migra las llamadas a la API antigua antes de actualizar a 1.59**
+    **Migra las llamadas a la API antigua antes de actualizar**
 
-    Zylon 1.59 elimina los endpoints de artefactos, integraciones y miembros de 1.57 que quedaron obsoletos en 1.58. Las llamadas a esas rutas fallarán tras la actualización. Sigue la [guía de migración de la API](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para sustituir las rutas, adaptar los cuerpos de las solicitudes y comprobar los identificadores de cuenta y de miembro del espacio de trabajo. Prueba las integraciones afectadas con los nuevos endpoints antes de actualizar.
-
+    Zylon 1.59 elimina los endpoints de artefactos, integraciones y miembros que quedaron obsoletos en 1.58. Adapta las llamadas afectadas antes de actualizar Zylon. Consulta la [guía de migración de la API de 1.57 a 1.58](/es/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58).
 
     **Chat de proyecto**. Sustituye `POST /v1/app/project/{projectId}/chat` por `POST /v1/app/chat`. Envía `project_id` y `pgpt` en el cuerpo JSON y lee la respuesta como eventos enviados por el servidor (SSE), incluso cuando `pgpt.stream` sea `false`.
   </Warning>
@@ -23,55 +24,52 @@ title: "Registro de cambios"
   ## 💼 Workspace
   ### ✨ Novedades
 
-  - **Configuración guiada de proyectos** — Al crear un proyecto, selecciona **Usar el asistente de configuración** para invitar a miembros, subir archivos, conectar fuentes de datos e instalar o crear Skills. También puedes empezar con un proyecto vacío.
-  - **[Resumen del estado de la base de conocimiento](/es/v1.59/user-manual/uploading-files#filtrar-archivos-por-estado-de-ingesta)** — Consulta el número de archivos en **Completados**, **Pendientes**, **Alertas** y **Errores**. Selecciona una cifra para ver los archivos correspondientes. Las cifras reflejan tu búsqueda y se actualizan automáticamente mientras haya archivos pendientes.
-  - **Chats y bases de conocimiento de gran tamaño** — Las conversaciones largas y las listas de archivos se cargan más rápido y el desplazamiento es más fluido. El chat mantiene tu posición mientras consultas mensajes anteriores.
-  - **Integraciones de sistema de archivos** — Navega con fluidez por las carpetas compartidas. Cada carpeta se carga al abrirla, sin tener que esperar a que se cargue todo el árbol de directorios.
+  - **Configuración guiada de proyectos**. Al crear un proyecto, selecciona **Usar el asistente de configuración** para invitar a miembros, subir archivos, conectar fuentes de datos e instalar o crear Skills. También puedes empezar con un proyecto vacío.
+  - **[Resumen del estado de la base de conocimiento](/es/v1.59/user-manual/uploading-files#filtrar-archivos-por-estado-de-ingesta)**. Consulta el número de archivos en **Completados**, **Pendientes**, **Alertas** y **Errores**. Selecciona una cifra para ver los archivos correspondientes. Las cifras reflejan tu búsqueda y se actualizan automáticamente mientras haya archivos pendientes.
+  - **Chats y bases de conocimiento de gran tamaño**. Las conversaciones largas y las listas de archivos se cargan más rápido y el desplazamiento es más fluido. El chat mantiene tu posición mientras consultas mensajes anteriores.
+  - **Integraciones de sistema de archivos**. Navega con fluidez por las carpetas compartidas. Cada carpeta se carga al abrirla, sin tener que esperar a que se cargue todo el árbol de directorios.
 
   ### 🐛 Correcciones
 
-  - **Skills de la organización** — Al eliminar una Skill en una pestaña, la lista también se actualiza en las demás pestañas abiertas.
+  - **Skills de la organización**. Al eliminar una Skill en una pestaña, la lista también se actualiza en las demás pestañas abiertas.
 
   ## 🛠️ Backoffice
   ### ✨ Novedades
 
-  - **[Uso de IA](/es/v1.59/operator-manual/backoffice/usage-dashboard)** — Compara el consumo de tokens, los resultados de las solicitudes, los tiempos de respuesta y las llamadas a herramientas. Filtra por gateway, clave de API, usuario, estado y fecha para abrir un informe detallado.
-  - **[Explorador de actividad](/es/v1.59/operator-manual/backoffice/activity-tracker)** — Consulta los mensajes, las herramientas y los parámetros registrados para cada solicitud. Con [el registro de actividad y la auditoría activados](/es/v1.59/operator-manual/configuration/features/feat-activity-tracker), los usuarios con el rol **Operator** o **Super Admin** pueden abrir las solicitudes desde Backoffice, un informe de uso o una respuesta de Workspace.
+  - **[Uso de IA](/es/v1.59/operator-manual/backoffice/usage-dashboard)**. Compara el consumo de tokens, los resultados de las solicitudes, los tiempos de respuesta y las llamadas a herramientas. Filtra por gateway, clave de API, usuario, estado y fecha para abrir un informe detallado.
+  - **[Explorador de actividad](/es/v1.59/operator-manual/backoffice/activity-tracker)**. Consulta los mensajes, las herramientas y los parámetros registrados para cada solicitud. Con [el registro de actividad y la auditoría activados](/es/v1.59/operator-manual/configuration/features/feat-activity-tracker), los usuarios con el rol **Operator** o **Super Admin** pueden abrir las solicitudes desde Backoffice, un informe de uso o una respuesta de Workspace.
 
   ### 🐛 Correcciones
 
-  - **Filtros de Uso de IA** — Al actualizar el informe se conservan los usuarios seleccionados. Los resultados anteriores siguen visibles mientras se cargan los nuevos datos.
-  - **Filtros del Explorador de actividad** — Al restablecer los filtros también se borra la selección de conversación o interacción realizada desde un enlace de Workspace.
-  - **Cuotas de embeddings** — Las solicitudes de embeddings solo cuentan para los límites de solicitudes.
+  - **Cuotas de embeddings**. Las solicitudes de embeddings solo cuentan para los límites de solicitudes.
 
   ## 🔌 APIs para desarrolladores
   ### ✨ Novedades
 
-  - **Miembros del proyecto** — Usa el parámetro de consulta `role` para listar solo los miembros con un rol concreto en el proyecto.
-  - **Registros de actividad** — Filtra los registros de chat del gateway por `thread_id` para seguir una conversación o por `interaction_id` para investigar un intercambio concreto.
+  - **Miembros del proyecto**. Usa el parámetro de consulta `role` para listar solo los miembros con un rol concreto en el proyecto.
+  - **Registros de actividad**. Filtra los registros de chat del gateway por `thread_id` para seguir una conversación o por `interaction_id` para investigar un intercambio concreto.
 
   ### 🐛 Correcciones
 
-  - **Esquema OpenAPI del gateway** — Puedes consultar el esquema sin iniciar sesión.
+  - **Esquema OpenAPI del gateway**. Puedes consultar el esquema sin iniciar sesión.
 
   ## 🛠️ Plataforma
   ### ✨ Novedades
 
-  - **Zylon Launcher** — Inicia sesión en la página de inicio de Zylon para acceder a las aplicaciones disponibles para tu cuenta. Workspace y Backoffice comparten la misma sesión.
-  - **Red** — [Certificados de CA de confianza](/es/v1.59/operator-manual/configuration/network/trusted-cas) · [Restricciones de red](/es/v1.59/operator-manual/configuration/network/network-restrictions) · [Conexiones a bases de datos privadas](/es/v1.59/operator-manual/configuration/network/private-databases)
-  - **Rotación de credenciales** — Ejecuta `sudo zylon-cli rotate-passwords` para renovar las credenciales de infraestructura generadas. Cada ejecución reinicia los servicios afectados de forma progresiva y verifica las nuevas credenciales. Las claves externas que hayas proporcionado se mantienen intactas.
-  - **[Límites de inicio de sesión](/es/v1.59/operator-manual/authentication/login-limits)** — Zylon limita por defecto los intentos fallidos de inicio de sesión con contraseña en cada cuenta local o LDAP. La página de inicio de sesión indica cuándo volver a intentarlo o si el servicio de directorio no está disponible.
+  - **Zylon Launcher**. Inicia sesión en la página de inicio de Zylon para acceder a las aplicaciones disponibles para tu cuenta. Workspace y Backoffice comparten la misma sesión.
+  - **Red**. Configura los [certificados de CA de confianza](/es/v1.59/operator-manual/configuration/network/trusted-cas), las [restricciones de red](/es/v1.59/operator-manual/configuration/network/network-restrictions) y el [acceso a bases de datos privadas](/es/v1.59/operator-manual/configuration/network/private-databases).
+  - **Rotación de credenciales**. Ejecuta `sudo zylon-cli rotate-passwords` para renovar las credenciales de infraestructura generadas. Cada ejecución reinicia los servicios afectados y verifica las nuevas credenciales. Las claves externas que hayas proporcionado se mantienen intactas.
+  - **[Protección del inicio de sesión](/es/v1.59/operator-manual/authentication/login-limits)**. Zylon limita por defecto los intentos fallidos de inicio de sesión con contraseña en cada cuenta local o LDAP. La página de inicio de sesión indica cuándo volver a intentarlo o si el servicio de directorio no está disponible.
 
   ### ⚡ Rendimiento
 
-  - **Recuperación de artefactos** — Se han optimizado las consultas a la base de datos al cargar artefactos y sus registros relacionados.
-  - **Datos de uso** — Se ha mejorado el rendimiento de las consultas de uso y del cálculo de totales con grandes volúmenes de datos.
+  - **Recuperación de artefactos**. Se han optimizado las consultas a la base de datos al cargar artefactos y sus registros relacionados.
+  - **Datos de uso**. Se ha mejorado el rendimiento de las consultas de uso y del cálculo de totales con grandes volúmenes de datos.
 
   ### 🐛 Correcciones
 
-  - **Listado de pods tras la instalación**: Corregido un problema donde algunos pods permanecían en estado `0/1` tras la instalación inicial; el paso de rotación de credenciales ahora resuelve esto recreando los pods consumidores con credenciales nuevas.
-  - **Subida de archivos** — El controlador de ingreso respeta el límite de subida configurado y ya no bloquea archivos de menor tamaño.
-  - **Búsqueda por palabras clave** — Corregido un error que podía agotar la memoria al buscar en bases de conocimiento de gran tamaño.
+  - **Subida de archivos**. El controlador de ingreso respeta el límite de subida configurado y ya no bloquea archivos de menor tamaño.
+  - **Búsqueda por palabras clave**. Corregido un error que podía agotar la memoria al buscar en bases de conocimiento de gran tamaño.
 </Update>
 
 <Update label="1.58.0" description="22 de octubre de 2026">

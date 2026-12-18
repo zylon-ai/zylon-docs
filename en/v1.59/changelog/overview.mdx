@@ -2,20 +2,21 @@
 title: "Changelog"
 ---
 
-<Update label="1.59.0" description="TBD">
+<Update label="1.59.0" description="Beta">
   <Badge color="purple" size="xs">Upcoming release</Badge> This release is not yet publicly available.
 
   <Danger>
-    **⚠️ Action required before updating to version 1.59.X**
+    **⚠️ Action required when upgrading to 1.59**
 
-    Use Zylon CLI **2.12.0 or later**. After installing 1.59, you **must** run `sudo zylon-cli rotate-passwords` to rotate all generated infrastructure credentials (Postgres, RabbitMQ, Redis, MinIO, OpenSandbox, etc.) to fresh strong values. This performs a rolling restart of all consumer pods. Follow the complete [1.59 upgrade guide](/en/v1.59/changelog/guides/1-59-0).
+    Use Zylon CLI **2.12.0 or later**. After installing 1.59, you **must** run `sudo zylon-cli rotate-passwords` to replace generated infrastructure credentials. This restarts affected workloads and briefly interrupts service. Follow the complete [1.59 upgrade guide](/en/v1.59/changelog/guides/1-59-0).
+
+    Before upgrading, review [private database connections](/en/v1.59/operator-manual/configuration/network/private-databases) if your integrations use internal databases. Zylon 1.59 blocks these connections by default.
   </Danger>
 
   <Warning>
-    **Migrate legacy API calls before upgrading to 1.59**
+    **Migrate legacy API calls before upgrading**
 
-    Zylon 1.59 removes the 1.57 artifact, integration and member endpoints deprecated in 1.58. Calls to these routes will fail after the upgrade. Use the [API migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) to replace the routes, update request bodies and verify account and workspace-member IDs. Test affected integrations against the replacement endpoints before upgrading.
-
+    Zylon 1.59 removes the artifact, integration, and member endpoints deprecated in 1.58. Update affected calls before upgrading. See the [1.57 → 1.58 API migration guide](/en/v1.59/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58).
 
     **Project chat** clients must switch from `POST /v1/app/project/{projectId}/chat` to `POST /v1/app/chat`. Send `project_id` and `pgpt` in the JSON body and read the response as server-sent events (SSE), even when `pgpt.stream` is `false`.
   </Warning>
@@ -23,55 +24,52 @@ title: "Changelog"
   ## 💼 Workspace
   ### ✨ Features
 
-  - **Guided project setup** — Select **Use the setup wizard** when creating a project to invite members, upload files, connect data sources, and install or create Skills. You can also start with an empty project.
-  - **[Knowledge Base status summary](/en/v1.59/user-manual/uploading-files#filter-files-by-ingestion-status)** — See how many files are marked **Completed**, **Pending**, **Alert**, or **Error**. Select a count to view those files. The counts follow your search and refresh automatically while files are pending.
-  - **Large chats and Knowledge Bases** — Long conversations and file lists now load faster and scroll more smoothly. Chat keeps your place as you scroll through earlier messages.
-  - **File System integrations** — Browse shared folders seamlessly. Each folder loads as you open it, so you don’t have to wait for the entire directory tree to load.
+  - **Guided project setup**. Select **Use the setup wizard** when creating a project to invite members, upload files, connect data sources, and install or create Skills. You can also start with an empty project.
+  - **[Knowledge Base status summary](/en/v1.59/user-manual/uploading-files#filter-files-by-ingestion-status)**. See how many files are marked **Completed**, **Pending**, **Alert**, or **Error**. Select a count to view those files. The counts follow your search and refresh automatically while files are pending.
+  - **Large chats and Knowledge Bases**. Long conversations and file lists now load faster and scroll even more smoothly. Chat keeps your place as you scroll through earlier messages.
+  - **File System integrations**. Browse shared folders seamlessly as you open them, without waiting for the entire directory tree to load.
 
   ### 🐛 Bug Fixes
 
-  - **Organization Skills** — Deleting a Skill in one tab now updates the list in other open tabs.
+  - **Organization Skills**. Deleting a Skill in one tab now updates the list in other open tabs.
 
   ## 🛠️ Backoffice
   ### ✨ Features
 
-  - **[AI Usage](/en/v1.59/operator-manual/backoffice/usage-dashboard)** — Compare token consumption, request outcomes, response times and tool calls. Filter by gateway, API key, user, status and date, then open a detailed report.
-  - **[Activity explorer](/en/v1.59/operator-manual/backoffice/activity-tracker)** — Inspect the messages, tools and settings recorded for each request. With [the activity registry and audit logging enabled](/en/v1.59/operator-manual/configuration/features/feat-activity-tracker), Operators and Super Admins can open requests from Backoffice, a usage report or a Workspace response.
+  - **[AI Usage](/en/v1.59/operator-manual/backoffice/usage-dashboard)**. Compare token consumption, request outcomes, response times, and tool calls. Filter by gateway, API key, user, status, and date, then open a detailed report.
+  - **[Activity Explorer](/en/v1.59/operator-manual/backoffice/activity-tracker)**. Inspect the messages, tools, and settings recorded for each request. With [Activity Registry and audit logging enabled](/en/v1.59/operator-manual/configuration/features/feat-activity-tracker), Operators and Super Admins can open requests from Backoffice, a usage report, or a Workspace response.
 
   ### 🐛 Bug Fixes
 
-  - **AI Usage filters** — User selections persist when reports refresh. The previous results stay visible while the new data loads.
-  - **Activity Explorer filters** — Resetting filters now also clears the conversation or interaction selected through a Workspace link.
-  - **Embedding quotas** — Embedding requests now count only toward request limits.
+  - **Embedding quotas**. Embedding requests now count only toward request limits.
 
   ## 🔌 Developer APIs
   ### ✨ Features
 
-  - **Project members** — Use the `role` query parameter to list only members with a specific project role.
-  - **Activity logs** — Filter gateway chat logs by `thread_id` to trace a conversation or by `interaction_id` to investigate a single exchange.
+  - **Project members**. Use the `role` query parameter to list only members with a specific project role.
+  - **Activity logs**. Filter gateway chat logs by `thread_id` to trace a conversation or by `interaction_id` to investigate a single exchange.
 
   ### 🐛 Bug Fixes
 
-  - **Gateway OpenAPI schema** — You can retrieve the schema without signing in.
+  - **Gateway OpenAPI schema**. You can retrieve the schema without signing in.
 
   ## 🛠️ Platform
   ### ✨ Features
 
-  - **Zylon Launcher** — Sign in at your Zylon home page to access the applications available to your account. Workspace and Backoffice share the same session.
-  - **Networking** — [Trusted CA certificates](/en/v1.59/operator-manual/configuration/network/trusted-cas) · [Network restrictions](/en/v1.59/operator-manual/configuration/network/network-restrictions) · [Private database connections](/en/v1.59/operator-manual/configuration/network/private-databases)
-  - **Credential rotation** — Run `sudo zylon-cli rotate-passwords` to replace generated infrastructure credentials. Each run restarts the affected workloads in stages and verifies the new credentials. External keys you supplied remain unchanged.
-  - **[Login limits](/en/v1.59/operator-manual/authentication/login-limits)** — Zylon limits failed password attempts per account by default for local and LDAP sign-ins. The sign-in page tells you when to retry or when the directory service is unavailable.
+  - **Zylon Launcher**. Sign in at your Zylon home page to access the applications available to your account. Workspace and Backoffice share the same session.
+  - **Networking**. Configure [trusted CA certificates](/en/v1.59/operator-manual/configuration/network/trusted-cas), [network restrictions](/en/v1.59/operator-manual/configuration/network/network-restrictions), and [access to private databases](/en/v1.59/operator-manual/configuration/network/private-databases).
+  - **Credential rotation**. Run `sudo zylon-cli rotate-passwords` to replace generated infrastructure credentials. Each run restarts the affected workloads and verifies the new credentials. External keys you supplied remain unchanged.
+  - **[Sign-in protection](/en/v1.59/operator-manual/authentication/login-limits)**. Zylon limits failed password attempts per account by default for local and LDAP sign-ins. The sign-in page tells you when to retry or when the directory service is unavailable.
 
   ### ⚡ Performance
 
-  - **Artifact retrieval** — Reduced database work when loading artifacts and their related records.
-  - **Usage data** — Improved the performance of usage queries and the calculation of totals for large datasets.
+  - **Artifact retrieval**. Reduced database work when loading artifacts and their related records.
+  - **Usage data**. Improved usage queries and the calculation of totals for large datasets.
 
   ### 🐛 Bug Fixes
 
-  - **Pod readiness after install**: Fixed an issue where some pods would remain in `0/1` state after initial installation; the credential rotation step now resolves this by recreating consumer pods with fresh credentials.
-  - **File uploads** — The ingress now uses the configured upload limit so it no longer blocks files below that limit.
-  - **Keyword search** — Fixed an issue that could exhaust memory when searching large Knowledge Bases.
+  - **File uploads**. The ingress now uses the configured upload limit so it no longer blocks files below that limit.
+  - **Keyword search**. Fixed an issue that could exhaust memory when searching large Knowledge Bases.
 </Update>
 
 <Update label="1.58.0" description="October 22, 2026">

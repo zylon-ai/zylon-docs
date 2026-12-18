@@ -1,0 +1,39 @@
+---
+title: "Restricciones de red"
+description: "Configura el acceso de los servicios de Zylon a Internet de forma directa, mediante un proxy o sin acceso."
+---
+
+Zylon 1.59 activa por defecto las políticas de red de Kubernetes. Estas limitan las conexiones entre servicios y bloquean el acceso directo a redes privadas salvo que una regla lo permita. El complemento de red del clúster debe aplicar las políticas NetworkPolicy de Kubernetes.
+
+## Elegir cómo acceden los servicios a Internet
+
+Configura estas opciones en `/etc/zylon/zylon-conf.yaml`. Se aplican a los servicios que tienen permiso para realizar solicitudes salientes.
+
+| Acceso | `networkPolicy.internetEnabled` | `proxy.enabled` |
+| --- | --- | --- |
+| Acceso directo a Internet (por defecto) | `true` | `false` |
+| Proxy con acceso directo permitido | `true` | `true` |
+| Acceso a Internet solo a través del proxy | `false` | `true` |
+| Sin acceso general a Internet | `false` | `false` |
+
+Las [conexiones a bases de datos privadas](/es/v1.59/operator-manual/configuration/network/private-databases) autorizadas explícitamente siguen disponibles en los cuatro casos.
+
+## Exigir el uso del proxy para acceder a Internet
+
+Sustituye la dirección y el puerto del ejemplo por la dirección IPv4 y el puerto TCP de tu proxy. El nombre de host por sí solo no permite crear una excepción de red para un proxy privado.
+
+```yaml
+proxy:
+  enabled: true
+  httpProxy: "http://10.0.100.167:3128"
+  httpsProxy: "http://10.0.100.167:3128"
+networkPolicy:
+  enabled: true
+  internetEnabled: false
+```
+
+Consulta [Proxy](/es/v1.59/operator-manual/configuration/network/proxy) para configurar la inspección TLS. Si un servicio usa una CA privada, consulta [Certificados de CA de confianza](/es/v1.59/operator-manual/configuration/network/trusted-cas).
+
+## Verificar el acceso
+
+Ejecuta `sudo zylon-cli sync`. Genera una solicitud desde una integración que use Internet y comprueba que aparece en los registros del proxy. Si se agota el tiempo de espera, revisa la IP y el puerto del proxy y comprueba que `proxy.noProxy` no excluya el destino.

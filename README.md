@@ -25,10 +25,10 @@ Mintlify [loads custom CSS automatically](https://www.mintlify.com/docs/customiz
 Mintlify’s version selector lists all releases in English and Spanish.
 
 - **1.57** remains available at its canonical paths `/en/v1.57/...` and `/es/v1.57/...`. Its content retains the documentation restored from commit `77bc5d9fa9789d4a7b8677e20f2b44b0558830c8`, immediately before the 1.58 merge, with navigation corrections from the browser audit.
-- **1.58** is the default. Its canonical paths are `/en/v1.58/...` and `/es/v1.58/...`. Existing unversioned `/en/...` and `/es/...` URLs redirect to the matching 1.58 pages. It includes the 1.58 changelog, upgrade instructions, and API migration guide.
-- **1.59** is marked **Upcoming release** until publication. Its pages and snippets use the `v1.59` directory. Keep the localized badges in the first entry of both changelogs during preview.
+- **1.58** remains available at its canonical paths `/en/v1.58/...` and `/es/v1.58/...`. It includes the 1.58 changelog, upgrade instructions, and API migration guide.
+- **1.59** is the default. Its canonical paths are `/en/v1.59/...` and `/es/v1.59/...`, and its pages and snippets use the `v1.59` directory. Existing unversioned `/en/...` and `/es/...` URLs redirect to the matching 1.59 pages.
 
-The Zylon product’s `navigation.products[].versions` entries in `docs.json` own their language navigation. Keep 1.58 first as well as `default: true`: Mintlify uses the first version for fresh visits to the site root. Unversioned bookmarks redirect to the default release, and the version guard enforces this. Pages reached through in-content links are registered in hidden navigation groups so direct links retain the right release and language. Keep new pages registered even when they should not appear in the sidebar.
+The Zylon product’s `navigation.products[].versions` entries in `docs.json` own their language navigation. Keep 1.59 first as well as `default: true`: Mintlify uses the first version for fresh visits to the site root. Unversioned bookmarks redirect to the default release, and the version guard enforces this. Pages reached through in-content links are registered in hidden navigation groups so direct links retain the right release and language. Keep new pages registered even when they should not appear in the sidebar.
 
 Keep the language first and the version second in page URLs for each release so Mintlify can match translations and versions without resetting the language or page. Keep internal links within the selected version. Use the matching `snippets/v<release>/<language>/` directory for installation snippets. Only 1.57 uses `snippets/<language>/`. Shared images remain under `images/`. API reference pages are maintained directly in the versioned MDX files; OpenAPI JSON snapshots are not required to render them. The legacy sync workflow and helper scripts remain separate maintenance tooling.
 
@@ -71,12 +71,12 @@ Review the two landing pages, a nested plugin guide and an existing main-doc pag
 Mark Beta features in cards and changelog entries with `<Badge color="orange" size="xs">Beta</Badge>`. Place the localized warning card at the top of the feature page, following the former upcoming-release notice pattern:
 
 ```mdx
-import BetaFeature from "/snippets/v1.58/en/beta-feature.mdx";
+import BetaFeature from "/snippets/v1.59/en/beta-feature.mdx";
 
 <BetaFeature />
 ```
 
-Use `/snippets/v1.58/es/beta-feature.mdx` on Spanish pages. Inside `<Update>` entries, paste the snippet's `<Warning>` markup directly and name the affected feature in its bold heading; Mintlify compiles those entries separately. Native badges and warning cards render in Mintlify and the offline bundle.
+Use `/snippets/v1.59/es/beta-feature.mdx` on Spanish pages. Inside `<Update>` entries, paste the snippet's `<Warning>` markup directly and name the affected feature in its bold heading; Mintlify compiles those entries separately. Native badges and warning cards render in Mintlify and the offline bundle.
 
 ## Offline documentation
 

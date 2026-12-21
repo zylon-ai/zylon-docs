@@ -7,8 +7,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASES = ("1.57", "1.58", "1.59")
-DEFAULT_RELEASE = "1.58"
-UPCOMING_RELEASE = "1.59"
+DEFAULT_RELEASE = "1.59"
+UPCOMING_RELEASE = None
 UPCOMING_BADGES = {"en": "Upcoming release", "es": "Próxima versión"}
 RELEASE_NOTICE = re.compile(
     r"UpcomingRelease|upcoming-release|upcoming (?:release|version|documentation|guide)|próxima versión",

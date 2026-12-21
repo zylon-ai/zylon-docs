@@ -1,0 +1,30 @@
+---
+title: "Private database connections"
+description: "Allow an integration to reach a private database without opening access to the rest of the network."
+---
+
+**Before upgrading to 1.59**, identify any integrations that connect directly to databases on your private network. Zylon blocks these connections by default. Record each database's IP address, TCP port and the Zylon service that connects to it.
+
+## Allow a database connection
+
+Add a rule under `networkPolicy.externalDataEgress` in `/etc/zylon/zylon-conf.yaml`. If you already have a `networkPolicy` section, add the rule there.
+
+This example lets the Zylon GPT service group connect to a PostgreSQL server on port 5432. Replace the example values with those for your deployment.
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["10.20.30.40/32"]
+      ports: [5432]
+      services: ["zylon-gpt"]
+```
+
+- **`cidrs`** — Use `/32` for one IPv4 address. If you connect by hostname, resolve it and update the rule when the address changes.
+- **`ports`** — Include only the TCP ports the database requires.
+- **`services`** — Use the connecting service's `app.kubernetes.io/name` label. Omitting this field or leaving it empty extends the rule to all eligible service groups.
+
+These connections go directly to the database, bypassing the HTTP proxy. The rule still applies when [direct internet access](/en/v1.59/operator-manual/configuration/network/network-restrictions) is disabled.
+
+## Verify the integration
+
+After applying the configuration with `sudo zylon-cli sync`, test the connection from the integration. If it times out, confirm that the address, port and service match the rule and that the database firewall allows the connection.

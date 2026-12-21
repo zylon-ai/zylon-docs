@@ -1,0 +1,30 @@
+---
+title: "Conexiones a bases de datos privadas"
+description: "Permite que una integración acceda a una base de datos privada sin abrir el acceso al resto de la red."
+---
+
+**Antes de actualizar a 1.59**, identifica las integraciones que se conectan directamente a bases de datos de tu red privada. Zylon bloquea estas conexiones por defecto. Anota la dirección IP y el puerto TCP de cada base de datos y el servicio de Zylon que se conecta a ella.
+
+## Autorizar una conexión
+
+Añade una regla en `networkPolicy.externalDataEgress` en `/etc/zylon/zylon-conf.yaml`. Si ya existe una sección `networkPolicy`, añade la regla dentro de ella.
+
+Este ejemplo permite que el grupo de servicios de Zylon GPT se conecte a un servidor PostgreSQL por el puerto 5432. Sustituye los valores del ejemplo por los de tu despliegue.
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["10.20.30.40/32"]
+      ports: [5432]
+      services: ["zylon-gpt"]
+```
+
+- **`cidrs`** — Usa `/32` para una sola dirección IPv4. Si te conectas mediante un nombre de host, resuélvelo y actualiza la regla cuando cambie la dirección.
+- **`ports`** — Incluye solo los puertos TCP que necesite la base de datos.
+- **`services`** — Usa el valor de la etiqueta `app.kubernetes.io/name` del servicio que inicia la conexión. Si omites este campo o lo dejas vacío, la regla se aplica a todos los grupos de servicios que admiten estas excepciones.
+
+Estas conexiones van directamente a la base de datos sin pasar por el proxy HTTP. La regla sigue vigente aunque desactives el [acceso directo a Internet](/es/v1.59/operator-manual/configuration/network/network-restrictions).
+
+## Verificar la integración
+
+Aplica la configuración con `sudo zylon-cli sync` y prueba la conexión desde la integración. Si se agota el tiempo de espera, comprueba que la dirección, el puerto y el servicio coincidan con la regla y que el cortafuegos de la base de datos permita la conexión.

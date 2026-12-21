@@ -1,0 +1,41 @@
+---
+title: "Trusted CA certificates"
+description: "Connect to HTTPS services that use certificates issued by your organization, with or without a proxy."
+---
+
+If an integration reports an unknown certificate authority (CA), ask your network administrator for the issuing CA certificate in PEM format. Zylon 1.59 can trust that CA without enabling a [proxy](/en/v1.59/operator-manual/configuration/network/proxy). This feature requires Kyverno.
+
+## Add a trusted CA
+
+In `/etc/zylon/zylon-conf.yaml`, choose either source below or combine them. Use only CA certificates. Never include a private key.
+
+### Add a certificate directly
+
+Give each certificate a unique name. Replace the placeholder with the complete PEM certificate before applying the configuration.
+
+```yaml
+trustedCAs:
+  certificates:
+    - name: corporate-root
+      crt: |
+        -----BEGIN CERTIFICATE-----
+        <base64-encoded CA certificate>
+        -----END CERTIFICATE-----
+```
+
+### Reference an existing Kubernetes Secret
+
+Use a dedicated Secret in the same namespace as the Zylon release. Each key must contain one or more PEM CA certificates. Replace the example name with your Secret's name.
+
+```yaml
+trustedCAs:
+  existingSecret: internal-ca-certificates
+```
+
+If you already use `proxy.crt` with an enabled proxy, Zylon includes that CA automatically.
+
+## Apply and verify
+
+Run `sudo zylon-cli sync`, then retry the connection from the affected integration. If you update the contents of an existing Secret without changing its name, restart the affected pods so they load the new certificates.
+
+If the connection times out, check [network restrictions](/en/v1.59/operator-manual/configuration/network/network-restrictions). Adding a CA does not grant network access.

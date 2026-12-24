@@ -7,33 +7,55 @@ zylonctl sustituye a zylon-cli en Zylon 2.0. La gran diferencia: **funciona en t
 
 ## Pasar una instancia
 
-Zylon sigue funcionando mientras lo haces.
+Zylon sigue funcionando mientras lo haces, y no hay que volver a configurar nada.
 
 <Steps>
   <Step title="Instala zylonctl en tu ordenador">
     Mira [Instalar zylonctl](/es/v2.0/operator-manual/install-zylonctl).
   </Step>
   <Step title="Añade el servidor">
+    En la consola, elige **Add instance**, o ejecuta:
     ```bash
     zylonctl instance add acme ubuntu@192.0.2.10
     ```
-    zylonctl encuentra el Zylon que funciona allí y lee su configuración.
+    zylonctl encuentra el Zylon que funciona allí, con su licencia, su dirección y su certificado. Si falta algo, lo dice y te lo pide.
   </Step>
-  <Step title="Mira qué cambiaría">
+  <Step title="Termina la migración">
+    En la consola, elige **Finish migration** en **Overview**, o ejecuta:
     ```bash
-    zylonctl sync --dry-run
+    zylonctl migrate
     ```
-    Muestra lo que tocaría el próximo cambio, y no cambia nada. Pregunta a Zylon si algo te sorprende.
-  </Step>
-  <Step title="Haz una copia de seguridad">
-    ```bash
-    zylonctl backup create
-    ```
-    Las copias de zylon-cli no se pueden restaurar con zylonctl. Quita también sus líneas de `sudo crontab -e` en el servidor, y usa la [programación de zylonctl](/es/v2.0/operator-manual/operations/backup).
+    Solo eliges cuándo se hacen las copias de seguridad. zylonctl propone lo que hace hoy zylon-cli. También puedes desactivarlas.
   </Step>
 </Steps>
 
-A partir de ahí, usa solo zylonctl. Lo que se cambie con zylon-cli ya no se lee.
+Si zylonctl no puede pasar algo, dice qué es, y zylon-cli sigue funcionando. Puedes volver a empezar cuando quieras.
+
+Actualiza Zylon a una versión más nueva después de esto, no antes.
+
+### Qué hace
+
+- **Se conserva toda la configuración**, tal como la usa Zylon: los modelos de IA, los idiomas, el inicio de sesión y tus fuentes de datos. Lo que no tiene página en la consola está en **Configuration › Advanced**, en el archivo "Imported from zylon-cli".
+- **zylonctl hace las copias de seguridad.** Lo demás que el cron del servidor hacía con zylon-cli, como llevar cada copia a otro sitio, también se detiene. Para conservarlo, añádelo como script en los [ajustes de las copias](/es/v2.0/operator-manual/operations/backup).
+- **zylon-cli se desactiva.** Se queda en el servidor como `zylon-cli-old`, para las copias que hizo: solo `sudo zylon-cli-old restore` puede restaurarlas.
+
+Los cambios en `/etc/zylon/zylon-conf.yaml` que nadie aplicó con `zylon-cli update` no se conservan, porque Zylon nunca los ha usado. zylonctl los muestra.
+
+### Volver a zylon-cli
+
+En el servidor:
+
+```bash
+sudo mv /usr/local/bin/zylon-cli-old /usr/local/bin/zylon-cli
+```
+
+En tu ordenador, para que las copias no se hagan dos veces:
+
+```bash
+zylonctl backup settings set --no-schedule
+```
+
+Usa solo uno de los dos. Lo que cambies después con zylon-cli no llega a zylonctl.
 
 ## El nombre nuevo de cada comando
 

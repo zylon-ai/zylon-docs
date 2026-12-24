@@ -7,33 +7,55 @@ zylonctl takes the place of zylon-cli in Zylon 2.0. The big difference: **it run
 
 ## Move an instance
 
-Zylon keeps running while you do it.
+Zylon keeps running while you do it, and nothing has to be set again.
 
 <Steps>
   <Step title="Install zylonctl on your computer">
     See [Install zylonctl](/en/v2.0/operator-manual/install-zylonctl).
   </Step>
   <Step title="Add the server">
+    In the console, choose **Add instance**, or run:
     ```bash
     zylonctl instance add acme ubuntu@192.0.2.10
     ```
-    zylonctl finds the Zylon that runs there and reads its settings.
+    zylonctl finds the Zylon that runs there, with its license, its address and its certificate. If one of them is missing, it says so and asks for it.
   </Step>
-  <Step title="See what it would change">
+  <Step title="Finish the migration">
+    In the console, choose **Finish migration** on **Overview**, or run:
     ```bash
-    zylonctl sync --dry-run
+    zylonctl migrate
     ```
-    It lists what the next change would touch, and changes nothing. Ask Zylon if something there surprises you.
-  </Step>
-  <Step title="Make a backup">
-    ```bash
-    zylonctl backup create
-    ```
-    The archives of zylon-cli can't be restored with zylonctl. Take its lines out of `sudo crontab -e` on the server too, and use the [schedule of zylonctl](/en/v2.0/operator-manual/operations/backup).
+    You only choose when backups are made. zylonctl offers what zylon-cli does today. You can also turn them off.
   </Step>
 </Steps>
 
-From then on, use only zylonctl. Settings changed with zylon-cli aren't read again.
+If zylonctl can't take something over, it says what it is, and zylon-cli goes on working. You can start it again at any time.
+
+Upgrade to a newer version of Zylon after that, not before.
+
+### What it does
+
+- **Every setting is kept**, just as Zylon runs with it: the AI models, the languages, sign-in, your data sources. What has no page in the console is in **Configuration › Advanced**, in the file "Imported from zylon-cli".
+- **zylonctl makes the backups.** What else the server's cron did with zylon-cli, such as copying each backup elsewhere, stops too. To keep it, add it as a script in the [backup settings](/en/v2.0/operator-manual/operations/backup).
+- **zylon-cli is switched off.** It stays on the server as `zylon-cli-old`, for the backups that it made: only `sudo zylon-cli-old restore` can restore those.
+
+Changes in `/etc/zylon/zylon-conf.yaml` that nobody applied with `zylon-cli update` aren't kept, because Zylon never ran with them. zylonctl lists them.
+
+### Go back to zylon-cli
+
+On the server:
+
+```bash
+sudo mv /usr/local/bin/zylon-cli-old /usr/local/bin/zylon-cli
+```
+
+On your computer, so that backups aren't made twice:
+
+```bash
+zylonctl backup settings set --no-schedule
+```
+
+Use only one of the two. Settings changed with zylon-cli afterwards don't reach zylonctl.
 
 ## The new name of each command
 

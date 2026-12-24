@@ -52,6 +52,35 @@ zylonctl setup
 | `--backup` | before an upgrade, take a backup first |
 | `-y, --yes` | go ahead without asking |
 
+### migrate
+
+Take over a server from zylon-cli
+
+Take over a server from zylon-cli. Every setting that Zylon runs with goes into zylonctl's own file on the server, with its AI models and languages. zylonctl makes the backups from then on, as often as zylon-cli did unless you say otherwise. zylon-cli is switched off last, only when nothing is missing. Zylon keeps running.
+
+```bash
+zylonctl migrate
+```
+
+| Option | What it does |
+|---|---|
+| `--daily <HH:MM>` | back up every day at this time (the controller's timezone) |
+| `--weekly <days>` | back up on these days, such as mon,thu; needs --at |
+| `--at <HH:MM>` | the time for --weekly (the controller's timezone) |
+| `--no-schedule` | no scheduled backups; `zylonctl backup create` still works |
+| `--keep <count>` | complete backups to keep, the newest included |
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl migrate --instance acme
+```
+
+```bash
+zylonctl migrate --instance acme --weekly sat --at 04:00 --keep 5 --yes
+```
+
 ### status
 
 Check everything and say whether Zylon works
@@ -92,6 +121,8 @@ zylonctl instance add <name> [target]
 | Option | What it does |
 |---|---|
 | `--context <name>` | use this kubectl context: one of this computer (`zylonctl instance contexts` lists them), or of the given node |
+| `--namespace <name>` | the namespace of its Zylon, for a second one in the same cluster (default: `zylon`). Needs `--context` |
+| `--copy-from <instance>` | start with another instance's settings, license and version. Needs `--context`, and `--namespace` with a user@host |
 | `--release <version>` | Zylon version to use, such as 1.59.0 |
 | `--trust-host-key <fingerprint>` | trust the controller's host key if it's unknown (SHA256:…, as the check shows it) |
 | `--no-check` | save without checking that the controller is reachable |
@@ -111,6 +142,10 @@ zylonctl instance add acme ubuntu@192.0.2.10
 
 ```bash
 zylonctl instance add lab --context orbstack
+```
+
+```bash
+zylonctl instance add acme-next ubuntu@192.0.2.10 --context Default --namespace next --copy-from acme
 ```
 
 #### instance contexts
@@ -220,6 +255,7 @@ zylonctl instance remove <name>
 
 | Option | What it does |
 |---|---|
+| `--delete-settings` | delete its saved settings too, license included: on this computer for a context, on the server for a second Zylon |
 | `-y, --yes` | go ahead without asking |
 
 ### serve

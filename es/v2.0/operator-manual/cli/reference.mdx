@@ -35,6 +35,23 @@ Show the setup step to do now, why, and its command. It checks how far the insta
 zylonctl next
 ```
 
+### setup
+
+Install everything that is left, up to Zylon
+
+Do every setup step that is left, one after the other: Kubernetes, the NVIDIA drivers, the cluster services, the AI models, the web address and Zylon. It needs the nodes, the license and the Zylon version first (`zylonctl next`). Where Zylon runs and a newer version is chosen, it does the upgrade. It stops at a step that fails or that needs you; run it again to go on from there.
+
+```bash
+zylonctl setup
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--host <host>` | web address for Zylon, such as zylon.example.com; its certificate comes from Let's Encrypt |
+| `--company <identifier>` | short name for this installation, such as acme-corp (default: the instance's name) |
+| `--backup` | before an upgrade, take a backup first |
+| `-y, --yes` | go ahead without asking |
+
 ### status
 
 Check everything and say whether Zylon works
@@ -172,6 +189,21 @@ Print the name of the current instance
 zylonctl instance current
 ```
 
+#### instance rename
+
+Give an instance another name on this computer
+
+Give an instance another name on this computer. Nothing changes on its nodes
+
+```bash
+zylonctl instance rename <name> <new>
+```
+
+| Argumento | Qué hace |
+|---|---|
+| `name` | the instance's name |
+| `new` | its new name: letters, digits, ".", "_" and "-" |
+
 #### instance remove
 
 Forget an instance on this computer. Zylon keeps running
@@ -220,7 +252,7 @@ zylonctl serve install
 |---|---|
 | `-y, --yes` | go ahead without asking |
 
-It takes the options of `zylonctl serve`, such as --bind and --pairing. Run it again to change them.
+It takes the options of `zylonctl serve`, such as `--bind` and `--pairing`. Run it again to change them.
 
 Ejemplos:
 
@@ -364,7 +396,7 @@ zylonctl release use [version]
 
 | Opción | Qué hace |
 |---|---|
-| `--chart <dir>` | for Zylon's chart developers: build and use a chart folder of this computer instead of a published version. Needs developer mode, except for a cluster on this computer |
+| `--chart <dir>` | for Zylon's chart developers: build and use a chart folder of this computer instead of a published version. Needs developer mode, except for an instance added with `--context` |
 | `--tag <service=tag...>` | with `--chart`: the image tag of a service, such as zylon-keycloak=0.2.0 (repeatable) |
 | `--allow-downgrade` | allow an older version than the one running. Zylon may then not start, because its data can't be converted back |
 
@@ -694,7 +726,7 @@ zylonctl networking set
 | `--automatic-certificate` | get the certificate from Let's Encrypt and renew it (the address must be reachable from the internet) |
 | `--certificate <file>` | your own certificate: a PEM, PFX or P12 file |
 | `--private-key <file>` | the certificate's private key, when it is in its own PEM file |
-| `--self-signed` | for a cluster on this computer: make a certificate for the address. Browsers warn about it until this computer trusts it |
+| `--self-signed` | for an instance added with `--context`: make a certificate for the address. Browsers warn about it until this computer trusts it |
 | `--certificate-password <password>` | password of the certificate file, when it has one. Other users of this computer can see it while the command runs; `--certificate-password-file` keeps it private |
 | `--certificate-password-file <file>` | file with that password on its first line, or `-` for standard input |
 | `--http-proxy <url>` | outbound HTTP proxy |
@@ -1023,7 +1055,7 @@ zylonctl sync
 | `--clear-stuck-revision <revision>` | delete this stuck pending Helm revision of Zylon before upgrading (only when a sync said it is stuck) |
 | `--take-over` | for a cluster that kubectl on this computer reaches: manage the Zylon that is in the instance's namespace although somebody else installed it. Its data stays, and it gets this instance's settings |
 | `--beside <namespaces>` | for a cluster that kubectl on this computer reaches: install next to the other Zylons in these namespaces (comma-separated) |
-| `--repackage` | first package the chart folder again, after editing it. For a cluster on this computer |
+| `--repackage` | first package the chart folder again, after editing it. For an instance added with `--context` |
 
 ### install
 
@@ -1541,9 +1573,9 @@ zylonctl plugins remove <id>
 
 ### uninstall
 
-Uninstall Zylon from a cluster of this computer
+Uninstall Zylon from a kubectl cluster
 
-Uninstall Zylon from a cluster of this computer (an instance added with --context), for example to start over. It deletes what Zylon's Helm release made there and nothing else. Zylon's data stays, and so do the instance's license and settings in zylonctl: `zylonctl sync` installs it again as it was.
+Uninstall Zylon from a cluster that kubectl on this computer reaches (an instance added with `--context`), for example to start over. It deletes what Zylon's Helm release made there and nothing else. Zylon's data stays, and so do the instance's license and settings in zylonctl: `zylonctl sync` installs it again as it was.
 
 ```bash
 zylonctl uninstall

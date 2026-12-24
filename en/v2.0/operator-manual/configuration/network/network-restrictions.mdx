@@ -1,0 +1,39 @@
+---
+title: "Network restrictions"
+description: "Choose whether Zylon services can reach the internet directly, through a proxy, or neither."
+---
+
+Zylon 1.59 enables Kubernetes network policies by default. They limit connections between services and block direct access to private networks unless a rule allows it. Your cluster's network plugin must enforce Kubernetes NetworkPolicy.
+
+## Choose how services reach the internet
+
+Set these options in `/etc/zylon/zylon-conf.yaml`. They apply to services permitted to make outbound requests.
+
+| Access | `networkPolicy.internetEnabled` | `proxy.enabled` |
+| --- | --- | --- |
+| Direct internet access (default) | `true` | `false` |
+| Proxy with direct access still allowed | `true` | `true` |
+| Internet access through the proxy only | `false` | `true` |
+| No general internet access | `false` | `false` |
+
+Explicit [private network access](/en/v2.0/operator-manual/configuration/network/private-databases) rules remain available in all four configurations.
+
+## Require a proxy for internet access
+
+Replace the example address and port with your proxy's IPv4 address and TCP port. A hostname alone cannot create a network policy exception for a private proxy.
+
+```yaml
+proxy:
+  enabled: true
+  httpProxy: "http://10.0.100.167:3128"
+  httpsProxy: "http://10.0.100.167:3128"
+networkPolicy:
+  enabled: true
+  internetEnabled: false
+```
+
+See [Proxy](/en/v2.0/operator-manual/configuration/network/proxy) for TLS inspection settings. If a service uses a private CA, see [Trusted CA certificates](/en/v2.0/operator-manual/configuration/network/trusted-cas).
+
+## Verify access
+
+Run `sudo zylon-cli sync`. Trigger a request from an integration that uses the internet and confirm it appears in the proxy logs. If it times out, check the proxy IP and port and make sure `proxy.noProxy` does not exclude the destination.

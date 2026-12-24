@@ -1,0 +1,28 @@
+---
+title: "Workspace Customization"
+---
+
+Configure Workspace limits for file uploads and project custom instructions.
+
+Users can customize project instructions from the project settings dialog, as explained in [Adding custom instructions](/en/v2.0/user-manual/adding-custom-instructions). These instructions are applied at the project level and influence how Zylon responds in chats.
+
+### Configuration
+
+Use the following keys in your Helm `values.yaml` to control the upload limit and the maximum instructions length:
+
+```yaml
+features:
+  maxArtifactSizeMB: "250"
+  maxInstructionsLength: 4000
+```
+
+Apply the values through your normal Helm deployment or upgrade process.
+
+### Configuration details
+
+| Key | Default | Values | Description |
+| --- | --- | --- | --- |
+| `maxArtifactSizeMB` | `"250"` | Positive integer, as a string | Maximum size in MiB per Knowledge Base file, per thread file or for all attachments in a single chat message combined. |
+| `maxInstructionsLength` | `4000` | Positive integer | Maximum instructions length accepted by both the Workspace UI and the API |
+
+For example, with the default 250 MiB limit, a 150 MiB attachment and a 120 MiB attachment exceed the limit in one message. Send them in separate messages. The API returns HTTP 413 (`FileTooLarge`) for an oversized upload.

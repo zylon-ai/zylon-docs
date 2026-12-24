@@ -1,0 +1,30 @@
+---
+title: "Límites de inicio de sesión"
+description: "Limita los intentos fallidos de inicio de sesión con contraseña en cuentas locales y LDAP."
+---
+
+Zylon limita temporalmente el inicio de sesión con contraseña tras varios intentos fallidos en una misma cuenta. Esta protección está activada de forma predeterminada para las cuentas locales y de [LDAP](/es/v2.0/operator-manual/authentication/ldap). Si un usuario ve un aviso de límite temporal, pídele que espere el tiempo indicado antes de volver a intentarlo.
+
+### Configuración
+
+| Clave | Valor predeterminado | Valores | Descripción |
+| --- | --- | --- | --- |
+| `auth.loginThrottle.enabled` | `true` | `true`, `false` | Activa los límites de inicio de sesión con contraseña. |
+| `auth.loginThrottle.capacity` | `5` | Entero positivo | Número máximo de intentos fallidos que se permiten en un breve periodo por cuenta. |
+| `auth.loginThrottle.leakIntervalSeconds` | `300` | Entero positivo | Intervalo en segundos para recuperar un intento tras un fallo. |
+
+### Ejemplo
+
+Estos son los valores predeterminados en `/etc/zylon/zylon-conf.yaml`.
+
+```yaml
+auth:
+  loginThrottle:
+    enabled: true
+    capacity: 5
+    leakIntervalSeconds: 300
+```
+
+Si utilizas LDAP o Active Directory, revisa la política de bloqueo de cuentas del directorio antes de cambiar estos valores. El directorio aplica sus propios límites.
+
+Ejecuta `sudo zylon-cli sync` después de cambiar la configuración.

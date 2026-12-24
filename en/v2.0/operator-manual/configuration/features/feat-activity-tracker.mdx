@@ -1,0 +1,30 @@
+---
+title: "Activity Tracker"
+description: "Enable Activity explorer in Backoffice and the shortcut from Workspace chat."
+---
+
+Use [Activity explorer](/en/v2.0/operator-manual/backoffice/activity-tracker) to investigate individual chat requests. The page and shortcuts are available to **Operators** and **Super Admins** when both the activity registry and audit logging are enabled.
+
+### Configuration
+
+| Key | Default | Values | Description |
+| --- | --- | --- | --- |
+| `features.activityRegistry.enabled` | `false` | `true`, `false` | Adds `activity-registry` to `VITE_APP_FEATURES` for Backoffice and Workspace. |
+
+The chart sets the application feature list automatically. Use the configuration key above to enable the page, **View requests** in usage reports and the link from Workspace chat.
+
+### Example
+
+Merge the following into `/etc/zylon/zylon-conf.yaml` on an installation with [Audit Log](/en/v2.0/operator-manual/configuration/features/feat-audit) and [internal log storage](/en/v2.0/operator-manual/configuration/features/log-delivery-storage) enabled.
+
+```yaml
+features:
+  activityRegistry:
+    enabled: true
+```
+
+Run `sudo zylon-cli sync`, then open **Backoffice > Platform > Activity explorer**. If the page is missing, check your role and `features.audit.enabled`. If it opens but has no records, check the date range, `logging.storage.enabled` and log retention.
+
+<Note>
+  Request details can contain prompts and responses. Review access and retention before enabling this view. Disabling the activity registry hides the page and shortcuts. Audit capture and storage remain under their own settings.
+</Note>

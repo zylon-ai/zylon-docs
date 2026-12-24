@@ -1,0 +1,60 @@
+---
+title: Usage Dashboard
+description: Find out what drove a change in token use, request volume or response times and inspect the requests behind it.
+icon: chart-column
+---
+
+Open **Backoffice > Platform > AI Usage** as an **Operator** or **Super Admin**. The dashboard combines Workspace and API activity recorded by your gateways. It opens on the **last 30 days**.
+
+In this example, token use jumps on December 10. Most of the increase is in input tokens. To see whether people sent more requests or sent more context with each request, compare that day with **Requests over time** and the **Tokens / request** column in the rankings.
+
+![AI Usage with all gateways selected, four summary cards and a spike in input tokens on December 10](/images/operator-manual/backoffice/1.59/en-usage.png)
+
+## Narrow the results
+
+Choose the dates and traffic you want to compare, then select users last. Changing the gateway, API key, status or date range resets the user selection.
+
+| Filter | How to use it |
+| --- | --- |
+| **Date range** | Choose the current week or month to date, the last 7, 14 or 30 days, or a custom range of up to 90 days. |
+| **Gateway** | Select one or more gateways. Changing this selection removes incompatible API keys. |
+| **API key** | Select one or more keys to isolate integrations. **Non API Users** includes requests without a recorded key, such as Workspace chats. **All API keys** includes both. |
+| **Status** | Choose **Error** to investigate failures or **Success** for requests with no recorded error. |
+| **Attributed user** | Select one or more accounts. API requests are attributed to the key owner, who may differ from the end user. **Unattributed** groups requests without a recorded account. |
+
+Use **Reset filters** to return to the default view. The URL keeps your selections, so another authorized operator can open the same view.
+
+## Read the totals and trends
+
+- **Recorded chat tokens** adds the available input and output counts. Check the note under the chart to see how many requests recorded both. Missing output can make a total look lower.
+- **Chat requests** includes successes and errors. **Requests completed** counts requests without a recorded error. In the example, 3,803 requests minus 3,670 completed leaves **133 requests with errors**.
+- **Attributed users** counts distinct accounts across the period. A person active on several days appears on each of those days in **Active users over time**, so daily counts cannot be added to get the period total.
+- **Response performance** compares average time to the first response block with average response time. If the first stays steady while the second rises, check whether output grew. Each average uses only recorded timings.
+
+## Identify the main consumers
+
+**Tokens by API key** shows which integrations account for the most tokens. **Token consumption concentration** compares the five largest consumers with everyone else. **Most active users** ranks people by request count. A user who makes a few long requests can rank high in tokens and low in activity.
+
+![Response times, API key consumption, the five largest consumers and users ranked by request count](/images/operator-manual/backoffice/1.59/en-consumers.png)
+
+In **Who consumes the most**, switch between **Users** and **API keys**. Compare tokens, requests, tokens per request and share of the total. Use **Show all** to see more entries when available. If a ranking limit appears, the table covers only the top entries.
+
+## Inspect a report and its requests
+
+1. Select **Expand report** in a chart to review the selected period, or select a day on a timeline to focus on that date.
+2. To investigate a particular user or API key instead, select its name in the rankings. Check the dates and filter labels at the top. In the example, Elena Ruiz accounts for 584 requests and her largest input volume falls on December 10.
+3. Scroll to the breakdown. With [Activity Tracker](/en/v2.0/operator-manual/backoffice/activity-tracker) enabled, select **View requests** to open Activity explorer with the report filters applied. You can also select a linked row to narrow the results further. The tools report has no request shortcut.
+
+![Expanded report for Elena Ruiz with the selected filters, token totals and daily input and output](/images/operator-manual/backoffice/1.59/en-report.png)
+
+## Check file and tool activity
+
+**Files ingested** counts distinct files ingested each day. **File searches** counts recorded file-search calls, and **Embeddings** counts embedding events. A rise in embeddings alongside file ingestion can help explain activity on a day with little chat traffic.
+
+**Tools recorded** breaks down calls by tool. A tool can be available without being called. A recorded call shows that the model requested it, but the operation may still have failed. For a specific answer, check the [request details](/en/v2.0/operator-manual/backoffice/activity-tracker#inspect-a-request).
+
+![Daily file and embedding charts above the breakdown of calls to six tools](/images/operator-manual/backoffice/1.59/en-tools.png)
+
+<Note>
+  AI Usage requires [audit logging](/en/v2.0/operator-manual/configuration/features/feat-audit) and uses [internally stored records](/en/v2.0/operator-manual/configuration/features/log-delivery-storage). If a period looks empty, reset the filters and check storage and retention. Deleted records no longer contribute to the dashboard.
+</Note>

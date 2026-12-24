@@ -1,0 +1,171 @@
+---
+title: "Acceso a la red privada"
+description: "Permite que los servicios de Zylon accedan a bases de datos, servidores MCP y otros sistemas de tu red privada"
+---
+
+**Antes de actualizar a 1.59**, identifica las integraciones que se conectan directamente a bases de datos, servidores MCP u otros sistemas de tu red privada. Anota la dirección IP y el puerto TCP de cada sistema y el servicio de Zylon que se conecta a él.
+
+A partir de la 1.59, cada servicio de Zylon se ejecuta detrás de una NetworkPolicy de Kubernetes. Los
+servicios que necesitan internet pueden acceder a direcciones **públicas**, pero **los rangos privados y
+de red local están bloqueados por defecto** (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, CGNAT,
+loopback y link-local). Así se evita que un pod comprometido se mueva al resto de tu red.
+
+Si Zylon necesita acceder a un sistema de tu LAN, como una base de datos para la herramienta de consultas
+a bases de datos o un servidor MCP alojado en tu oficina, debes añadir una **exclusión** para él con
+`networkPolicy.externalDataEgress`.
+
+## Cómo funcionan las exclusiones
+
+Cada exclusión es una entrada con tres campos:
+
+| Campo      | Obligatorio | Descripción |
+| ---------- | ----------- | ----------- |
+| `cidrs`    | Sí          | Direcciones IP o rangos permitidos, en notación CIDR. Usa `/32` para un único host (por ejemplo `192.168.1.50/32`). |
+| `ports`    | Sí          | Puertos TCP permitidos en esas direcciones. |
+| `services` | No          | Los servicios de Zylon que reciben la exclusión. Si lo omites, se aplica a todos los servicios de la tabla siguiente. |
+
+Las exclusiones solo **añaden** acceso. También funcionan cuando hay un [proxy](/es/v2.0/operator-manual/configuration/network/proxy)
+activado o el [acceso directo a internet](/es/v2.0/operator-manual/configuration/network/network-restrictions) está desactivado (`networkPolicy.internetEnabled: false`), porque
+las conexiones a bases de datos y servidores MCP van directamente al destino en lugar de pasar por el proxy.
+
+### Servicios a los que puedes aplicarlas
+
+| Valor              | Se aplica a |
+| ------------------ | ----------- |
+| `zylon-gpt`        | El motor de IA (zylon-gpt) y sus workers. Ejecuta las herramientas del chat, incluidas las llamadas a herramientas MCP. |
+| `zylon-backend`    | La capa de aplicación: backend, BFF, workspace, backoffice y launcher. Nombrar cualquiera de ellos aplica la exclusión a toda la capa. |
+| `sandbox-database` | Los sandboxes aislados que usa la herramienta de consultas para conectarse a tus bases de datos. |
+| `n8n`              | El motor de flujos de trabajo n8n, cuando está activado. |
+
+<Warning>
+Las NetworkPolicies solo reconocen **direcciones IP**, no nombres de host. Si tu base de datos o
+servidor MCP se identifica por un nombre DNS, resuélvelo (por ejemplo con `nslookup db.corp.local`) y
+usa su IP. Si esa IP cambia, actualiza la exclusión.
+</Warning>
+
+## Ejemplos
+
+Todos los ejemplos van en `/etc/zylon/zylon-conf.yaml`.
+
+### Base de datos local
+
+Para que la herramienta de consultas acceda a un servidor PostgreSQL de tu LAN en `192.168.1.50`:
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["192.168.1.50/32"]
+      ports: [5432]
+      services: ["zylon-gpt", "sandbox-database"]
+```
+
+Incluye tanto `zylon-gpt` como `sandbox-database`: según el despliegue, las consultas se envían desde
+el motor de IA o desde sus sandboxes de bases de datos.
+
+Varias bases de datos pueden compartir una entrada si usan los mismos puertos, o tener una entrada cada una:
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    # SQL Server y MySQL en dos hosts
+    - cidrs: ["10.20.0.11/32", "10.20.0.12/32"]
+      ports: [1433, 3306]
+      services: ["zylon-gpt", "sandbox-database"]
+    # Oracle en su propio host
+    - cidrs: ["10.20.0.30/32"]
+      ports: [1521]
+      services: ["zylon-gpt", "sandbox-database"]
+```
+
+Puertos por defecto habituales: PostgreSQL `5432`, SQL Server `1433`, MySQL / MariaDB `3306`,
+Oracle `1521`, IBM Db2 `50000`.
+
+### Servidor MCP local
+
+Para que los usuarios se conecten a un servidor MCP que se ejecuta en tu red local en `10.0.20.15:8000`:
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["10.0.20.15/32"]
+      ports: [8000]
+      services: ["zylon-gpt", "zylon-backend"]
+```
+
+`zylon-gpt` ejecuta las llamadas a herramientas MCP y `zylon-backend` gestiona las conexiones a los
+servidores MCP, así que ambos necesitan la exclusión. Si el servidor MCP usa HTTPS en el puerto por defecto, usa
+`443`. Si además autentica a los usuarios con OAuth mediante un proveedor de identidad de tu LAN, añade
+también la IP y el puerto de ese proveedor.
+
+### Una subred completa
+
+Si tienes varios sistemas internos en una misma subred, puedes permitir el rango en puertos concretos:
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["172.16.40.0/24"]
+      ports: [5432, 8000]
+      services: ["zylon-gpt", "zylon-backend", "sandbox-database"]
+```
+
+<Note>
+Mantén las exclusiones lo más acotadas posible: usa hosts individuales (`/32`) en lugar de rangos y
+lista solo los puertos y servicios que necesites. Si omites `services`, la exclusión se aplica a todos
+los servicios de la tabla anterior.
+</Note>
+
+### Combinar con otros ajustes
+
+`externalDataEgress` es una lista. Pon todas las exclusiones en una sola lista bajo `networkPolicy`,
+junto a cualquier otro ajuste de red que ya tengas:
+
+```yaml
+networkPolicy:
+  externalDataEgress:
+    - cidrs: ["192.168.1.50/32"]
+      ports: [5432]
+      services: ["zylon-gpt", "sandbox-database"]
+    - cidrs: ["10.0.20.15/32"]
+      ports: [8000]
+      services: ["zylon-gpt", "zylon-backend"]
+```
+
+## Aplicar la configuración
+
+<Steps>
+  <Step title="Editar la configuración">
+    Añade tus exclusiones en `networkPolicy.externalDataEgress` dentro de `/etc/zylon/zylon-conf.yaml`.
+  </Step>
+  <Step title="Sincronizar">
+    ```bash
+    sudo zylon-cli sync
+    ```
+    Las NetworkPolicies se actualizan en caliente. No es necesario reiniciar los pods.
+  </Step>
+  <Step title="Verificar">
+    Comprueba que la dirección aparece en las políticas:
+    ```bash
+    sudo kubectl get networkpolicy -n zylon -o yaml | grep -B2 -A6 "192.168.1.50"
+    ```
+    Después prueba la conexión desde Zylon, por ejemplo ejecutando una consulta a la base de datos o
+    añadiendo el servidor MCP en un chat.
+  </Step>
+</Steps>
+
+## Solución de problemas
+
+<AccordionGroup>
+  <Accordion title="La conexión sigue agotando el tiempo de espera">
+    - Comprueba que la IP es la que resuelve el nombre de host **desde el servidor de Zylon** y que
+      el puerto es correcto.
+    - Comprueba que la entrada incluye el servicio que realiza la conexión (consulta los ejemplos anteriores).
+    - Asegúrate de que ningún firewall entre el servidor de Zylon y el destino bloquea el tráfico. Las
+      exclusiones solo abren las NetworkPolicies de Kubernetes.
+  </Accordion>
+  <Accordion title="No se puede acceder a una base de datos o servidor MCP público">
+    Las direcciones públicas están permitidas por defecto. Si has configurado
+    `networkPolicy.internetEnabled: false`, el acceso directo a internet está desactivado, así que
+    añade también la IP pública como exclusión.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,53 @@
+---
+title: Activity Tracker
+description: Trace a Workspace reply or a spike in AI usage to the individual gateway requests behind it.
+icon: magnifying-glass-chart
+---
+
+When someone reports a slow or unexpected answer, use **Activity explorer** to find the request, compare response times, and check which tools the model called. If the request came from Workspace, you can also read the recorded conversation to understand what led to that answer.
+
+**Operators** and **Super Admins** can open **Backoffice > Platform > Activity explorer** when [Activity Tracker is enabled](/en/v2.0/operator-manual/configuration/features/feat-activity-tracker). It is disabled by default.
+
+## Start from a chat or a usage report
+
+- **From Workspace**, hover over the assistant's reply. Select the external-link icon next to **Copy**, labelled **Open in Activity explorer**. Backoffice opens in a new tab filtered to that interaction. If only one request matches, its details open automatically.
+- **From [AI Usage](/en/v2.0/operator-manual/backoffice/usage-dashboard)**, open a report and select **View requests**. The report's filters carry over. Select a linked date in the breakdown to investigate just that day.
+
+![Workspace conversation with the Open in Activity explorer tooltip beneath the last reply](/images/operator-manual/backoffice/1.59/en-chat.png)
+
+A Workspace link can return several requests for one interaction. The list shows which interaction or chat is selected and hides the overall totals. Select **Clear** to remove just that restriction or **Reset filters** to start over.
+
+## Find a request in Backoffice
+
+Set the date range, gateway, API key and status, then choose the attributed user. The cards show request volume and the percentage with no recorded error. The **Request explorer** lists individual requests, 25 per page.
+
+![Activity explorer with the success rate, request times, users, API keys, token counts, latency and status](/images/operator-manual/backoffice/1.59/en-activity.png)
+
+For example, the 11:38 request took 11.8 seconds and ended in an error. Choose **Status > Error** to check whether other requests failed around that time. Select **Details** on the row to read the recorded error and find the request ID. A dash in the token breakdown means the value was unavailable.
+
+## Inspect a request
+
+Start with the timestamp, request ID, status, user, API key and gateway. The timestamp uses your browser's local time. For API traffic the attributed user can be the key owner.
+
+![Request details showing response timings, token counts, requested settings and the highlighted Knowledge search tool](/images/operator-manual/backoffice/1.59/en-details.png)
+
+| Question | Where to look |
+| --- | --- |
+| Why did the reply feel slow? | Compare **Time to first response block**, **Response latency** and **Model latency**. In the example the first block arrived in 0.3 seconds and the full response took 2.7 seconds. |
+| Did the model use a particular tool? | **Offered tools** lists what was available, including recorded MCP servers, databases and Skills. Highlighted tools were called. Check **Tools called** and the output before concluding that an operation succeeded. |
+| What did the client request? | **Requested configuration** shows recorded settings such as temperature and maximum tokens. An omitted setting does not establish which default the model used. |
+| What came back? | **Structured response** shows recorded metadata such as the model, stop reason and token counts. **Input** and **Output** show the last recorded user message and the answer when available. |
+
+The expandable JSON views show selected fields. They omit tool arguments, credentials and reasoning blocks. The system prompt and earlier context may also be absent.
+
+## Read the surrounding conversation
+
+For a request linked to a Workspace chat, select **Load full thread** below the output. The recorded exchanges appear in chronological order. **This request** marks the selected exchange. Choose **Load earlier requests** when more history is available.
+
+![Workspace chat history with three recorded exchanges and the selected request marked](/images/operator-manual/backoffice/1.59/en-thread.png)
+
+In this example, the last prompt asks what support should do first. The earlier messages explain why the assistant recommended a fit guide for headphones.
+
+<Note>
+  Recorded conversations can contain sensitive information. Review only the records you need. If a chat link returns no results, check the selected dates and [log storage and retention](/en/v2.0/operator-manual/configuration/features/log-delivery-storage). A request may have failed before reaching the gateway, or logging may have been off.
+</Note>

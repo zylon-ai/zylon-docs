@@ -1,0 +1,28 @@
+---
+title: "Personalización del espacio de trabajo"
+---
+
+Configura los límites de Workspace para las subidas de archivos y las instrucciones personalizadas de proyecto.
+
+Los usuarios pueden personalizar las instrucciones del proyecto desde el cuadro de configuración del proyecto, como se explica en [Añadir instrucciones personalizadas](/es/v2.0/user-manual/adding-custom-instructions). Estas instrucciones se aplican a nivel de proyecto e influyen en cómo responde Zylon en los chats.
+
+### Configuración
+
+Estas claves de `values.yaml` de Helm controlan el límite de subida y la longitud máxima de las instrucciones.
+
+```yaml
+features:
+  maxArtifactSizeMB: "250"
+  maxInstructionsLength: 4000
+```
+
+Aplica los valores mediante el proceso habitual de despliegue o actualización de Helm.
+
+### Detalles de configuración
+
+| Clave | Valor predeterminado | Valores | Descripción |
+| --- | --- | --- | --- |
+| `maxArtifactSizeMB` | `"250"` | Entero positivo, como cadena de texto | Límite en MiB por archivo de la base de conocimiento, por archivo de un hilo o para la suma de los adjuntos de un mismo mensaje de chat. |
+| `maxInstructionsLength` | `4000` | Entero positivo | Longitud máxima de instrucciones aceptada tanto por la UI de Workspace como por la API |
+
+Por ejemplo, con el límite predeterminado de 250 MiB, un adjunto de 150 MiB y otro de 120 MiB superan el límite de un mensaje. Envíalos en mensajes separados. Cuando la subida supera el límite, la API devuelve HTTP 413 (`FileTooLarge`).

@@ -1,8 +1,46 @@
 ---
-title: "Usa la línea de comandos"
-description: "Elige la instancia, lee la salida desde un script y úsala desde un agente de IA."
+title: "Línea de comandos"
+description: "Lo mismo que la consola, desde un terminal o un script."
 ---
 
-{/* to-write */}
+Todo lo que hace la consola, zylonctl también lo hace desde un terminal. Cada página de la consola tiene su comando detrás del icono del terminal.
 
-Esta página todavía no está escrita.
+```bash
+zylonctl next
+zylonctl status
+zylonctl --help
+```
+
+`zylonctl next` dice qué toca ahora en una instancia, y su comando.
+
+## En qué instancia
+
+Los comandos actúan sobre la instancia actual. La última que añadiste es la actual.
+
+```bash
+zylonctl instance list
+zylonctl instance use acme-prod
+zylonctl status --instance acme-test
+```
+
+## En scripts, y para agentes de IA
+
+- `--output json` da la respuesta como JSON. Los errores también, con un `code` que no cambia.
+- `--yes` sigue sin preguntar. Sin él, un script que tuviera que responder a una pregunta se para con un error.
+- `--dry-run` dice qué haría un comando y no hace nada. Lo tienen `zylonctl sync` y `zylonctl prune`.
+- El código de salida es 0 solo cuando todo fue bien.
+
+```bash
+zylonctl status --output json
+zylonctl sync --dry-run
+```
+
+## Completar los comandos con Tab
+
+```bash
+zylonctl completion zsh
+```
+
+Muestra el script que necesita tu shell: `bash`, `zsh` o `fish`.
+
+Todos los comandos están en la [referencia](/es/v2.0/operator-manual/cli/reference).

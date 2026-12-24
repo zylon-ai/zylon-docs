@@ -1,8 +1,31 @@
 ---
-title: "Libera espacio en disco"
-description: "Mira qué llena el disco y borra lo que ya no hace falta."
+title: "Espacio en disco"
+description: "Mira qué llena los discos y libera espacio."
 ---
 
-{/* to-write */}
+zylonctl mira los discos solo mientras la consola está abierta. Overview avisa cuando uno está al 80 %, y otra vez al 90 %.
 
-Esta página todavía no está escrita.
+<Tabs>
+<Tab title="Consola">
+
+**Maintenance › Disk space** tiene cada servidor y lo que guarda cada parte de Zylon. **Free up space** borra las imágenes de versiones antiguas. Dice cuáles antes de borrarlas, y nunca las de la versión que está funcionando.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl disk status
+zylonctl prune instance --dry-run
+zylonctl prune instance
+```
+
+</Tab>
+</Tabs>
+
+## Si no basta
+
+- Guarda menos [copias de seguridad](/es/v2.0/operator-manual/operations/backup), o llévalas a otra máquina. Son lo que más ocupa.
+- [Mueve los datos a un disco más grande](/es/v2.0/operator-manual/operations/data-disk).
+- Borra del todo lo que la gente eliminó hace tiempo, con la [tarea de borrado definitivo](/es/v2.0/operator-manual/configuration/cron-tasks/hard-delete).
+
+Las descargas para instalar se guardan en tu ordenador. `zylonctl prune local` borra las antiguas.

@@ -1,8 +1,34 @@
 ---
-title: "Logs y archivo para soporte"
-description: "Lee los logs, reinicia un servicio y reúne el archivo que pide el soporte de Zylon."
+title: "Registros y fichero de soporte"
+description: "Lo que dicen las partes de Zylon, y un fichero con todo lo que necesita soporte."
 ---
 
-{/* to-write */}
+## Registros
 
-Esta página todavía no está escrita.
+```bash
+zylonctl logs
+zylonctl logs backend --follow
+zylonctl logs backend --previous
+```
+
+Sin un nombre, `zylonctl logs` muestra las partes de Zylon. `--previous` muestra lo que dijo una parte antes de reiniciarse.
+
+En la consola, **Troubleshoot › Kubernetes dashboard** tiene los mismos registros, y los eventos de cada parte.
+
+## Reiniciar una parte
+
+```bash
+zylonctl restart backend
+```
+
+Espera hasta que la parte vuelve a estar lista.
+
+## El fichero de soporte
+
+Un fichero con los resultados de las comprobaciones, los registros y la configuración, sin contraseñas, claves ni documentos. zylonctl no lo envía: lo envías tú.
+
+```bash
+zylonctl support-bundle
+```
+
+En la consola, está en **Remote support**.

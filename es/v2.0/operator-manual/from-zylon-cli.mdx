@@ -1,8 +1,64 @@
 ---
 title: "Si vienes de zylon-cli"
-description: "Qué cambia con zylonctl y cómo se hace cargo de una instalación hecha con zylon-cli."
+description: "Qué cambia, cómo pasar una instancia y el nombre nuevo de cada comando."
 ---
 
-{/* to-write */}
+zylonctl sustituye a zylon-cli en Zylon 2.0. La gran diferencia: **funciona en tu ordenador**, y no en el servidor.
 
-Esta página todavía no está escrita.
+## Pasar una instancia
+
+Zylon sigue funcionando mientras lo haces.
+
+<Steps>
+  <Step title="Instala zylonctl en tu ordenador">
+    Mira [Instalar zylonctl](/es/v2.0/operator-manual/install-zylonctl).
+  </Step>
+  <Step title="Añade el servidor">
+    ```bash
+    zylonctl instance add acme ubuntu@192.0.2.10
+    ```
+    zylonctl encuentra el Zylon que funciona allí y lee su configuración.
+  </Step>
+  <Step title="Mira qué cambiaría">
+    ```bash
+    zylonctl sync --dry-run
+    ```
+    Muestra lo que tocaría el próximo cambio, y no cambia nada. Pregunta a Zylon si algo te sorprende.
+  </Step>
+  <Step title="Haz una copia de seguridad">
+    ```bash
+    zylonctl backup create
+    ```
+    Las copias de zylon-cli no se pueden restaurar con zylonctl. Quita también sus líneas de `sudo crontab -e` en el servidor, y usa la [programación de zylonctl](/es/v2.0/operator-manual/operations/backup).
+  </Step>
+</Steps>
+
+A partir de ahí, usa solo zylonctl. Lo que se cambie con zylon-cli ya no se lee.
+
+## El nombre nuevo de cada comando
+
+| zylon-cli | zylonctl |
+|---|---|
+| `preflight`, `doctor` | `zylonctl check`, `zylonctl status` |
+| `config init`, `config show` | `zylonctl setup`, `zylonctl config show` |
+| `install` | `zylonctl setup` |
+| `update` | `zylonctl sync` |
+| `upgrade` | `zylonctl release use`, y después `zylonctl setup` |
+| `list-versions` | `zylonctl release list` |
+| `install-drivers` | `zylonctl drivers install` |
+| `configure` | `zylonctl cluster setup` |
+| `seed` | `zylonctl database seed` |
+| `admin-password` | `zylonctl admin-access show` |
+| `reset-password` | `zylonctl account reset-password` |
+| `run-sql` | `zylonctl database query` |
+| `rotate-passwords` | `zylonctl rotate-passwords` |
+| `restart` | `zylonctl restart` |
+| `backup`, `restore` | `zylonctl backup create`, `zylonctl backup restore` |
+| `models list`, `models download` | `zylonctl models status`, `zylonctl models download` |
+| `prune` | `zylonctl prune instance`, `zylonctl prune local` |
+| `self-update` | `zylonctl self-update` |
+
+## Qué ha cambiado de sitio
+
+- **La configuración** está en la consola, por temas, con un buscador (⌘K, o Ctrl+K en Windows). No hay ningún fichero que editar en el servidor.
+- **Lo que no puede hacer un ajuste** va en **Configuration › Advanced**, como YAML para el chart.

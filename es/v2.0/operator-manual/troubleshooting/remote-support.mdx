@@ -1,8 +1,38 @@
 ---
-title: "Soporte remoto"
-description: "Deja entrar al soporte de Zylon, y ciérrale el acceso después."
+title: "Deja que mire un ingeniero de Zylon"
+description: "Una sesión que tú empiezas, limitas y terminas."
 ---
 
-{/* to-write */}
+Un ingeniero de Zylon puede abrir tu consola para ayudarte. Nadie se conecta hasta que tú empiezas una sesión, y nunca llega a tus servidores ni ve tus claves y contraseñas.
 
-Esta página todavía no está escrita.
+<Tabs>
+<Tab title="Consola">
+
+<Steps>
+  <Step title="Empiézala">
+    Abre **Remote support**. Elige la instancia, cuánto dura y qué puede hacer: **Read-only** para mirar, o **Full access** para hacer también cambios. Pulsa **Start session**.
+  </Step>
+  <Step title="Envía el código">
+    Envía el **Support code** al ingeniero. Trátalo como una contraseña.
+  </Step>
+  <Step title="Termínala">
+    Pulsa **End session** cuando acabes. También termina sola.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl support share --for 60
+zylonctl support share --for 60 --full
+```
+
+Pulsa Ctrl+C para terminarla.
+
+</Tab>
+</Tabs>
+
+La conexión va cifrada por Tailscale, que zylonctl descarga solo. No tienes que abrir ningún puerto.
+
+Si tu empresa no lo permite, `zylonctl support policy disabled` desactiva estas sesiones en tu ordenador. Todavía puedes [enviar un fichero](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file).

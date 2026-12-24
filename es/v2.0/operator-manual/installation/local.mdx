@@ -1,8 +1,42 @@
 ---
-title: "En tu propio ordenador"
-description: "Ejecuta Zylon en un clúster de Kubernetes local, para desarrolladores."
+title: "Zylon en tu ordenador"
+description: "Un clúster local para desarrollar o probar una versión."
 ---
 
-{/* to-write */}
+Para quien desarrolla Zylon, o quiere probar una versión sin un servidor. Necesitas un clúster en tu ordenador, como el de OrbStack o kind.
 
-Esta página todavía no está escrita.
+<Steps>
+  <Step title="Añade el clúster">
+    ```bash
+    zylonctl instance add dev --context orbstack
+    ```
+  </Step>
+  <Step title="Elige una versión, o tu propio chart">
+    ```bash
+    zylonctl release use 2.0.0
+    zylonctl release use --chart ~/src/zylon-chart/charts/zylon
+    ```
+  </Step>
+  <Step title="Sigue los pasos">
+    ```bash
+    zylonctl next
+    ```
+    Sin una GPU de NVIDIA, el paso de los modelos de IA pide la dirección de un servidor que los ejecute.
+  </Step>
+</Steps>
+
+## Probar un cambio en el chart
+
+```bash
+zylonctl sync --repackage
+```
+
+Vuelve a empaquetar la carpeta y la aplica. La consola avisa cuando la carpeta ha cambiado desde la última vez.
+
+## Empezar de cero
+
+```bash
+zylonctl uninstall --delete-data
+```
+
+Pide el nombre de la instancia, y solo funciona en un clúster que se añadió con `--context`.

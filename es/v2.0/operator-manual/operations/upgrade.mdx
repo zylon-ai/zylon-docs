@@ -1,8 +1,46 @@
 ---
-title: "Actualiza Zylon"
-description: "Pasa una instancia a una versión nueva de Zylon."
+title: "Actualizar Zylon"
+description: "Pasa una instancia a una versión más nueva, con un botón."
 ---
 
-{/* to-write */}
+Una versión nueva puede necesitar un Kubernetes, un driver, un servicio o un modelo más nuevo. zylonctl lo averigua y lo hace todo, y Zylon al final.
 
-Esta página todavía no está escrita.
+<Warning>
+Zylon no se puede usar durante la actualización, y una actualización no se puede deshacer. Para volver atrás se restaura la copia de seguridad que hace antes.
+</Warning>
+
+<Tabs>
+<Tab title="Consola">
+
+<Steps>
+  <Step title="Elige la versión">
+    Abre **Zylon › Zylon version**. Cuando hay una más nueva, el botón de arriba prepara la actualización. Todavía no cambia nada: la página muestra qué hace la actualización, y qué tienes que hacer tú antes, si hay algo.
+  </Step>
+  <Step title="Actualiza">
+    Vuelve a pulsar el botón de arriba, deja **Back up first** encendido y confirma. No apagues tu ordenador hasta que termine.
+  </Step>
+  <Step title="Después">
+    Algunas versiones dejan algo que tienes que hacer una vez. Está en la misma página, en **To do after the upgrade**.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl release list
+zylonctl release use 2.0.1
+zylonctl release drift
+zylonctl setup --backup
+```
+
+`zylonctl release drift` muestra qué necesita la versión. `zylonctl setup` lo hace.
+
+</Tab>
+</Tabs>
+
+## Si se para
+
+Dice en qué paso y por qué. Arréglalo y vuelve a empezar: sigue desde ahí, y no repite la copia de seguridad.
+
+Para volver a como estaba todo, [restaura la copia](/es/v2.0/operator-manual/operations/backup#restaurar).

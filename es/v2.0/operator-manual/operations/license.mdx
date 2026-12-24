@@ -1,8 +1,37 @@
 ---
 title: "Licencia"
-description: "Comprueba, cambia y renueva la licencia de una instancia."
+description: "Añade, cambia o comprueba la licencia de una instancia."
 ---
 
-{/* to-write */}
+Zylon te envía la licencia de una de estas dos formas:
 
-Esta página todavía no está escrita.
+- **Una clave**, para servidores con acceso a internet.
+- **Un fichero firmado**, para servidores que no lo tienen.
+
+<Tabs>
+<Tab title="Consola">
+
+Abre **Zylon › License**. La página dice hasta cuándo vale la licencia y para quién es. **Replace license** la cambia por una nueva.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl license status
+zylonctl license set
+zylonctl license set --file license.lic
+```
+
+Sin `--file`, pide la clave.
+
+</Tab>
+</Tabs>
+
+## Cuando caduca
+
+Overview avisa 30 días antes. Pide a Zylon una licencia nueva, cámbiala y aplica los cambios:
+
+```bash
+zylonctl license set --file new-license.lic
+zylonctl sync
+```

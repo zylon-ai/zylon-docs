@@ -1,8 +1,31 @@
 ---
-title: "En un clúster de Kubernetes que ya tienes"
-description: "Instala Zylon en un clúster de Kubernetes que ya existe."
+title: "Instalar en un clúster que ya tienes"
+description: "Zylon en un clúster de Kubernetes que gestiona otra persona."
 ---
 
-{/* to-write */}
+zylonctl puede instalar Zylon en un clúster que ya existe, como uno de tu nube. Instala lo que Zylon necesita dentro del clúster, y te deja a ti sus nodos, sus drivers y su versión de Kubernetes.
 
-Esta página todavía no está escrita.
+## Qué tener preparado
+
+- [ ] Un contexto de `kubectl` para el clúster en tu ordenador
+- [ ] Nodos con drivers de NVIDIA, o la dirección de un servidor que ejecute los modelos de IA
+- [ ] Tu licencia de Zylon y una dirección web
+
+## Instalar
+
+```bash
+zylonctl instance contexts
+zylonctl instance add acme --context my-cluster
+zylonctl next
+```
+
+`zylonctl next` dice cada paso y su comando: la licencia, la versión, los servicios del clúster, los modelos, la dirección web y Zylon. La consola muestra los mismos pasos en Overview.
+
+<Note>
+Los servicios que el clúster ya tiene, como cert-manager, se usan como están. zylonctl solo instala los que faltan.
+</Note>
+
+## Qué es distinto aquí
+
+- No hay páginas de nodos, drivers ni copias de seguridad: de eso se ocupa quien gestiona el clúster.
+- `zylonctl uninstall` quita Zylon del clúster y deja todo lo demás.

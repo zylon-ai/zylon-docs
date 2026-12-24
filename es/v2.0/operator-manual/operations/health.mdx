@@ -1,10 +1,41 @@
 ---
-title: "Comprueba que Zylon funciona"
-description: "Qué miran las comprobaciones y qué te avisa."
+title: "¿Funciona Zylon?"
+description: "Un sitio que dice si la gente puede usar Zylon, y qué hacer si no."
 ---
 
-{/* to-write */}
+<Tabs>
+<Tab title="Consola">
 
-Esta página todavía no está escrita.
+**Overview** responde en su primera línea: Zylon funciona, o una parte no. Debajo está solo lo que te necesita, cada cosa con la página que la arregla.
 
-![La página Overview de una instancia que funciona](/images/v2.0/console/acme-prod--overview.png)
+Las comprobaciones se hacen solas mientras la consola está abierta. **Check again** las hace ahora.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl status
+zylonctl next
+```
+
+`zylonctl status` hace todas las comprobaciones, y su código de salida es 0 solo si todo está bien. `zylonctl status --last` muestra los últimos resultados al momento.
+
+</Tab>
+</Tabs>
+
+## Qué mira
+
+| | Avisa |
+|---|---|
+| Servidores y Kubernetes | Cuando uno no responde o no está listo |
+| Las partes de Zylon | Cuando una no arranca o se reinicia sin parar |
+| Dirección web y certificado | Cuando la gente no puede abrir Zylon, o el certificado no se renovó |
+| Licencia | 30 días antes de que caduque |
+| Copias de seguridad | Cuando una se cortó, o la última es demasiado antigua |
+| Discos | Al 80 % y al 90 % |
+| Drivers, servicios y modelos | Cuando falta uno, o no es el que necesita la versión |
+
+## Mirar más de cerca
+
+- [Lee los registros](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file) de una parte de Zylon.
+- Pregunta al asistente de la consola. Funciona con la IA de tu propia instancia, y solo mira hasta que le dejas hacer cambios.

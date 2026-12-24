@@ -3,6 +3,2112 @@ title: "Command reference"
 description: "Every command and option of zylonctl."
 ---
 
-{/* to-write */}
+{/* Written by `bun run manual` in zylon-ctl. Don't edit it here. */}
 
-This page is not written yet.
+This page is written by zylonctl 0.9.0 itself. `zylonctl COMMAND --help` says the same in your terminal, and [Use the command line](/en/v2.0/operator-manual/cli/overview) says how to begin.
+
+## Options of every command
+
+| Option | What it does |
+|---|---|
+| `-V, --version` | show zylonctl's version |
+| `--config <file>` | configuration file to use instead of ~/.zylonctl/config.json |
+| `--output <format>` | `json` prints one JSON document, or one event per line while something runs (choices: "human", "json", default: "human") |
+| `-v, --verbose` | also print each thing zylonctl does, to find out why something fails |
+| `-h, --help` | show this help |
+
+Commands that work on an instance also take this one:
+
+| Option | What it does |
+|---|---|
+| `--instance <name>` | instance to act on (default: the current one, see `instance use`) |
+
+## Start here
+
+### next
+
+What to do now, and the command for it
+
+Show the setup step to do now, why, and its command. It checks how far the instance's setup got, and installs nothing.
+
+```bash
+zylonctl next
+```
+
+### status
+
+Check everything and say whether Zylon works
+
+Check everything zylonctl can about the instance, keep the results, and say whether Zylon works and what to do about each problem. The checks: airgap, public-access, license, release, nodes, cluster, drivers, models, services, workloads, backups, database, passwords, certificate, disk.
+
+```bash
+zylonctl status [checks...]
+```
+
+| Argument | What it does |
+|---|---|
+| `checks` | only these checks (default: all) |
+
+| Option | What it does |
+|---|---|
+| `--last` | show the last results, from here or the console, without checking again |
+
+### instance
+
+Add, list, choose and remove instances
+
+#### instance add
+
+Add an instance, over SSH or through kubectl
+
+Add an instance: the machine that runs Zylon, reached over SSH, or with --context a cluster that kubectl on this computer knows. zylonctl checks that it can reach it before saving it.
+
+```bash
+zylonctl instance add <name> [target]
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | a short name for it, such as acme |
+| `target` | the controller, as user@host[:port] |
+
+| Option | What it does |
+|---|---|
+| `--context <name>` | use this kubectl context: one of this computer (`zylonctl instance contexts` lists them), or of the given node |
+| `--release <version>` | Zylon version to use, such as 1.59.0 |
+| `--trust-host-key <fingerprint>` | trust the controller's host key if it's unknown (SHA256:…, as the check shows it) |
+| `--no-check` | save without checking that the controller is reachable |
+| `--save-sudo-password` | ask for the sudo password (or read it from standard input), check it on the controller and save it |
+| `--save-passphrase` | ask for the key file's passphrase and save it; empty means it has none |
+| `--airgapped` | the nodes have no internet: this workstation sends them the files and images they need |
+| `--jump <user@host[:port]>` | reach the node through this SSH server, with the same key |
+| `--identity <file>` | private key file to log in with (defaults to ssh-agent) |
+| `--local` | zylonctl runs on this node: run commands here as its user, without SSH |
+| `--sudo <mode>` | how to become root on the node (choices: "password", "passwordless", "root", default: "password") |
+
+Examples:
+
+```bash
+zylonctl instance add acme ubuntu@192.0.2.10
+```
+
+```bash
+zylonctl instance add lab --context orbstack
+```
+
+#### instance contexts
+
+List the clusters that kubectl on this computer knows
+
+```bash
+zylonctl instance contexts
+```
+
+#### instance list
+
+List instances
+
+```bash
+zylonctl instance list
+```
+
+#### instance show
+
+Print all that zylonctl keeps about an instance, as JSON
+
+```bash
+zylonctl instance show [name]
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the instance's name (default: the current one) |
+
+#### instance airgap
+
+Say whether the nodes have no internet
+
+Say whether the instance's nodes lack internet. With on, this workstation sends them cluster files and images. With off, the default, they download them themselves.
+
+```bash
+zylonctl instance airgap <state>
+```
+
+| Argument | What it does |
+|---|---|
+| `state` | on when the nodes have no internet (choices: "on", "off") |
+
+#### instance packages
+
+Choose where airgapped nodes get their system packages
+
+Choose where airgapped nodes get the system packages that drivers and the cluster need. With workstation, the default, they come through this workstation's internet. With nodes, they come from the nodes' own package sources, such as a mirror on their network.
+
+```bash
+zylonctl instance packages <source>
+```
+
+| Argument | What it does |
+|---|---|
+| `source` | where the packages come from (choices: "workstation", "nodes") |
+
+#### instance use
+
+Choose the instance that commands act on by default
+
+```bash
+zylonctl instance use <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the instance's name |
+
+#### instance current
+
+Print the name of the current instance
+
+```bash
+zylonctl instance current
+```
+
+#### instance remove
+
+Forget an instance on this computer. Zylon keeps running
+
+Forget an instance on this computer: its nodes, how to reach them and the results of its checks. Nothing changes on its nodes, so Zylon keeps running and the instance can be added again.
+
+```bash
+zylonctl instance remove <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the instance's name |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### serve
+
+Start the console, here or in the background
+
+```bash
+zylonctl serve
+```
+
+| Option | What it does |
+|---|---|
+| `--bind <host:port>` | address and port to listen on (default: "127.0.0.1:7777") |
+| `--pairing` | let browsers on other computers connect, each one after typing a code that this terminal shows (default: false) |
+| `--no-pairing` | only let browsers on this computer connect, without a code (this is the default) |
+| `--tls` | use HTTPS, with a certificate that zylonctl makes and keeps in ~/.zylonctl/tls |
+| `--tls-cert <file>` | use HTTPS with this PEM certificate and its chain. The file is read again when it changes |
+| `--tls-key <file>` | the private key of `--tls-cert`: PEM, without a passphrase |
+| `--log-file <file>` | write the log to this file instead of the terminal, starting a new file every 10 MB (`serve install` uses it) |
+
+#### serve install
+
+Keep the console running in the background, from login on
+
+```bash
+zylonctl serve install
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+It takes the options of `zylonctl serve`, such as --bind and --pairing. Run it again to change them.
+
+Examples:
+
+```bash
+zylonctl serve install
+```
+
+```bash
+zylonctl serve install --bind 0.0.0.0:7777 --pairing --tls
+```
+
+#### serve remove
+
+Stop the background console and remove it. Its log stays
+
+```bash
+zylonctl serve remove
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### serve restart
+
+Restart the background console, such as after an update
+
+```bash
+zylonctl serve restart
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### serve status
+
+Show whether the background console runs
+
+```bash
+zylonctl serve status
+```
+
+#### serve logs
+
+Print the background console's log
+
+```bash
+zylonctl serve logs
+```
+
+| Option | What it does |
+|---|---|
+| `-n, --lines <count>` | how many of the last lines to print (default: 100) |
+| `-f, --follow` | keep printing new lines until Ctrl+C |
+
+## Set up, in this order
+
+### license
+
+Show, set or remove the instance's Zylon license
+
+#### license status
+
+Check that the instance's license is valid
+
+```bash
+zylonctl license status
+```
+
+#### license set
+
+Check a license and save it on the instance
+
+```bash
+zylonctl license set
+```
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | airgap license file, or `-` for standard input. Without it, zylonctl asks for the license key |
+
+Examples:
+
+```bash
+zylonctl license set
+```
+
+```bash
+zylonctl license set --file acme.license
+```
+
+#### license remove
+
+Remove the saved license
+
+```bash
+zylonctl license remove
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### release
+
+Choose the Zylon version and check what it needs
+
+#### release list
+
+List the Zylon versions you can choose, newest first
+
+```bash
+zylonctl release list
+```
+
+| Option | What it does |
+|---|---|
+| `--all` | include pre-releases (alpha, beta, rc) |
+| `--offline` | only the versions this workstation already has, brought by `zylonctl fetch` |
+
+#### release show
+
+Show the chosen version, the one that runs and what it needs
+
+```bash
+zylonctl release show
+```
+
+#### release use
+
+Choose the version. `zylonctl install` then installs it
+
+```bash
+zylonctl release use [version]
+```
+
+| Argument | What it does |
+|---|---|
+| `version` | Zylon version, such as 2.0.0 (see `zylonctl release list`) |
+
+| Option | What it does |
+|---|---|
+| `--chart <dir>` | for Zylon's chart developers: build and use a chart folder of this computer instead of a published version. Needs developer mode, except for a cluster on this computer |
+| `--tag <service=tag...>` | with `--chart`: the image tag of a service, such as zylon-keycloak=0.2.0 (repeatable) |
+| `--allow-downgrade` | allow an older version than the one running. Zylon may then not start, because its data can't be converted back |
+
+Examples:
+
+```bash
+zylonctl release list
+```
+
+```bash
+zylonctl release use 2.0.0
+```
+
+#### release done
+
+Take a step off what an upgrade left to do, once you did it
+
+```bash
+zylonctl release done <step>
+```
+
+| Argument | What it does |
+|---|---|
+| `step` | the step's name, such as rotate-passwords |
+
+Examples:
+
+```bash
+zylonctl release show
+```
+
+```bash
+zylonctl release done rotate-passwords
+```
+
+#### release drift
+
+Check that the instance has what its version needs
+
+```bash
+zylonctl release drift
+```
+
+### cluster
+
+Set up, check and upgrade the Kubernetes cluster
+
+#### cluster status
+
+Check every setup step on every node. Changes nothing
+
+```bash
+zylonctl cluster status
+```
+
+| Option | What it does |
+|---|---|
+| `--kind <kind>` | `managed` (Zylon installs k0s) or `provided` (a cluster that is already there, which kubectl on the controller reaches). Only needed until the cluster is set up (choices: "managed", "provided") |
+| `--refresh` | read the nodes' system details again instead of using the saved ones |
+
+#### cluster setup
+
+Install k0s, or connect to an existing cluster
+
+Install k0s on the nodes, or connect to a cluster that is already there. Run it again to continue where it stopped.
+
+```bash
+zylonctl cluster setup
+```
+
+| Option | What it does |
+|---|---|
+| `--kind <kind>` | `managed` (Zylon installs k0s) or `provided` (a cluster that is already there, which kubectl on the controller reaches). Only needed until the cluster is set up (choices: "managed", "provided") |
+| `--auto-fix` | repair known mistakes left on the nodes instead of stopping on them (e.g. a ~/.kube owned by root after `sudo zylon-cli sync-kube-config`) |
+
+#### cluster readdress
+
+Fix the cluster after the controller's address changed
+
+Fix the cluster after the controller's address changed. It restarts Kubernetes, and Zylon is down until it's done.
+
+```bash
+zylonctl cluster readdress
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### cluster upgrade
+
+Upgrade k0s to the version Zylon needs
+
+Upgrade k0s to the version Zylon needs. Without --yes it only shows the plan and changes nothing.
+
+```bash
+zylonctl cluster upgrade
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | carry out the plan. Kubernetes is down meanwhile, and the snapshots it takes to go back leave out Zylon's data |
+
+### drivers
+
+Check the GPUs and install the NVIDIA driver and CUDA
+
+#### drivers status
+
+Find each node's GPUs and check their driver. Changes nothing
+
+```bash
+zylonctl drivers status
+```
+
+| Option | What it does |
+|---|---|
+| `--release <release>` | driver version, as `zylonctl drivers releases` lists them, for every GPU node (default: the one the Zylon version needs, or a newer one that is already there) (choices: "13.4.3-615.71.10", "13.1.0-590.44.01") |
+| `--refresh` | read the nodes' system details again instead of using the saved ones |
+
+#### drivers install
+
+Install the driver, CUDA and container runtime on GPU nodes
+
+Install the NVIDIA driver, CUDA and NVIDIA's container runtime on every GPU node, replacing any driver that is there. Kubernetes and the GPU services stop on each node while its driver installs. Run it again to continue where it stopped.
+
+```bash
+zylonctl drivers install
+```
+
+| Option | What it does |
+|---|---|
+| `--release <release>` | driver version, as `zylonctl drivers releases` lists them, for every GPU node (default: the one the Zylon version needs, or a newer one that is already there) (choices: "13.4.3-615.71.10", "13.1.0-590.44.01") |
+| `--method <method>` | how a node gets its driver: apt (NVIDIA's repository, which rebuilds it for new kernels) or runfile (NVIDIA's installer, from this workstation) (choices: "apt", "runfile", default: "apt") |
+| `--source <source>` | where files come from: auto (Zylon's mirror, falling back to each file's publisher), zylon (s3://zylon-artifacts only), upstream (Each file's original publisher only (GitHub, NVIDIA, …)) (choices: "auto", "zylon", "upstream", default: "auto") |
+| `--node <name>` | only this node, even one where no GPU was found yet (repeatable; default: every node with an NVIDIA GPU or a driver) |
+| `--reboot` | reboot a node whose old driver can't be unloaded, and carry on once it's back (never the machine zylonctl runs on) |
+| `-y, --yes` | go ahead without asking |
+
+#### drivers uninstall
+
+Remove the driver, CUDA and NVIDIA's container runtime
+
+Remove the NVIDIA driver, CUDA and NVIDIA's container runtime. What uses the GPUs stops, Zylon's models included.
+
+```bash
+zylonctl drivers uninstall
+```
+
+| Option | What it does |
+|---|---|
+| `--node <name>` | only this managed node (repeatable; default: all managed nodes) |
+| `-y, --yes` | go ahead without asking |
+
+#### drivers releases
+
+List the driver versions this zylonctl can install
+
+```bash
+zylonctl drivers releases
+```
+
+### services
+
+Install the services Zylon needs in the cluster
+
+#### services status
+
+Check each service in the cluster. Changes nothing
+
+```bash
+zylonctl services status
+```
+
+#### services install
+
+Install or update the services
+
+Install or update the services. Run it again to continue where it stopped.
+
+```bash
+zylonctl services install [charts...]
+```
+
+| Argument | What it does |
+|---|---|
+| `charts` | services to install: kyverno, ingress-nginx, cert-manager, reloader, gpu-operator, openebs, nginx-gateway-fabric |
+
+| Option | What it does |
+|---|---|
+| `--all` | every service the Zylon version needs. On a cluster zylonctl doesn't manage, name only the ones it lacks |
+| `--source <source>` | where files come from: auto (Zylon's mirror, falling back to each file's publisher), zylon (s3://zylon-artifacts only), upstream (Each file's original publisher only (GitHub, NVIDIA, …)) (choices: "auto", "zylon", "upstream", default: "auto") |
+
+Examples:
+
+```bash
+zylonctl services install --all
+```
+
+```bash
+zylonctl services install cert-manager
+```
+
+### models
+
+Check and download the AI models on the nodes
+
+#### models status
+
+Check that each node has the models it needs
+
+```bash
+zylonctl models status
+```
+
+#### models download
+
+Download the models each node lacks
+
+Download the models each node lacks: in full on nodes with a GPU, only their tokenizers elsewhere. The size is shown first. Nodes with internet access download them themselves, from Zylon's mirror or Hugging Face. Run it again to continue where it stopped.
+
+```bash
+zylonctl models download [repos...]
+```
+
+| Argument | What it does |
+|---|---|
+| `repos` | models to download instead of the missing ones, as Hugging Face names them (org/name) |
+
+| Option | What it does |
+|---|---|
+| `--node <name>` | only this node (repeatable; default: every node) |
+| `--full <node[:org/name]>` | on a node without a GPU, download the full model instead of the tokenizer: every model on that node, or only org/name (repeatable) |
+| `--force` | download again models that are already there |
+
+Examples:
+
+```bash
+zylonctl models download
+```
+
+```bash
+zylonctl models download --node gpu-1 Qwen/Qwen3-0.6B
+```
+
+#### models presets
+
+The AI presets saved on this workstation
+
+#### models presets list
+
+List the saved presets
+
+```bash
+zylonctl models presets list
+```
+
+#### models presets export
+
+Write a saved preset to a file to share
+
+```bash
+zylonctl models presets export <id> [file]
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | The saved preset's id (see `zylonctl models presets list`) |
+| `file` | File to write (default: &lt;id>.zylon-ai-preset.json; - for stdout) |
+
+#### models presets import
+
+Save a shared preset file on this workstation
+
+```bash
+zylonctl models presets import <file>
+```
+
+| Argument | What it does |
+|---|---|
+| `file` | The preset file (- for stdin) |
+
+| Option | What it does |
+|---|---|
+| `--replace` | Replace a saved preset with the same id |
+
+#### models presets delete
+
+Delete a saved preset
+
+```bash
+zylonctl models presets delete <id>
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | The saved preset's id (see `zylonctl models presets list`) |
+
+### networking
+
+Set Zylon's address, certificate and proxy
+
+#### networking show
+
+Show the saved network settings, without private keys
+
+```bash
+zylonctl networking show
+```
+
+#### networking set
+
+Save network settings. `zylonctl sync` applies them
+
+Save network settings. Those you don't name keep their value. `zylonctl sync` applies them
+
+```bash
+zylonctl networking set
+```
+
+| Option | What it does |
+|---|---|
+| `--host <host>` | Zylon's address, such as zylon.example.com |
+| `--accept-any-host` | also answer requests for other addresses than the host |
+| `--http-port <port>` | HTTP port |
+| `--https-port <port>` | HTTPS port |
+| `--automatic-certificate` | get the certificate from Let's Encrypt and renew it (the address must be reachable from the internet) |
+| `--certificate <file>` | your own certificate: a PEM, PFX or P12 file |
+| `--private-key <file>` | the certificate's private key, when it is in its own PEM file |
+| `--self-signed` | for a cluster on this computer: make a certificate for the address. Browsers warn about it until this computer trusts it |
+| `--certificate-password <password>` | password of the certificate file, when it has one. Other users of this computer can see it while the command runs; `--certificate-password-file` keeps it private |
+| `--certificate-password-file <file>` | file with that password on its first line, or `-` for standard input |
+| `--http-proxy <url>` | outbound HTTP proxy |
+| `--https-proxy <url>` | outbound HTTPS proxy |
+| `--no-proxy-hosts <list>` | comma-separated hosts and networks that bypass the proxy |
+| `--proxy-username <username>` | user name for the proxy. zylonctl asks for the password; a script can pipe it in |
+| `--trusted-ca <name=file>` | trust this certificate authority too, such as office=ca.pem. A name that is already saved is replaced (repeatable) |
+| `--remove-trusted-ca <name>` | stop trusting the certificate authority saved with this name (repeatable) |
+| `--trusted-cas-existing-secret <name>` | trust the certificate authorities in this Secret of Zylon's namespace |
+| `--clear-trusted-cas-existing-secret` | stop using that Secret |
+| `--sandbox-trusted-ca-secret <name>` | the same for code that Zylon runs: a Secret in the namespace of its sandboxes |
+| `--clear-sandbox-trusted-ca-secret` | stop using that Secret of the sandboxes |
+| `--internet-enabled <boolean>` | whether Zylon may connect to the internet directly (choices: "true", "false") |
+| `--clear-proxy-certificate` | remove the proxy's certificate authority |
+| `--disable-proxy` | stop using a proxy |
+| `--proxy-certificate <file>` | certificate authority of a proxy that inspects traffic: a PEM, PFX or P12 file |
+| `--proxy-certificate-password <password>` | password of the proxy's certificate file, when it has one. Other users of this computer can see it while the command runs; `--proxy-certificate-password-file` keeps it private |
+| `--proxy-certificate-password-file <file>` | file with that password on its first line, or `-` for standard input |
+
+Examples:
+
+```bash
+zylonctl networking set --host zylon.example.com --automatic-certificate
+```
+
+```bash
+zylonctl networking set --host zylon.example.com --certificate zylon.pem --private-key zylon.key
+```
+
+```bash
+zylonctl networking set --host zylon.local --self-signed
+```
+
+#### networking regenerate-certificates
+
+Ask Let's Encrypt again for missing certificates
+
+```bash
+zylonctl networking regenerate-certificates
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### config
+
+Show and change Zylon's settings
+
+#### config show
+
+Show the saved configuration, without its secrets
+
+```bash
+zylonctl config show
+```
+
+#### config fields
+
+Find settings by words in their name or description
+
+```bash
+zylonctl config fields [words...]
+```
+
+| Argument | What it does |
+|---|---|
+| `words` | words the settings must contain, such as: assistant name. Without any, it lists all settings |
+
+#### config set
+
+Save settings. `zylonctl sync` applies them
+
+```bash
+zylonctl config set <settings...>
+```
+
+| Argument | What it does |
+|---|---|
+| `settings` | PATH=VALUE, such as assistant_name=Acme. For a secret, write PATH=- and type it when asked |
+
+Examples:
+
+```bash
+zylonctl config fields assistant name
+```
+
+```bash
+zylonctl config set assistant_name=Acme
+```
+
+#### config unset
+
+Put settings back to their default, from the next sync
+
+```bash
+zylonctl config unset <paths...>
+```
+
+| Argument | What it does |
+|---|---|
+| `paths` | paths of the settings, such as assistant_name |
+
+#### config advanced
+
+Helm values files for what has no setting, merged last
+
+#### config advanced list
+
+List the values files in the order they merge
+
+```bash
+zylonctl config advanced list
+```
+
+#### config advanced show
+
+Print a values file
+
+```bash
+zylonctl config advanced show <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+#### config advanced add
+
+Add a values file, merged after the others from the next sync
+
+```bash
+zylonctl config advanced add <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | YAML file with Helm values in the chart's spelling (- reads standard input) |
+| `--disabled` | add it turned off |
+
+Examples:
+
+```bash
+zylonctl config advanced add limits --file limits.yaml
+```
+
+#### config advanced update
+
+Replace a values file's text from the next sync
+
+```bash
+zylonctl config advanced update <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | YAML file with Helm values in the chart's spelling (- reads standard input) |
+
+#### config advanced enable
+
+Turn a values file on from the next sync
+
+```bash
+zylonctl config advanced enable <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+#### config advanced disable
+
+Turn a values file off from the next sync, keeping its text
+
+```bash
+zylonctl config advanced disable <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+#### config advanced remove
+
+Delete a values file. The next sync takes its values out
+
+```bash
+zylonctl config advanced remove <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the values file's name |
+
+#### config manifests
+
+Extra Kubernetes YAML files applied after Zylon, in order
+
+#### config manifests list
+
+List the manifest files in the order they are applied
+
+```bash
+zylonctl config manifests list
+```
+
+#### config manifests show
+
+Print a manifest file
+
+```bash
+zylonctl config manifests show <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+#### config manifests add
+
+Add a manifest file, applied last from the next sync
+
+```bash
+zylonctl config manifests add <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | Kubernetes YAML file (- reads standard input) |
+| `--disabled` | add it turned off |
+
+Examples:
+
+```bash
+zylonctl config manifests add limits --file limits.yaml
+```
+
+#### config manifests update
+
+Replace a manifest file's text from the next sync
+
+```bash
+zylonctl config manifests update <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | Kubernetes YAML file (- reads standard input) |
+
+#### config manifests enable
+
+Apply a manifest file again from the next sync
+
+```bash
+zylonctl config manifests enable <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+#### config manifests disable
+
+Stop applying a manifest file. What it created stays
+
+```bash
+zylonctl config manifests disable <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+#### config manifests remove
+
+Delete a manifest file. What it created stays
+
+```bash
+zylonctl config manifests remove <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the manifest file's name |
+
+#### config unlock
+
+Release the lock that an interrupted operation left
+
+```bash
+zylonctl config unlock
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### sync
+
+Apply the saved changes to Zylon
+
+```bash
+zylonctl sync
+```
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | say what would change, and change nothing |
+| `-y, --yes` | go ahead without asking |
+| `--clear-stuck-revision <revision>` | delete this stuck pending Helm revision of Zylon before upgrading (only when a sync said it is stuck) |
+| `--take-over` | for a cluster on this computer: manage the Zylon that is in the instance's namespace although somebody else installed it. Its data stays, and it gets this instance's settings |
+| `--beside <namespaces>` | for a cluster on this computer: install next to the other Zylons in these namespaces (comma-separated) |
+| `--repackage` | first package the chart folder again, after editing it. For a cluster on this computer |
+
+### install
+
+Install or upgrade Zylon to the version you chose
+
+```bash
+zylonctl install <version>
+```
+
+| Argument | What it does |
+|---|---|
+| `version` | the version you chose with `zylonctl release use` |
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | say what would change, and change nothing |
+| `-y, --yes` | go ahead without asking |
+| `--clear-stuck-revision <revision>` | delete this stuck pending Helm revision of Zylon before upgrading (only when a sync said it is stuck) |
+| `--take-over` | for a cluster on this computer: manage the Zylon that is in the instance's namespace although somebody else installed it. Its data stays, and it gets this instance's settings |
+| `--beside <namespaces>` | for a cluster on this computer: install next to the other Zylons in these namespaces (comma-separated) |
+
+Examples:
+
+```bash
+zylonctl release use 2.0.0
+```
+
+```bash
+zylonctl install 2.0.0
+```
+
+### database
+
+Create the first organization, or run SQL
+
+#### database status
+
+Show whether there is an organization, and its accounts
+
+```bash
+zylonctl database status
+```
+
+#### database seed
+
+Create the first organization and its admin
+
+Create the first organization and its admin, starting from an empty database.
+
+```bash
+zylonctl database seed
+```
+
+| Option | What it does |
+|---|---|
+| `--org-name <name>` | the organization's name (default: "My Organization") |
+| `--email-regex <regex>` | who may join: a Java regular expression their email address matches (default: ".\*") |
+| `--ask-admin-password` | type the admin password instead of having one generated |
+| `--wipe-existing-data <instance>` | delete everything in a database that isn't empty. Takes the instance's name, to be sure |
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl database seed --org-name Acme --email-regex '.*@acme\.example'
+```
+
+#### database query
+
+Run SQL that Zylon support asked for
+
+Run SQL in Zylon's database and print what it returns. Changes are refused, unless you add `--allow-changes`. That stops mistakes, not SQL written to get around it, so only run SQL you trust.
+
+```bash
+zylonctl database query [sql]
+```
+
+| Argument | What it does |
+|---|---|
+| `sql` | the SQL to run |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | a file with the SQL instead, or `-` for what is piped in |
+| `--allow-changes` | let the SQL change the database. A mistake can break Zylon or lose data, so back up first |
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl database query 'select count(*) from account'
+```
+
+```bash
+zylonctl database query --file fix.sql --allow-changes
+```
+
+#### database backfill
+
+Make skills and documents from before Zylon 1.58 show up
+
+Rewrite the skills and documents that existed before Zylon 1.58, so that they show up in it. Needed once, after upgrading to 1.58, while Zylon runs. It can't be undone: run it with `--dry-run` first.
+
+```bash
+zylonctl database backfill
+```
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | only count what it would rewrite. Go on if its last line says failures=0 |
+| `-y, --yes` | go ahead without asking |
+
+## Day to day
+
+### logs
+
+Show what a part of Zylon has written
+
+Show the last lines a part of Zylon has written. Without a name, list the parts this instance runs and how each one is. Times are UTC.
+
+```bash
+zylonctl logs [component]
+```
+
+| Argument | What it does |
+|---|---|
+| `component` | the part, such as backend, assistant or models (default: list them all) |
+
+| Option | What it does |
+|---|---|
+| `-f, --follow` | keep showing new lines until Ctrl+C |
+| `--previous` | what it wrote before it last restarted, for one that keeps failing |
+| `--tail <lines>` | how many of the last lines to show of each of its containers (default: 200) |
+
+Examples:
+
+```bash
+zylonctl logs
+```
+
+```bash
+zylonctl logs backend
+```
+
+```bash
+zylonctl logs models --follow
+```
+
+```bash
+zylonctl logs assistant --previous
+```
+
+### restart
+
+Restart parts of Zylon and wait until they are ready
+
+Restart parts of Zylon and wait until they are ready again. What uses them can't be used meanwhile.
+
+```bash
+zylonctl restart [components...]
+```
+
+| Argument | What it does |
+|---|---|
+| `components` | the parts, by the names `zylonctl logs` lists |
+
+| Option | What it does |
+|---|---|
+| `--all` | every part of Zylon |
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl restart backend
+```
+
+```bash
+zylonctl restart models assistant
+```
+
+```bash
+zylonctl restart --all
+```
+
+### backup
+
+Take, list and restore backups of a managed instance
+
+#### backup create
+
+Take a backup now; Zylon is down while its data is copied
+
+Take a backup of the cluster, Zylon's configuration and its data, kept on the controller. Zylon is down while its data is copied.
+
+```bash
+zylonctl backup create
+```
+
+| Option | What it does |
+|---|---|
+| `--keep <count>` | complete backups to keep, this one included; older ones are deleted (default: the instance's backup settings, 3 unless changed) |
+| `-y, --yes` | go ahead without asking |
+
+#### backup list
+
+List the backups on the controller, newest first
+
+```bash
+zylonctl backup list
+```
+
+#### backup restore
+
+Go back to a backup, replacing everything since it was taken
+
+Restore a backup: the cluster, Zylon's configuration and its data go back to when it was taken, and everything since is replaced.
+
+```bash
+zylonctl backup restore <backup>
+```
+
+| Argument | What it does |
+|---|---|
+| `backup` | the backup's name, as `backup list` shows it |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### backup settings
+
+When backups run on their own, and how many to keep
+
+#### backup settings show
+
+Show the schedule and the next and last backup
+
+```bash
+zylonctl backup settings show
+```
+
+#### backup settings set
+
+Change the schedule, how many backups to keep or the script
+
+Change when scheduled backups run, how many are kept and the script that runs after each one. The change applies right away, and options left out keep their current value.
+
+```bash
+zylonctl backup settings set
+```
+
+| Option | What it does |
+|---|---|
+| `--daily <HH:MM>` | back up every day at this time (the controller's timezone) |
+| `--weekly <days>` | back up on these days, such as mon,thu; needs --at |
+| `--at <HH:MM>` | the time for --weekly (the controller's timezone) |
+| `--no-schedule` | no scheduled backups; `zylonctl backup create` still works |
+| `--keep <count>` | complete backups to keep, the newest included |
+| `--post-script <file>` | the script to run after every backup, with the backup's folder as its argument, such as one that uploads it; - reads it from standard input |
+| `--no-post-script` | remove the script that runs after every backup |
+
+Examples:
+
+```bash
+zylonctl backup settings set --weekly mon,thu --at 02:00 --keep 5
+```
+
+```bash
+zylonctl backup settings set --post-script ./upload.sh
+```
+
+#### backup post-script
+
+The script that runs after every backup
+
+#### backup post-script show
+
+Print the script that runs after every backup
+
+```bash
+zylonctl backup post-script show
+```
+
+#### backup post-script test
+
+Run that script on the newest backup, as after a backup
+
+```bash
+zylonctl backup post-script test
+```
+
+#### backup delete
+
+Delete a backup, or what a restore kept aside
+
+```bash
+zylonctl backup delete <backup>
+```
+
+| Argument | What it does |
+|---|---|
+| `backup` | the name, as `backup list` shows it |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### disk
+
+Show disk usage on the nodes and in Zylon's volumes
+
+#### disk status
+
+Show the disks and volumes, with their warnings
+
+```bash
+zylonctl disk status
+```
+
+#### disk status nodes
+
+Show only the nodes' disks
+
+```bash
+zylonctl disk status nodes
+```
+
+#### disk status pvc
+
+Show only the volumes and what each one stores
+
+```bash
+zylonctl disk status pvc
+```
+
+### prune
+
+Free up space: remove files of old Zylon versions
+
+#### prune local
+
+Delete files of old versions from this workstation
+
+Delete the files that only old Zylon versions use from this workstation's store. The versions your instances use always stay. With an airgapped instance it always asks, even with --yes.
+
+```bash
+zylonctl prune local
+```
+
+| Option | What it does |
+|---|---|
+| `--keep <count>` | how many of the newest versions to keep, besides the ones your instances use (default: 2) |
+| `--dry-run` | show what would be deleted, and delete nothing |
+| `-y, --yes` | go ahead without asking |
+
+#### prune instance
+
+Delete images of old versions from an instance's nodes
+
+Delete the images that only old Zylon versions use from the nodes of a managed instance. The version that runs, the one chosen for the instance and whatever the cluster still uses always stay. On an airgapped instance it always asks, even with --yes.
+
+```bash
+zylonctl prune instance
+```
+
+| Option | What it does |
+|---|---|
+| `--keep <count>` | how many versions to keep, counting the one that runs (default: 2) |
+| `--dry-run` | show what would be deleted, and delete nothing |
+| `-y, --yes` | go ahead without asking |
+
+### extras
+
+Add-ons for Zylon, such as Grafana for its metrics
+
+#### extras list
+
+List the extras this zylonctl can install
+
+```bash
+zylonctl extras list
+```
+
+#### extras status
+
+Check an extra in the cluster. Changes nothing
+
+```bash
+zylonctl extras status <extra>
+```
+
+| Argument | What it does |
+|---|---|
+| `extra` | the extra: grafana |
+
+#### extras install
+
+Install or update an extra
+
+```bash
+zylonctl extras install <extra>
+```
+
+| Argument | What it does |
+|---|---|
+| `extra` | the extra: grafana |
+
+| Option | What it does |
+|---|---|
+| `--host <host>` | Grafana's host name (default: grafana. before Zylon's host) |
+| `--source <source>` | where files come from: auto (Zylon's mirror, falling back to each file's publisher), zylon (s3://zylon-artifacts only), upstream (Each file's original publisher only (GitHub, NVIDIA, …)) (choices: "auto", "zylon", "upstream", default: "auto") |
+
+### plugins
+
+MCP plugins: your own MCP servers that Zylon runs
+
+#### plugins list
+
+List the plugins and their state
+
+List the plugins, their state, and the bundles on the controller that aren't added.
+
+```bash
+zylonctl plugins list
+```
+
+#### plugins add
+
+Add a plugin, after showing the permissions it asks for
+
+Check a plugin bundle (.zip), show the permissions it asks for and add it; it runs after the next sync
+
+```bash
+zylonctl plugins add <bundle>
+```
+
+| Argument | What it does |
+|---|---|
+| `bundle` | the plugin bundle: a .zip with plugin.json and main.ts or main.js |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl plugins add ./jira-1.0.0.zip
+```
+
+#### plugins update
+
+Replace a plugin's bundle, after showing its permissions
+
+Replace a plugin's bundle with a new version, showing how its permissions change, and approve it again
+
+```bash
+zylonctl plugins update <bundle>
+```
+
+| Argument | What it does |
+|---|---|
+| `bundle` | the plugin bundle: a .zip with plugin.json and main.ts or main.js |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### plugins enable
+
+Run a plugin after the next sync
+
+Run a plugin after the next sync; asks to approve its permissions if they aren't yet
+
+```bash
+zylonctl plugins enable <id>
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | the plugin's id, as `zylonctl plugins list` shows it |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### plugins disable
+
+Stop running a plugin after the next sync; it stays added
+
+```bash
+zylonctl plugins disable <id>
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | the plugin's id, as `zylonctl plugins list` shows it |
+
+#### plugins remove
+
+Remove a plugin and its bundle; it stops after the next sync
+
+```bash
+zylonctl plugins remove <id>
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | the plugin's id, as `zylonctl plugins list` shows it |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### uninstall
+
+Uninstall Zylon from a cluster of this computer
+
+Uninstall Zylon from a cluster of this computer (an instance added with --context), for example to start over. It deletes what Zylon's Helm release made there and nothing else. Zylon's data stays, and so do the instance's license and settings in zylonctl: `zylonctl sync` installs it again as it was.
+
+```bash
+zylonctl uninstall
+```
+
+| Option | What it does |
+|---|---|
+| `--delete-data` | also delete Zylon's volumes and their passwords: everything people did in it, for good |
+| `--confirm <instance>` | go ahead without asking. Takes the instance's name, to be sure |
+
+Examples:
+
+```bash
+zylonctl uninstall --instance lab
+```
+
+```bash
+zylonctl uninstall --instance lab --delete-data --confirm lab
+```
+
+## Access and security
+
+### admin-access
+
+Show or replace the admin password
+
+#### admin-access show
+
+Show the admin logins and their password
+
+```bash
+zylonctl admin-access show
+```
+
+#### admin-access regenerate
+
+Replace the admin password, for example when it leaked
+
+Replace the admin password in every login it opens (Zylon and Keycloak), sign the admin out everywhere and show the new one.
+
+```bash
+zylonctl admin-access regenerate
+```
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+### account
+
+Help somebody who can't sign in to Zylon
+
+#### account reset-password
+
+Give an account a new password, shown once
+
+Give an account of Zylon a new password and show it once. Where people sign in through Keycloak, it changes there too.
+
+```bash
+zylonctl account reset-password <email>
+```
+
+| Argument | What it does |
+|---|---|
+| `email` | the email address the account signs in with |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl account reset-password ana@acme.example
+```
+
+### rotate-passwords
+
+Replace the passwords of Zylon's internal services
+
+Replace the passwords Zylon's internal services use between them: databases, queues and storage. Nobody signs in with them. Zylon restarts to use the new ones. If it stops halfway, run it again to finish it.
+
+Also called `rotate-secrets`, `rotate-credentials`.
+
+```bash
+zylonctl rotate-passwords
+```
+
+| Option | What it does |
+|---|---|
+| `--only <ids>` | only these, separated by commas: postgres, postgres-backend, postgres-gpt, postgres-n8n, rabbitmq, redis, s3fs, app, flower, minio, opensandbox |
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl rotate-passwords
+```
+
+```bash
+zylonctl rotate-passwords --only redis,minio
+```
+
+### security
+
+Airgap the nodes and see their network traffic
+
+#### security airgap
+
+Cut the nodes off from the network, or connect them again
+
+#### security airgap status
+
+Check the firewall on every node and show what it allows
+
+```bash
+zylonctl security airgap status
+```
+
+#### security airgap enable
+
+Block every connection except SSH and the ones you allow
+
+```bash
+zylonctl security airgap enable
+```
+
+| Option | What it does |
+|---|---|
+| `--allow-in <port/protocol>` | incoming port or range to leave open, such as 8000-8100/tcp (repeatable; default: 80/tcp and 443/tcp). SSH always stays open |
+| `--allow-out <ip/port/protocol>` | destination the nodes may still reach: an IP or network, and its port or range, such as 192.0.2.0/24/443/tcp (repeatable) |
+| `-y, --yes` | go ahead without asking |
+| `--no-default-ports` | close ports 80 and 443 too: only SSH and `--allow-in` stay open |
+
+Examples:
+
+```bash
+zylonctl security airgap enable
+```
+
+```bash
+zylonctl security airgap enable --allow-in 8443/tcp --allow-out 192.0.2.10/443/tcp
+```
+
+#### security airgap disable
+
+Remove the firewall, so the nodes reach the internet again
+
+```bash
+zylonctl security airgap disable
+```
+
+| Option | What it does |
+|---|---|
+| `--allow-in <port/protocol>` | incoming port or range to leave open, such as 8000-8100/tcp (repeatable; default: 80/tcp and 443/tcp). SSH always stays open |
+| `--allow-out <ip/port/protocol>` | destination the nodes may still reach: an IP or network, and its port or range, such as 192.0.2.0/24/443/tcp (repeatable) |
+| `-y, --yes` | go ahead without asking |
+| `--no-default-ports` | close ports 80 and 443 too: only SSH and `--allow-in` stay open |
+
+Examples:
+
+```bash
+zylonctl security airgap disable
+```
+
+#### security traffic
+
+Show recent connections of every node, a sample of them
+
+```bash
+zylonctl security traffic
+```
+
+| Option | What it does |
+|---|---|
+| `--follow` | keep showing new connections, until Ctrl+C |
+
+#### security traffic enable
+
+Start recording every node's connections
+
+```bash
+zylonctl security traffic enable
+```
+
+### sudo
+
+Save, check or forget the nodes' sudo passwords
+
+#### sudo save
+
+Ask for the sudo password, try it on each node and save it
+
+```bash
+zylonctl sudo save
+```
+
+| Option | What it does |
+|---|---|
+| `--node <name>` | only this node |
+
+#### sudo forget
+
+Forget the saved sudo passwords
+
+```bash
+zylonctl sudo forget
+```
+
+| Option | What it does |
+|---|---|
+| `--node <name>` | only this node |
+
+#### sudo status
+
+Show which nodes have a saved sudo password, and where
+
+```bash
+zylonctl sudo status
+```
+
+### node
+
+Add, change and remove the nodes of an instance
+
+#### node add
+
+Add a worker node to an instance
+
+```bash
+zylonctl node add <target>
+```
+
+| Argument | What it does |
+|---|---|
+| `target` | the node, as user@host[:port] |
+
+| Option | What it does |
+|---|---|
+| `--name <name>` | a name for the node (default: its address) |
+| `--jump <user@host[:port]>` | reach the node through this SSH server, with the same key |
+| `--identity <file>` | private key file to log in with (defaults to ssh-agent) |
+| `--local` | zylonctl runs on this node: run commands here as its user, without SSH |
+| `--sudo <mode>` | how to become root on the node (choices: "password", "passwordless", "root", default: "password") |
+| `--no-check` | save it without checking that zylonctl can reach it |
+| `--trust-host-key <fingerprint>` | trust the host key if it's unknown (SHA256:…, as a failed check shows it) |
+| `--save-passphrase` | ask for the key file's passphrase and save it; empty means it has none |
+
+Examples:
+
+```bash
+zylonctl node add ubuntu@192.0.2.11 --name gpu-2
+```
+
+#### node list
+
+List an instance's nodes and how zylonctl reaches them
+
+```bash
+zylonctl node list
+```
+
+#### node address
+
+Set a node's new address, such as after it moved
+
+```bash
+zylonctl node address <name> <host>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the node's name (it stays the same) |
+| `host` | the new address, as host[:port] |
+
+| Option | What it does |
+|---|---|
+| `--trust-host-key <fingerprint>` | trust this host key (SHA256:…) if it isn't the one the node had before |
+| `--no-check` | save it without checking that zylonctl can reach the new address |
+
+#### node connection
+
+Change how zylonctl logs in to a node
+
+Change how zylonctl logs in to a node: its address, SSH user, SSH key or how it becomes root. The change is checked before it is saved.
+
+```bash
+zylonctl node connection <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the node's name (it stays the same) |
+
+| Option | What it does |
+|---|---|
+| `--address <host[:port]>` | a new SSH address |
+| `--user <user>` | the SSH user |
+| `--identity <file>` | a private key file on this workstation |
+| `--ssh-agent` | use the SSH agent instead of a key file |
+| `--passphrase` | ask for the key file's passphrase and save it; empty means it has none |
+| `--no-passphrase` | forget the key file's saved passphrase |
+| `--sudo <mode>` | how root steps run (choices: "password", "passwordless", "root") |
+| `--local` | zylonctl runs on this node: run commands here as its user, without SSH |
+| `--no-local` | reach the node over SSH again |
+| `--trust-host-key <fingerprint>` | trust this host key (SHA256:…) if it isn't the one the node had before |
+| `--no-check` | save the new settings without checking that zylonctl can log in with them |
+
+#### node remove
+
+Forget a worker node of an instance
+
+Forget a worker node on this computer. Nothing changes on the node itself: if the cluster uses it, it stays in the cluster.
+
+```bash
+zylonctl node remove <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the node's name |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+#### node controller
+
+Make a node the controller, before cluster setup
+
+Make a node the controller; the old one becomes a worker. It is only possible before the cluster is set up.
+
+```bash
+zylonctl node controller <name>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the node's name |
+
+### device
+
+List, rename and remove paired browsers
+
+#### device list
+
+List the browsers paired with this console
+
+```bash
+zylonctl device list
+```
+
+#### device remove
+
+Unpair a browser, or every browser of an IP address
+
+```bash
+zylonctl device remove <id|ip>
+```
+
+| Argument | What it does |
+|---|---|
+| `id|ip` | the browser's id, its first characters, or an IP address |
+
+#### device label
+
+Rename a browser
+
+```bash
+zylonctl device label <id> [label]
+```
+
+| Argument | What it does |
+|---|---|
+| `id` | the browser's id, or its first characters |
+| `label` | its new name. Leave it out to clear it |
+
+## Without internet
+
+### prepare
+
+Step 1, next to the nodes: list what an install needs
+
+Next to the nodes, on a network without internet: read every node, changing nothing, and save what an install needs as a manifest. `zylonctl fetch` downloads it on a machine with internet.
+
+```bash
+zylonctl prepare
+```
+
+| Option | What it does |
+|---|---|
+| `--release <version>` | the Zylon version to prepare, such as the one you will upgrade to (default: the chosen one; without one, fetch picks the newest) |
+| `--extra <extra>` | an extra to install on top of Zylon, repeatable (grafana) |
+
+### fetch
+
+Step 2, with internet: download what is on that list
+
+On a machine with internet: download everything the manifest lists into this workstation's store, so the install next to the nodes runs without internet. It doesn't connect to any node.
+
+```bash
+zylonctl fetch [file]
+```
+
+| Argument | What it does |
+|---|---|
+| `file` | a manifest from another workstation (default: the instance's own) |
+
+| Option | What it does |
+|---|---|
+| `--license-file <file>` | the airgap license file to fetch with, when another workstation prepared the manifest |
+| `--license-id <key>` | the online license key to fetch with, when another workstation prepared the manifest. `-` asks for it or reads what is piped in, so that other users of this computer can't see it |
+| `--bundle <dir>` | write the bundle for the machine next to the nodes to this folder, without asking |
+| `--no-bundle` | don't offer a bundle |
+| `--extra <extra>` | an extra to install on top of Zylon, repeatable (grafana) |
+
+Examples:
+
+```bash
+zylonctl fetch --instance acme
+```
+
+```bash
+zylonctl fetch ./acme.json --license-file ./license.txt
+```
+
+### bundle
+
+Step 3: carry the downloads to the nodes' network
+
+#### bundle create
+
+Write a bundle of what the machine next to the nodes lacks
+
+Write a bundle, in parts of 4 GB, of what the manifest's install needs and the machine next to the nodes lacks. Smaller to carry than the whole store.
+
+```bash
+zylonctl bundle create <file>
+```
+
+| Argument | What it does |
+|---|---|
+| `file` | the manifest that `zylonctl fetch` downloaded everything for |
+
+| Option | What it does |
+|---|---|
+| `--out <dir>` | folder to write the parts to (default: the manifest's folder) |
+
+#### bundle import
+
+Next to the nodes: add a bundle to this workstation's store
+
+Next to the nodes: add a bundle's files and its manifest to this workstation's store, so installs there find them.
+
+```bash
+zylonctl bundle import <file>
+```
+
+| Argument | What it does |
+|---|---|
+| `file` | any part of the bundle (NAME.zbundle.001); the others must be in the same folder |
+
+## Get help
+
+### check
+
+Check that zylonctl can reach and operate every node
+
+Check every node: that it answers over SSH (liveness), that zylonctl can operate on it (readiness) and that its machine fits Zylon (requirements).
+
+```bash
+zylonctl check [user@host]
+```
+
+| Argument | What it does |
+|---|---|
+| `user@host` | a machine that isn't in an instance yet (default: the instance's nodes) |
+
+| Option | What it does |
+|---|---|
+| `--probe <probe>` | only this probe (repeatable; default: all) (choices: "liveness", "readiness", "requirements") |
+| `--context <name>` | use this kubectl context: one of this computer (`zylonctl instance contexts` lists them), or of the given node |
+| `--node <name>` | only this node of the instance |
+| `--trust-host-key <fingerprint>` | trust the host key if it's unknown (SHA256:…, as a failed check shows it) |
+| `--jump <user@host[:port]>` | reach the node through this SSH server, with the same key |
+| `--identity <file>` | private key file to log in with (defaults to ssh-agent) |
+| `--local` | zylonctl runs on this node: run commands here as its user, without SSH |
+| `--sudo <mode>` | how to become root on the node (choices: "password", "passwordless", "root", default: "password") |
+
+### support-bundle
+
+Collect what Zylon support needs in one file
+
+Collect what Zylon support needs to see of an instance in one file: the checks' results, the settings, the nodes, and the events and logs of what isn't healthy. Passwords, keys and the license are left out. Nothing is sent: look inside, then send it yourself.
+
+```bash
+zylonctl support-bundle
+```
+
+| Option | What it does |
+|---|---|
+| `--out <file>` | where to save it (default: a new file in this folder, named after the instance and the time) |
+
+### support
+
+Let Zylon support connect here, for a limited time
+
+#### support share
+
+Start a session: prints a code to send to Zylon support
+
+Let Zylon support use this workstation's zylonctl until the time is up or you press Ctrl+C. It prints a code to send them. They can only look, unless you add --full.
+
+```bash
+zylonctl support share
+```
+
+| Option | What it does |
+|---|---|
+| `--full` | let them change what you can change; without it they can only look |
+| `--for <minutes>` | how long the session lasts, in minutes (at most 480) (default: 120) |
+
+#### support policy
+
+Show or change whether Zylon support may connect
+
+```bash
+zylonctl support policy [remote]
+```
+
+| Argument | What it does |
+|---|---|
+| `remote` | whether support sessions can start (default: show it) (choices: "allowed", "disabled") |
+
+### self-update
+
+Update zylonctl to its latest release
+
+```bash
+zylonctl self-update
+```
+
+| Option | What it does |
+|---|---|
+| `--check` | only say whether a newer release exists |
+| `-y, --yes` | go ahead without asking |
+
+### completion
+
+Make Tab complete commands and options in your shell
+
+Print the script that makes Tab complete zylonctl's commands and options in your shell.
+
+```bash
+zylonctl completion <shell>
+```
+
+| Argument | What it does |
+|---|---|
+| `shell` | the shell you use (choices: "bash", "zsh", "fish") |
+
+To load it in every new shell:
+
+```text
+bash  echo 'eval "$(zylonctl completion bash)"' >> ~/.bashrc
+zsh   echo 'source <(zylonctl completion zsh)' >> ~/.zshrc   (after the line with `compinit`, if it has one)
+fish  zylonctl completion fish > ~/.config/fish/completions/zylonctl.fish
+```

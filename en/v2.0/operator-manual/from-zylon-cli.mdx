@@ -41,21 +41,7 @@ Upgrade to a newer version of Zylon after that, not before.
 
 Changes in `/etc/zylon/zylon-conf.yaml` that nobody applied with `zylon-cli update` aren't kept, because Zylon never ran with them. zylonctl lists them.
 
-### Go back to zylon-cli
-
-On the server:
-
-```bash
-sudo mv /usr/local/bin/zylon-cli-old /usr/local/bin/zylon-cli
-```
-
-On your computer, so that backups aren't made twice:
-
-```bash
-zylonctl backup settings set --no-schedule
-```
-
-Use only one of the two. Settings changed with zylon-cli afterwards don't reach zylonctl.
+From then on, use only zylonctl. There is no way back to zylon-cli.
 
 ## The new name of each command
 

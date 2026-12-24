@@ -1,8 +1,38 @@
 ---
-title: "Remote support"
-description: "Let Zylon support in, and out again."
+title: "Let a Zylon engineer look"
+description: "A session that you start, limit and end."
 ---
 
-{/* to-write */}
+A Zylon engineer can open your console to help you. Nobody can connect until you start a session, and they never reach your servers or see your keys and passwords.
 
-This page is not written yet.
+<Tabs>
+<Tab title="Console">
+
+<Steps>
+  <Step title="Start it">
+    Open **Remote support**. Choose the instance, how long it lasts and what they can do: **Read-only** to look, or **Full access** to also make changes. Press **Start session**.
+  </Step>
+  <Step title="Send the code">
+    Send the **Support code** to the engineer. Treat it like a password.
+  </Step>
+  <Step title="End it">
+    Press **End session** when you finish. It also ends by itself.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl support share --for 60
+zylonctl support share --for 60 --full
+```
+
+Press Ctrl+C to end it.
+
+</Tab>
+</Tabs>
+
+The connection is encrypted and goes through Tailscale, which zylonctl downloads by itself. You don't open any port.
+
+If your company doesn't allow it, `zylonctl support policy disabled` turns these sessions off on your computer. You can still [send a file](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file).

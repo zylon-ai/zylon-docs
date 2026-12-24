@@ -1,8 +1,31 @@
 ---
 title: "Plugins"
-description: "Add your own MCP plugins to Zylon's assistant."
+description: "Add tools of your own to the chat."
 ---
 
-{/* to-write */}
+A plugin gives the chat new tools, for example to look something up in a program of your company. It runs inside your instance.
 
-This page is not written yet.
+<Tabs>
+<Tab title="Console">
+
+Open **Zylon › Plugins** and press **Add plugin**. **Upload a ZIP** if you have one, or **Write it here** to start from a small example.
+
+zylonctl checks the plugin and shows what it asks for, such as the addresses it connects to. Approve it only if you trust who made it. It works after you apply the changes.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl plugins add tickets.zip
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+The switch in its row turns a plugin off without deleting it:
+
+```bash
+zylonctl plugins disable tickets
+zylonctl plugins remove tickets
+```

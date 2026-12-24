@@ -1,8 +1,37 @@
 ---
 title: "License"
-description: "Check, change and renew the license of an instance."
+description: "Add, replace or check the license of an instance."
 ---
 
-{/* to-write */}
+Zylon sends you the license in one of two forms:
 
-This page is not written yet.
+- **A key**, for servers with internet access.
+- **A signed file**, for servers without it.
+
+<Tabs>
+<Tab title="Console">
+
+Open **Zylon › License**. The page says until when the license is valid and who it is for. **Replace license** changes it for a new one.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl license status
+zylonctl license set
+zylonctl license set --file license.lic
+```
+
+Without `--file` it asks for the key.
+
+</Tab>
+</Tabs>
+
+## When it expires
+
+Overview warns 30 days before. Ask Zylon for a new license, replace it and apply the changes:
+
+```bash
+zylonctl license set --file new-license.lic
+zylonctl sync
+```

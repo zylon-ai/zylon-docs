@@ -1,8 +1,34 @@
 ---
 title: "Logs and the support file"
-description: "Read the logs, restart a service, and collect the file that Zylon support asks for."
+description: "What Zylon's parts say, and one file with all that support needs."
 ---
 
-{/* to-write */}
+## Logs
 
-This page is not written yet.
+```bash
+zylonctl logs
+zylonctl logs backend --follow
+zylonctl logs backend --previous
+```
+
+Without a name, `zylonctl logs` lists the parts of Zylon. `--previous` shows what a part said before it restarted.
+
+In the console, **Troubleshoot › Kubernetes dashboard** has the same logs, and the events of each part.
+
+## Restart a part
+
+```bash
+zylonctl restart backend
+```
+
+It waits until the part is ready again.
+
+## The support file
+
+One file with the results of the checks, the logs and the settings, without passwords, keys or documents. zylonctl doesn't send it: you do.
+
+```bash
+zylonctl support-bundle
+```
+
+In the console, it is on **Remote support**.

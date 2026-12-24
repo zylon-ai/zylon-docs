@@ -1,8 +1,46 @@
 ---
 title: "Upgrade Zylon"
-description: "Move an instance to a new version of Zylon."
+description: "Move an instance to a newer version, with one button."
 ---
 
-{/* to-write */}
+A new version can need a newer Kubernetes, driver, service or model. zylonctl finds out and does all of it, Zylon last.
 
-This page is not written yet.
+<Warning>
+Zylon can't be used during the upgrade, and an upgrade can't be undone. The way back is to restore the backup that it makes first.
+</Warning>
+
+<Tabs>
+<Tab title="Console">
+
+<Steps>
+  <Step title="Choose the version">
+    Open **Zylon › Zylon version**. When there is a newer one, the button at the top prepares the upgrade. Nothing changes yet: the page shows what the upgrade does, and what you have to do first, if anything.
+  </Step>
+  <Step title="Upgrade">
+    Press the button at the top again, keep **Back up first** on and confirm. Keep your computer on until it ends.
+  </Step>
+  <Step title="After it">
+    Some versions leave something for you to do once. It is on the same page, under **To do after the upgrade**.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl release list
+zylonctl release use 2.0.1
+zylonctl release drift
+zylonctl setup --backup
+```
+
+`zylonctl release drift` lists what the version needs. `zylonctl setup` does it.
+
+</Tab>
+</Tabs>
+
+## If it stops
+
+It says at which step and why. Solve it and start it again: it goes on from there, and doesn't back up twice.
+
+To go back to how everything was, [restore the backup](/en/v2.0/operator-manual/operations/backup#restore).

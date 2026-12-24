@@ -1,8 +1,42 @@
 ---
-title: "On your own computer"
-description: "Run Zylon on a local Kubernetes cluster, for developers."
+title: "Zylon on your computer"
+description: "A local cluster to develop or to try a version."
 ---
 
-{/* to-write */}
+For those who build Zylon, or want to try a version without a server. You need a cluster on your computer, such as the one of OrbStack or kind.
 
-This page is not written yet.
+<Steps>
+  <Step title="Add the cluster">
+    ```bash
+    zylonctl instance add dev --context orbstack
+    ```
+  </Step>
+  <Step title="Choose a version, or your own chart">
+    ```bash
+    zylonctl release use 2.0.0
+    zylonctl release use --chart ~/src/zylon-chart/charts/zylon
+    ```
+  </Step>
+  <Step title="Follow the steps">
+    ```bash
+    zylonctl next
+    ```
+    Without an NVIDIA GPU, the AI models step asks for the address of a server that runs them.
+  </Step>
+</Steps>
+
+## Try a change in the chart
+
+```bash
+zylonctl sync --repackage
+```
+
+It packages the folder again and applies it. The console says when the folder changed since the last time.
+
+## Start again
+
+```bash
+zylonctl uninstall --delete-data
+```
+
+It asks for the name of the instance, and only works on a cluster that was added with `--context`.

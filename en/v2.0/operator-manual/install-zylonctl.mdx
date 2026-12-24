@@ -1,8 +1,42 @@
 ---
 title: "Install zylonctl"
-description: "Get the app or the command, and keep it up to date."
+description: "The program that installs and runs Zylon, on your own computer."
 ---
 
-{/* to-write */}
+zylonctl runs on your computer, not on the server. It reaches the server over SSH, so you don't install anything there first.
 
-This page is not written yet.
+It has two forms, with the same functions:
+
+| | For | File |
+|---|---|---|
+| **Desktop app** | Windows and macOS | `win-x64-ZylonControl-Setup.zip`, `macos-arm64-ZylonControl.dmg` |
+| **Command line** | Windows, macOS, Linux and scripts | `zylonctl-windows-x64.exe`, `zylonctl-darwin-arm64`, `zylonctl-linux-x64` and others |
+
+Zylon gives you the files of the newest version. `SHA256SUMS` comes with them, to check that they arrived whole.
+
+## Open the console
+
+- **With the desktop app**, open it: the console is its window.
+- **With the command line**, run this and open `http://127.0.0.1:7777`:
+
+```bash
+zylonctl serve
+```
+
+## Before you add a server
+
+You need:
+
+- [ ] The address of the server and a user that can log in with an SSH key and use `sudo`. On Windows, zylonctl also uses the keys in the `.ssh` folder of your user.
+- [ ] Your Zylon license, a key or a file.
+- [ ] The web address that people will use, such as `zylon.example.com`.
+
+Then [install Zylon](/en/v2.0/operator-manual/installation/online).
+
+## Keep it up to date
+
+The desktop app tells you when there is a new version and installs it. With the command line:
+
+```bash
+zylonctl self-update
+```

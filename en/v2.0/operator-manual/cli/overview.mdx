@@ -1,8 +1,46 @@
 ---
-title: "Use the command line"
-description: "Choose the instance, read the output from a script, and use it from an AI agent."
+title: "Command line"
+description: "The same as the console, from a terminal or a script."
 ---
 
-{/* to-write */}
+Everything that the console does, zylonctl also does from a terminal. Each page of the console has the command for it behind its terminal icon.
 
-This page is not written yet.
+```bash
+zylonctl next
+zylonctl status
+zylonctl --help
+```
+
+`zylonctl next` says what comes next for an instance, and the command for it.
+
+## Which instance
+
+Commands act on the current instance. The newest one you added is the current one.
+
+```bash
+zylonctl instance list
+zylonctl instance use acme-prod
+zylonctl status --instance acme-test
+```
+
+## In scripts, and for AI agents
+
+- `--output json` prints the answer as JSON. Errors too, with a `code` that doesn't change.
+- `--yes` goes ahead without asking. Without it, a script that would have to answer a question stops with an error.
+- `--dry-run` says what a command would do and does nothing. `zylonctl sync` and `zylonctl prune` have it.
+- The exit code is 0 only when everything went well.
+
+```bash
+zylonctl status --output json
+zylonctl sync --dry-run
+```
+
+## Complete commands with Tab
+
+```bash
+zylonctl completion zsh
+```
+
+It prints the script that your shell needs: `bash`, `zsh` or `fish`.
+
+Every command is in the [reference](/en/v2.0/operator-manual/cli/reference).

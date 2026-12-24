@@ -1,8 +1,64 @@
 ---
 title: "Coming from zylon-cli"
-description: "What changes with zylonctl, and how it takes over an installation made with zylon-cli."
+description: "What changes, how to move an instance, and the new name of each command."
 ---
 
-{/* to-write */}
+zylonctl takes the place of zylon-cli in Zylon 2.0. The big difference: **it runs on your computer**, and not on the server.
 
-This page is not written yet.
+## Move an instance
+
+Zylon keeps running while you do it.
+
+<Steps>
+  <Step title="Install zylonctl on your computer">
+    See [Install zylonctl](/en/v2.0/operator-manual/install-zylonctl).
+  </Step>
+  <Step title="Add the server">
+    ```bash
+    zylonctl instance add acme ubuntu@192.0.2.10
+    ```
+    zylonctl finds the Zylon that runs there and reads its settings.
+  </Step>
+  <Step title="See what it would change">
+    ```bash
+    zylonctl sync --dry-run
+    ```
+    It lists what the next change would touch, and changes nothing. Ask Zylon if something there surprises you.
+  </Step>
+  <Step title="Make a backup">
+    ```bash
+    zylonctl backup create
+    ```
+    The archives of zylon-cli can't be restored with zylonctl. Take its lines out of `sudo crontab -e` on the server too, and use the [schedule of zylonctl](/en/v2.0/operator-manual/operations/backup).
+  </Step>
+</Steps>
+
+From then on, use only zylonctl. Settings changed with zylon-cli aren't read again.
+
+## The new name of each command
+
+| zylon-cli | zylonctl |
+|---|---|
+| `preflight`, `doctor` | `zylonctl check`, `zylonctl status` |
+| `config init`, `config show` | `zylonctl setup`, `zylonctl config show` |
+| `install` | `zylonctl setup` |
+| `update` | `zylonctl sync` |
+| `upgrade` | `zylonctl release use`, then `zylonctl setup` |
+| `list-versions` | `zylonctl release list` |
+| `install-drivers` | `zylonctl drivers install` |
+| `configure` | `zylonctl cluster setup` |
+| `seed` | `zylonctl database seed` |
+| `admin-password` | `zylonctl admin-access show` |
+| `reset-password` | `zylonctl account reset-password` |
+| `run-sql` | `zylonctl database query` |
+| `rotate-passwords` | `zylonctl rotate-passwords` |
+| `restart` | `zylonctl restart` |
+| `backup`, `restore` | `zylonctl backup create`, `zylonctl backup restore` |
+| `models list`, `models download` | `zylonctl models status`, `zylonctl models download` |
+| `prune` | `zylonctl prune instance`, `zylonctl prune local` |
+| `self-update` | `zylonctl self-update` |
+
+## What moved
+
+- **Settings** are in the console, by subject, with a search (⌘K, or Ctrl+K on Windows). There is no file to edit on the server.
+- **What a setting can't do** goes in **Configuration › Advanced**, as YAML for the chart.

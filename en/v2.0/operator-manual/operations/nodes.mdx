@@ -1,8 +1,55 @@
 ---
 title: "Nodes"
-description: "Add, replace and repair a node, with its NVIDIA drivers and its Kubernetes services."
+description: "Add a server, change how zylonctl connects to it, or remove an instance."
 ---
 
-{/* to-write */}
+<Tabs>
+<Tab title="Console">
 
-This page is not written yet.
+**Cluster & nodes › Nodes & access** has each server with its address, its user and what zylonctl found there.
+
+- To change the address, the user or the SSH key of a server, press **Edit** in its row.
+- **Rename** changes the name of the instance on your computer.
+- **Remove** takes the instance off your list. Zylon keeps running on its servers, and you can add it again.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl node list
+zylonctl node add ubuntu@192.0.2.11 --name gpu-2
+zylonctl node connection gpu-2 --address 192.0.2.12 --user ubuntu
+zylonctl instance rename acme acme-prod
+zylonctl instance remove acme-prod
+```
+
+</Tab>
+</Tabs>
+
+## Add a server
+
+1. Add it, as above. zylonctl checks that it can log in and that the machine is big enough.
+2. Install what it needs. Overview in the console lists it, and these are the commands:
+
+```bash
+zylonctl cluster setup
+zylonctl drivers install
+zylonctl models download
+```
+
+## If the address of the first server changes
+
+Kubernetes keeps the address of its first server, so a new one needs one more step:
+
+```bash
+zylonctl node address gpu-1 192.0.2.20
+zylonctl cluster readdress
+```
+
+## The `sudo` password
+
+zylonctl asks for it when it needs it. To save it in the keychain of your computer:
+
+```bash
+zylonctl sudo save
+```

@@ -1,8 +1,31 @@
 ---
-title: "Free up disk space"
-description: "See what fills the disk, and delete what is no longer needed."
+title: "Disk space"
+description: "See what fills the disks and free up space."
 ---
 
-{/* to-write */}
+zylonctl looks at the disks by itself while the console is open. Overview warns when one is 80% full, and again at 90%.
 
-This page is not written yet.
+<Tabs>
+<Tab title="Console">
+
+**Maintenance › Disk space** has each server and what each part of Zylon stores. **Free up space** deletes the images of old versions. It says which ones before it deletes them, and never those of the version that runs.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl disk status
+zylonctl prune instance --dry-run
+zylonctl prune instance
+```
+
+</Tab>
+</Tabs>
+
+## If that isn't enough
+
+- Keep fewer [backups](/en/v2.0/operator-manual/operations/backup), or copy them to another machine. They take the most space.
+- [Move the data to a bigger disk](/en/v2.0/operator-manual/operations/data-disk).
+- Delete what people deleted long ago, with the [hard delete task](/en/v2.0/operator-manual/configuration/cron-tasks/hard-delete).
+
+Downloads for installing are kept on your computer. `zylonctl prune local` deletes the old ones.

@@ -1,10 +1,41 @@
 ---
-title: "Check that Zylon works"
-description: "What the checks look at, and what warns you."
+title: "Is Zylon working?"
+description: "One place that says whether people can use Zylon, and what to do if not."
 ---
 
-{/* to-write */}
+<Tabs>
+<Tab title="Console">
 
-This page is not written yet.
+**Overview** answers it in its first line: Zylon is working, or part of it isn't. Under it is only what needs you, each with the page that solves it.
 
-![The Overview page of an instance that works](/images/v2.0/console/acme-prod--overview.png)
+The checks run by themselves while the console is open. **Check again** runs them now.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl status
+zylonctl next
+```
+
+`zylonctl status` runs every check, and its exit code is 0 only if all is well. `zylonctl status --last` prints the last results at once.
+
+</Tab>
+</Tabs>
+
+## What it looks at
+
+| | It warns |
+|---|---|
+| Servers and Kubernetes | When one doesn't answer or isn't ready |
+| Zylon's parts | When one can't start or keeps restarting |
+| Web address and certificate | When people can't open Zylon, or the certificate wasn't renewed |
+| License | 30 days before it expires |
+| Backups | When one was cut off, or the last one is too old |
+| Disks | At 80% and at 90% |
+| Drivers, services and models | When one is missing or isn't the one that the version needs |
+
+## Look closer
+
+- [Read the logs](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file) of a part of Zylon.
+- Ask the assistant in the console. It runs on the AI of your own instance, and only looks until you let it make changes.

@@ -75,8 +75,16 @@ It reads what follows these rules, so write with them:
 | A command | In backticks or in a `bash` block: `` `zylonctl backup create` ``. What a command prints goes in a `text` block. |
 | A place in the console | In bold with `›`, from the group in the sidebar: `**Configuration › Workspace & tools › Assistant name**`. Other applications, such as the Backoffice, keep `>`. |
 | A button or a label | In bold inside `<Tab title="Console">` (`<Tab title="Consola">` in Spanish), with the words on the screen, in English in both languages. In those tabs, bold is only for what the screen says. |
+| A picture of the console | `![What it shows](/images/v2.0/console/acme-prod--backups.png)` |
 
 It also fails on the names of the old tool (zylon-cli and its settings file) outside `from-zylon-cli` and the changelog, on a page that zylonctl links to and isn't there, and on a page still marked `{/* to-write */}`. It is a step of `Validate versioned docs`, which passes when every page is written.
+
+Pictures of the console show made-up instances, never a real one. Their name says what they show: the instance, two hyphens and the page, as in `acme-prod--backups` (`bun run preview` in `zylon-ctl` has the instances). Write the picture in the page first, and then take it from `zylon-ctl`. They are 1100 × 750 in the light theme, the same for both languages:
+
+```sh
+bun run manual:pictures PATH-TO-ZYLON-DOCS --new    # the ones that aren't there yet
+bun run manual:pictures PATH-TO-ZYLON-DOCS          # all of them again, after the console changed
+```
 
 ## Zylon Code manual
 

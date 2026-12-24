@@ -39,6 +39,7 @@ The `Validate versioned docs` GitHub Actions check runs the version guard and re
 
 ```sh
 python3 scripts/check-doc-versions.py
+python3 scripts/check-zylonctl.py
 python3 -m unittest discover -s scripts/tests
 bash -n update-spec.sh
 mint broken-links
@@ -50,6 +51,32 @@ Check version and language switching on an API page, the migration guide and an 
 Home and section landing pages use an explicit `overview` slug so Mintlify can match equivalent pages when switching releases. Existing section-root and `/index` URLs both redirect directly to the corresponding `/overview` page. Never redirect an `/index` alias to its parent path: Mintlify production normalizes these to the same route, creating a self-redirect even when the local preview works. The version checker rejects normalized self-redirects, conflicting aliases, and redirect chains or cycles. Hidden 1.57 landing pages explain topics first documented in 1.58 and link to that release, without asserting feature availability in 1.57. Historical 1.57 upgrade guides explicitly link to the frozen 1.57 preset reference even when read from a later release.
 
 After publishing, verify the deployed home, section pages, and old bookmarks with real redirect traces. The local preview does not establish hosted routing or search-index behavior. If Cloudflare serves stale HTML or cached redirects, [purge the affected documentation URLs or hostname](https://developers.cloudflare.com/cache/how-to/purge-cache/) after the Mintlify deployment completes, then repeat the public checks. Scope the purge to `docs.zylon.ai`, including affected entry points, legacy aliases, and discovery files. Review the cache rules so documentation HTML and redirects honor origin `Cache-Control` headers; a browser refresh or query parameter may still hit the same edge cache.
+
+## The 2.0 operator manual
+
+The 2.0 operator manual is about zylonctl, and a check compares its pages with the program. `scripts/zylonctl.json` has every command, page of the console, setting and label of zylonctl. zylonctl writes it, together with the page `operator-manual/cli/reference` in both languages, so don't edit those three files. After a new version of zylonctl, write them again from a checkout of `zylon-ctl` and commit what changed:
+
+```sh
+bun run manual PATH-TO-ZYLON-DOCS
+```
+
+Then compare the pages with it. The check says the file, the line, what doesn't exist and the nearest thing that does:
+
+```sh
+python3 scripts/check-zylonctl.py                      # every problem
+python3 scripts/check-zylonctl.py operations/backup    # only in the files with this in their path
+python3 scripts/check-zylonctl.py --summary            # how many problems each file has
+```
+
+It reads what follows these rules, so write with them:
+
+| In a page | How to write it |
+|---|---|
+| A command | In backticks or in a `bash` block: `` `zylonctl backup create` ``. What a command prints goes in a `text` block. |
+| A place in the console | In bold with `›`, from the group in the sidebar: `**Configuration › Workspace & tools › Assistant name**`. Other applications, such as the Backoffice, keep `>`. |
+| A button or a label | In bold inside `<Tab title="Console">` (`<Tab title="Consola">` in Spanish), with the words on the screen, in English in both languages. In those tabs, bold is only for what the screen says. |
+
+It also fails on the names of the old tool (zylon-cli and its settings file) outside `from-zylon-cli` and the changelog, on a page that zylonctl links to and isn't there, and on a page still marked `{/* to-write */}`. It is a step of `Validate versioned docs`, which passes when every page is written.
 
 ## Zylon Code manual
 

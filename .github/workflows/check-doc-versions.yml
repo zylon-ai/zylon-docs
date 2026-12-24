@@ -19,3 +19,6 @@ jobs:
         run: python3 scripts/check-zylon-code-docs.py
       - name: Test redirect regressions
         run: python3 -m unittest discover -s scripts/tests
+      # It passes when every 2.0 page is written. Until then, --summary says which ones are left.
+      - name: Check the 2.0 pages against zylonctl
+        run: python3 scripts/check-zylonctl.py

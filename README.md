@@ -27,6 +27,7 @@ Mintlify’s version selector lists all releases in English and Spanish.
 - **1.57** remains available at its canonical paths `/en/v1.57/...` and `/es/v1.57/...`. Its content retains the documentation restored from commit `77bc5d9fa9789d4a7b8677e20f2b44b0558830c8`, immediately before the 1.58 merge, with navigation corrections from the browser audit.
 - **1.58** remains available at its canonical paths `/en/v1.58/...` and `/es/v1.58/...`. It includes the 1.58 changelog, upgrade instructions, and API migration guide.
 - **1.59** is the default. Its canonical paths are `/en/v1.59/...` and `/es/v1.59/...`, and its pages and snippets use the `v1.59` directory. Existing unversioned `/en/...` and `/es/...` URLs redirect to the matching 1.59 pages.
+- **2.0** is the upcoming release, labelled so in the version menu. Its canonical paths are `/en/v2.0/...` and `/es/v2.0/...`, and its pages and snippets use the `v2.0` directory. It starts as a copy of 1.59; its operator manual is written for zylonctl, which replaces zylon-cli.
 
 The Zylon product’s `navigation.products[].versions` entries in `docs.json` own their language navigation. Keep 1.59 first as well as `default: true`: Mintlify uses the first version for fresh visits to the site root. Unversioned bookmarks redirect to the default release, and the version guard enforces this. Pages reached through in-content links are registered in hidden navigation groups so direct links retain the right release and language. Keep new pages registered even when they should not appear in the sidebar.
 

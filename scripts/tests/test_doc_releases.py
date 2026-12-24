@@ -9,41 +9,42 @@ spec = importlib.util.spec_from_file_location(
 doc_versions = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(doc_versions)
 
-UPCOMING = {"version": "1.59 (Upcoming release)"}
+UPCOMING = {"version": "2.0 (Upcoming release)"}
 
 
 class DocumentationReleaseTests(unittest.TestCase):
     def test_released_default_is_first_for_mintlify_root_navigation(self):
         doc_versions.validate_releases([
-            {"version": "1.59", "default": True}, {"version": "1.58"}, {"version": "1.57"},
+            {"version": "1.59", "default": True}, UPCOMING, {"version": "1.58"}, {"version": "1.57"},
         ])
         with self.assertRaisesRegex(AssertionError, "must be first"):
             doc_versions.validate_releases([
-                {"version": "1.58"}, {"version": "1.59", "default": True}, {"version": "1.57"},
+                UPCOMING, {"version": "1.59", "default": True}, {"version": "1.58"}, {"version": "1.57"},
             ])
 
     def test_invalid_labels_and_defaults_are_rejected(self):
         for versions in (
-            [{"version": "1.59", "default": True}, {"version": "1.58"}],
-            [UPCOMING | {"default": True}, {"version": "1.58"}, {"version": "1.57"}],
-            [{"version": "1.58", "default": True}, {"version": "1.59"}, {"version": "1.57"}],
-            [{"version": "1.59", "default": True}, {"version": "1.58", "default": True}, {"version": "1.57"}],
-            [{"version": "1.59"}, {"version": "1.58"}, {"version": "1.57"}],
-            [{"version": "1.59", "default": True}, UPCOMING, {"version": "1.58"}, {"version": "1.57"}],
+            [{"version": "1.59", "default": True}, {"version": "1.58"}, {"version": "1.57"}],
+            [{"version": "1.59", "default": True}, {"version": "2.0"}, {"version": "1.58"}, {"version": "1.57"}],
+            [UPCOMING | {"default": True}, {"version": "1.59"}, {"version": "1.58"}, {"version": "1.57"}],
+            [{"version": "1.58", "default": True}, {"version": "1.59"}, UPCOMING, {"version": "1.57"}],
+            [{"version": "1.59", "default": True}, UPCOMING, {"version": "1.58", "default": True}, {"version": "1.57"}],
+            [{"version": "1.59"}, UPCOMING, {"version": "1.58"}, {"version": "1.57"}],
+            [{"version": "1.59", "default": True}, UPCOMING, {"version": "2.0"}, {"version": "1.58"}, {"version": "1.57"}],
         ):
             with self.subTest(versions=versions), self.assertRaises(AssertionError):
                 doc_versions.validate_releases(versions)
 
     def test_preview_rejects_stable_links_and_imports(self):
-        path = doc_versions.ROOT / "es/v1.59/operator-manual/installation/online.mdx"
+        path = doc_versions.ROOT / "es/v2.0/operator-manual/installation/online.mdx"
         for text in (
-            "[Logging](/en/v1.58/developer-manual/logging)",
+            "[Logging](/en/v1.59/developer-manual/logging)",
             '<Card href="/es/operator-manual/installation" />',
-            'import Config from "/snippets/v1.58/es/installation/installation-config.mdx"',
+            'import Config from "/snippets/v1.59/es/installation/installation-config.mdx"',
         ):
             with self.subTest(text=text), self.assertRaisesRegex(AssertionError, "Cross-version"):
-                doc_versions.validate_references(text, path, "v1.59")
-        doc_versions.validate_references("[Logging](/en/v1.59/developer-manual/logging)", path, "v1.59")
+                doc_versions.validate_references(text, path, "v2.0")
+        doc_versions.validate_references("[Logging](/en/v2.0/developer-manual/logging)", path, "v2.0")
 
     def test_availability_link_is_limited_to_the_matching_article(self):
         path = doc_versions.ROOT / "en/v1.57/operator-manual/backoffice/quotas.mdx"

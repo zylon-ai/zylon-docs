@@ -6,9 +6,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASES = ("1.57", "1.58", "1.59")
+RELEASES = ("1.57", "1.58", "1.59", "2.0")
 DEFAULT_RELEASE = "1.59"
-UPCOMING_RELEASE = None
+UPCOMING_RELEASE = "2.0"
 UPCOMING_BADGES = {"en": "Upcoming release", "es": "Próxima versión"}
 RELEASE_NOTICE = re.compile(
     r"UpcomingRelease|upcoming-release|upcoming (?:release|version|documentation|guide)|próxima versión",

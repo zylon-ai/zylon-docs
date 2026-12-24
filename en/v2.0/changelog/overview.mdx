@@ -8,7 +8,7 @@ title: "Changelog"
   ## 🛠️ Platform
   ### ✨ Features
 
-  - **zylonctl replaces zylon-cli**. Install, upgrade and repair Zylon from a console or with the `zylonctl` command. See the [2.0 upgrade guide](/en/v2.0/changelog/guides/2-0-0).
+  - **zylonctl replaces zylon-cli**. Install, upgrade and repair Zylon from a console or with the `zylonctl` command. See [Coming from zylon-cli](/en/v2.0/operator-manual/from-zylon-cli) and the [2.0 upgrade guide](/en/v2.0/changelog/guides/2-0-0).
 </Update>
 
 <Update label="1.59.0" description="December 21, 2026">
@@ -65,7 +65,7 @@ title: "Changelog"
 
   - **Zylon Launcher**. Sign in at your Zylon home page to access the applications available to your account. Workspace and Backoffice share the same session.
   - **Networking**. Configure [trusted CA certificates](/en/v2.0/operator-manual/configuration/network/trusted-cas), [network restrictions](/en/v2.0/operator-manual/configuration/network/network-restrictions), and [access to private databases](/en/v2.0/operator-manual/configuration/network/private-databases).
-  - **[Credential rotation](/en/v2.0/operator-manual/configuration/cli#rotate-passwords)**. Run `sudo zylon-cli rotate-passwords` to replace generated infrastructure credentials. Each run restarts the affected workloads and verifies the new credentials. External keys you supplied remain unchanged.
+  - **[Credential rotation](/en/v2.0/operator-manual/operations/passwords)**. Run `sudo zylon-cli rotate-passwords` to replace generated infrastructure credentials. Each run restarts the affected workloads and verifies the new credentials. External keys you supplied remain unchanged.
   - **[Sign-in protection](/en/v2.0/operator-manual/authentication/login-limits)**. Zylon limits failed password attempts per account by default for local and LDAP sign-ins. The sign-in page tells you when to retry or when the directory service is unavailable.
 
   ### ⚡ Performance
@@ -197,7 +197,7 @@ title: "Changelog"
   - **Audit logs for SIEM and security workflows**: Zylon now provides stronger auditability and security log workflows for SIEM integrations and operational reviews. See [Auditability & AI Governance](/en/v2.0/operator-manual/auditability-ai-safety/), [log delivery and storage](/en/v2.0/operator-manual/backoffice/log-delivery-storage), and the [Backoffice logging API](/en/v2.0/developer-manual/build-with-zylon/backoffice-api/logging).
   - **Log retention policy controls**: Added retention policy support for stored logs. See [hard delete configuration](/en/v2.0/operator-manual/configuration/cron-tasks/hard-delete).
   - **Active Directory / LDAP support**: Zylon now supports enterprise directory integration through [Active Directory / LDAP](/en/v2.0/operator-manual/authentication/ldap).
-  - **One-time password for root admin after every CLI login**: Root administrator access through the CLI now requires a one-time password after every login. See [CLI configuration](/en/v2.0/operator-manual/configuration/cli).
+  - **One-time password for root admin after every CLI login**: Root administrator access through the CLI now requires a one-time password after every login. See [Passwords](/en/v2.0/operator-manual/operations/passwords).
   - **Vision-based PPTX extraction pipeline**: Added a new pipeline for PPTX files that leverages vision models to improve the accuracy and quality of information extraction. See [vision-based file processing](/en/v2.0/operator-manual/configuration/features/feat-file-vision).
 
   ### 🐛 Bug Fixes

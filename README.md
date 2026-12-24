@@ -31,6 +31,8 @@ Mintlify’s version selector lists all releases in English and Spanish.
 
 The Zylon product’s `navigation.products[].versions` entries in `docs.json` own their language navigation. Keep 1.59 first as well as `default: true`: Mintlify uses the first version for fresh visits to the site root. Unversioned bookmarks redirect to the default release, and the version guard enforces this. Pages reached through in-content links are registered in hidden navigation groups so direct links retain the right release and language. Keep new pages registered even when they should not appear in the sidebar.
 
+The version menu opens the same path in the other release, so every page needs an equivalent there. A new page gets a hidden availability page in the older releases, marked `{/* version-availability */}`, which says where to read it. A page that a release drops becomes a redirect inside that release, to the page that covers it now. A page nobody has written yet is marked `{/* to-write */}`.
+
 Keep the language first and the version second in page URLs for each release so Mintlify can match translations and versions without resetting the language or page. Keep internal links within the selected version. Use the matching `snippets/v<release>/<language>/` directory for installation snippets. Only 1.57 uses `snippets/<language>/`. Shared images remain under `images/`. API reference pages are maintained directly in the versioned MDX files; OpenAPI JSON snapshots are not required to render them. The legacy sync workflow and helper scripts remain separate maintenance tooling.
 
 The `Validate versioned docs` GitHub Actions check runs the version guard and redirect regression tests on pull requests and pushes to `main`. Before opening a PR:

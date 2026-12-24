@@ -53,6 +53,16 @@ class DocumentationReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "Cross-version"):
             doc_versions.validate_references(text.replace("quotas", "other"), path, "v1.57")
 
+    def test_a_page_of_one_release_has_a_page_or_a_redirect_in_the_others(self):
+        articles = {"1.59": {"en/installation/legacy"}, "2.0": {"en/installation/online"}}
+        redirects = {"/en/v2.0/installation/legacy": "/en/v2.0/installation/online"}
+        with self.assertRaisesRegex(AssertionError, "equivalent article.*'1.59'.*en/installation/online"):
+            doc_versions.validate_equivalents(articles, redirects)
+        articles["1.59"].add("en/installation/online")
+        doc_versions.validate_equivalents(articles, redirects)
+        with self.assertRaisesRegex(AssertionError, "equivalent article.*'2.0'.*en/installation/legacy"):
+            doc_versions.validate_equivalents(articles, {})
+
     def test_retired_notices_and_localized_prose_are_rejected(self):
         for text in ("<UpcomingRelease />", 'import Notice from "/snippets/v1.58/en/upcoming-release.mdx"',
                      "Upcoming release", "the upcoming guide", "Próxima versión"):

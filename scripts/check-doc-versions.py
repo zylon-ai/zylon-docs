@@ -70,6 +70,14 @@ def validate_normalized_redirects(redirects):
         assert destination not in normalized, ("Normalized redirect chain or cycle", source, destination)
 
 
+def validate_equivalents(articles, redirects):
+    """The version menu opens the same path in the other release: a page there, or a redirect where it went away."""
+    every = set().union(*articles.values())
+    for release, own in articles.items():
+        missing = sorted(page for page in every - own if "/" + page.replace("/", f"/v{release}/", 1) not in redirects)
+        assert not missing, ("Every page needs an equivalent article, availability page or redirect", release, missing)
+
+
 def validate_references(text, path, slug):
     relative = path.relative_to(ROOT)
     lang = relative.parts[0]
@@ -105,7 +113,7 @@ def main():
     validate_releases(versions)
     counts = {}
     snippet_count = 0
-    relative_pages = []
+    articles = {}
     for version in versions:
         release = version["version"].removesuffix(" (Upcoming release)")
         slug = "v" + release
@@ -140,13 +148,12 @@ def main():
         assert len(references) == len(set(references)), "Duplicate canonical navigation references"
         assert not any(page.endswith("/index") for page in references), "Navigation must use canonical paths"
         counts[release] = len(references)
-        relative_pages.append({page.replace(f"/{slug}/", "/", 1) for page in references})
-
-    assert all(relative == relative_pages[0] for relative in relative_pages), "Every page needs an equivalent article or availability page"
+        articles[release] = {page.replace(f"/{slug}/", "/", 1) for page in references}
 
     redirects = {entry["source"]: entry["destination"] for entry in config["redirects"]}
     assert len(redirects) == len(config["redirects"]), "Duplicate redirect sources"
     validate_normalized_redirects(redirects)
+    validate_equivalents(articles, redirects)
     for lang in ("en", "es"):
         for release in RELEASES:
             root = f"/{lang}/v{release}"

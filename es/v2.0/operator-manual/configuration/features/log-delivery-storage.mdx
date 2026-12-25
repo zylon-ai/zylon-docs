@@ -1,5 +1,6 @@
 ---
 title: "Entrega y almacenamiento de logs"
+sidebarTitle: "Guardar y enviar los logs"
 description: "Envía los logs de Zylon a tu SIEM y elige cuánto tiempo guarda Zylon los suyos."
 ---
 
@@ -37,6 +38,10 @@ Zylon envía los logs con peticiones `POST`, en JSON. Tu colector tiene que:
 3. Si el colector pide un token, elige **Bearer token** en **Authentication** y escribe el token que te dio tu SIEM.
 4. Si necesita cabeceras propias, escribe hasta cinco en **Extra headers**, como `X-Source: zylon`, separadas por comas.
 5. Pulsa **Apply changes** en la barra de abajo.
+
+<Frame>
+  ![Send logs over HTTP, en Log collectors](/images/v2.0/console/acme-prod--observability--http.png)
+</Frame>
 
 </Tab>
 <Tab title="Terminal">
@@ -78,6 +83,10 @@ Si el certificado del colector es de una autoridad de tu empresa, añádela a la
 3. Elige **Transport**, **Framing** y **Format** como los espera tu colector. La tabla de abajo los explica.
 4. Con TLS, enciende **Verify the collector's certificate**: viene apagado, y sin él cualquiera podría hacerse pasar por tu colector. Si el certificado es de una autoridad de tu empresa, pega el certificado de esa autoridad en **Collector CA certificate**.
 5. Pulsa **Apply changes** en la barra de abajo.
+
+<Frame>
+  ![Send logs to syslog, con los campos del colector debajo](/images/v2.0/console/acme-prod--observability--syslog.png)
+</Frame>
 
 </Tab>
 <Tab title="Terminal">

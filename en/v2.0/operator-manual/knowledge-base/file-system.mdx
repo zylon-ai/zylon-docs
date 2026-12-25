@@ -1,5 +1,6 @@
 ---
 title: "Samba file system"
+sidebarTitle: "File server (Samba)"
 description: "Let people add files from a shared folder of Windows or Samba to their projects."
 ---
 
@@ -30,12 +31,20 @@ integration:
 <Steps>
   <Step title="Say which folder">
     Open **Configuration › Search & documents**. Under **Network file share (Samba)**, fill in **Server**, **Port** and **Shared folder**: only the name of the folder, such as `Documents`.
+
+    <Frame>
+      ![The file share, on the Search & documents page](/images/v2.0/console/acme-prod--documents--file-share.png)
+    </Frame>
   </Step>
   <Step title="Turn it on">
     Open **Configuration › Advanced** and press **Add values file**. Name it `file-share` and paste the text.
   </Step>
   <Step title="Let Zylon reach the server">
     Open **Network › Outbound access**. Under **Private databases and servers**, press **Allow an address** and type the IP address of the file server and its port, 445. Zylon can't connect to private addresses until you allow them.
+
+    <Frame>
+      ![What Allow an address asks](/images/v2.0/console/acme-prod--network-restrictions--address.png)
+    </Frame>
   </Step>
   <Step title="Apply">
     Press **Apply changes** in the bar at the bottom.

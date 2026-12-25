@@ -1,5 +1,6 @@
 ---
 title: "Authentication freshness"
+sidebarTitle: "Ask to sign in again"
 description: "Ask people to sign in again before a sensitive action."
 ---
 
@@ -9,6 +10,10 @@ With this on, a person whose last sign-in is too old has to sign in again before
 <Tab title="Console">
 
 Open **Configuration › Workspace & tools** and turn on **Sign in again for sensitive actions**. Its times show under it. Then press **Apply changes**.
+
+<Frame>
+  ![Where to turn it on](/images/v2.0/console/acme-prod--workspace--sign-in-again.png)
+</Frame>
 
 </Tab>
 <Tab title="Terminal">
@@ -38,7 +43,7 @@ zylonctl config set features.auth_challenge.max_age_seconds.high=300
 zylonctl sync
 ```
 
-Which actions have which level: [Authentication for Sensitive Actions](/en/v2.0/operator-manual/security/authentication-for-sensitive-actions).
+Which actions have which level: [Authentication for sensitive actions](/en/v2.0/operator-manual/security/authentication-for-sensitive-actions).
 
 <Note>
 It doesn't affect API tokens: programs that use Zylon with a token keep working. It doesn't replace permissions either, which are always checked.

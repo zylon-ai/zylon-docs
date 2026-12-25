@@ -1,5 +1,6 @@
 ---
 title: "Sistema de archivos Samba"
+sidebarTitle: "Servidor de archivos (Samba)"
 description: "Deja que la gente añada a sus proyectos archivos de una carpeta compartida de Windows o Samba."
 ---
 
@@ -30,12 +31,20 @@ integration:
 <Steps>
   <Step title="Di qué carpeta es">
     Abre **Configuration › Search & documents**. En **Network file share (Samba)**, rellena **Server**, **Port** y **Shared folder**: solo el nombre de la carpeta, como `Documentos`.
+
+    <Frame>
+      ![La carpeta compartida, en la página Search & documents](/images/v2.0/console/acme-prod--documents--file-share.png)
+    </Frame>
   </Step>
   <Step title="Actívala">
     Abre **Configuration › Advanced** y pulsa **Add values file**. Llámalo `file-share` y pega el texto.
   </Step>
   <Step title="Deja que Zylon llegue al servidor">
     Abre **Network › Outbound access**. En **Private databases and servers**, pulsa **Allow an address** y escribe la dirección IP del servidor de archivos y su puerto, el 445. Zylon no se puede conectar a direcciones privadas hasta que las permites.
+
+    <Frame>
+      ![Lo que pide Allow an address](/images/v2.0/console/acme-prod--network-restrictions--address.png)
+    </Frame>
   </Step>
   <Step title="Aplica">
     Pulsa **Apply changes** en la barra de abajo.

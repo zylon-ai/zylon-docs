@@ -13,14 +13,26 @@ Every setting of Zylon is changed with zylonctl, in its console or in the termin
 <Steps>
   <Step title="Change it">
     Open its page under **Configuration** or **Network**. If you don't know which one, type the name of the setting in the search field at the top of the sidebar.
+
+    <Frame>
+      ![A changed setting, marked as not saved](/images/v2.0/console/acme-prod--workspace--change.png)
+    </Frame>
   </Step>
   <Step title="Review">
     A bar at the bottom says how many changes wait. **See changes** shows each one, with its value before and after.
+
+    <Frame>
+      ![See changes: the value before and after](/images/v2.0/console/acme-prod--workspace--see-changes.png)
+    </Frame>
   </Step>
   <Step title="Apply">
     Press **Apply changes** and confirm. The bar shows the progress. If something fails, press **See what failed**.
 
     To apply them another day, press **Save for later**.
+
+    <Frame>
+      ![Apply changes, in the bar](/images/v2.0/console/acme-prod--workspace--apply.png)
+    </Frame>
   </Step>
 </Steps>
 
@@ -62,6 +74,10 @@ Applying can restart parts of Zylon, and people may be disconnected for some min
 <Tab title="Console">
 
 While the bar says that changes wait, Zylon doesn't have them yet. **Discard** in the bar takes them all back. To take back only one, press **See changes** and then **Undo** beside it.
+
+<Frame>
+  ![Discard, in the bar](/images/v2.0/console/acme-prod--workspace--discard.png)
+</Frame>
 
 </Tab>
 <Tab title="Terminal">
@@ -106,6 +122,10 @@ Zylon's chart has more values than zylonctl has settings. Write those in a value
 
 Open **Configuration › Advanced**. Under **Values files**, press **Add values file**, give it a name and write the values. Then press **Apply changes**.
 
+<Frame>
+  ![A new values file, on the Advanced page](/images/v2.0/console/acme-prod--advanced--add-file.png)
+</Frame>
+
 </Tab>
 <Tab title="Terminal">
 
@@ -119,137 +139,17 @@ zylonctl sync
 
 A values file wins over the settings of the other pages.
 
-## Core Configuration
+## Where each setting is
 
-<CardGroup cols={2}>
-  <Card title="AI Presets" icon="brain" href="/en/v2.0/operator-manual/ai-presets/getting-started">
-    The AI models that fit your GPUs
-  </Card>
-  <Card title="Connectors" icon="plug" href="/en/v2.0/operator-manual/knowledge-base/connectors">
-    People's own Gmail, SharePoint, Jira and other accounts
-  </Card>
-  <Card title="Knowledge Connectors" icon="database" href="/en/v2.0/operator-manual/knowledge-base/overview">
-    Documents from SharePoint, Confluence, Google Drive and file shares
-  </Card>
-  <Card title="n8n Integration" icon="chart-diagram" href="/en/v2.0/operator-manual/configuration/n8n">
-    Automated workflows inside Zylon
-  </Card>
-  <Card title="Plugins" icon="puzzle-piece" href="/en/v2.0/operator-manual/configuration/plugins">
-    Tools of your own in the chat
-  </Card>
-  <Card title="Whitelabel" icon="palette" href="/en/v2.0/operator-manual/configuration/whitelabel">
-    The name of the assistant
-  </Card>
-</CardGroup>
+| To change | Open in the console | Read |
+|---|---|---|
+| The AI models | **Zylon › AI models** | [Choose the models](/en/v2.0/operator-manual/ai-presets/getting-started) |
+| The assistant's name, the tools of the chat, the limits per person | **Configuration › Workspace & tools** | [The assistant's name](/en/v2.0/operator-manual/configuration/whitelabel), [web search](/en/v2.0/operator-manual/configuration/features/feat-websearch), [code execution](/en/v2.0/operator-manual/configuration/features/feat-code-execution), [quotas](/en/v2.0/operator-manual/configuration/features/feat-quotas) |
+| Tools of your own | **Configuration › Plugins** | [Plugins](/en/v2.0/operator-manual/configuration/plugins) |
+| How documents and images are read, and the languages of the search | **Configuration › Search & documents** | [Search](/en/v2.0/operator-manual/configuration/search), [images](/en/v2.0/operator-manual/configuration/features/feat-multimodal), [speed](/en/v2.0/operator-manual/configuration/performance) |
+| n8n, and when deleted data goes for good | **Configuration › Automation & retention** | [n8n](/en/v2.0/operator-manual/configuration/n8n), [hard delete](/en/v2.0/operator-manual/configuration/cron-tasks/hard-delete) |
+| What the logs keep, the metrics and Grafana | **Configuration › Audit & metrics** | [Audit log](/en/v2.0/operator-manual/configuration/features/feat-audit), [metrics](/en/v2.0/operator-manual/configuration/observability/overview) |
+| Zylon's address and its certificate | **Network › Address & certificate** | [Ports and DNS](/en/v2.0/operator-manual/configuration/network/ports-and-dns) |
+| What Zylon can reach, your proxy and your certificates | **Network › Outbound access** | [Network restrictions](/en/v2.0/operator-manual/configuration/network/network-restrictions), [proxy](/en/v2.0/operator-manual/configuration/network/proxy), [trusted CAs](/en/v2.0/operator-manual/configuration/network/trusted-cas) |
 
-## Network & Connectivity
-
-<CardGroup cols={2}>
-  <Card title="Ports & DNS" icon="network-wired" href="/en/v2.0/operator-manual/configuration/network/ports-and-dns">
-    The ports to open, the sites to allow and the DNS records
-  </Card>
-  <Card title="Proxy Configuration" icon="shield" href="/en/v2.0/operator-manual/configuration/network/proxy">
-    Reach the internet through your proxy
-  </Card>
-  <Card title="Trusted CA certificates" icon="certificate" href="/en/v2.0/operator-manual/configuration/network/trusted-cas">
-    Trust the certificates of your company
-  </Card>
-  <Card title="Network restrictions" icon="shield-halved" href="/en/v2.0/operator-manual/configuration/network/network-restrictions">
-    What Zylon can reach on the internet
-  </Card>
-  <Card title="Private network access" icon="database" href="/en/v2.0/operator-manual/configuration/network/private-databases">
-    Let Zylon reach databases and MCP servers in your network
-  </Card>
-</CardGroup>
-
-## Authentication & Security
-
-<CardGroup cols={2}>
-  <Card title="Company Sign-in" icon="right-to-bracket" href="/en/v2.0/operator-manual/authentication/company-sign-in">
-    Where to connect the accounts of your company
-  </Card>
-  <Card title="Google SSO" icon="google" href="/en/v2.0/operator-manual/openid/google">
-    Sign in with Google
-  </Card>
-  <Card title="Microsoft Entra SSO" icon="microsoft" href="/en/v2.0/operator-manual/openid/microsoft">
-    Sign in with Microsoft Entra
-  </Card>
-  <Card title="LDAP Directory Authentication" icon="address-book" href="/en/v2.0/operator-manual/authentication/ldap">
-    Sign in with an LDAP directory or Active Directory
-  </Card>
-  <Card title="Login Limits" icon="lock" href="/en/v2.0/operator-manual/authentication/login-limits">
-    What happens after several wrong passwords
-  </Card>
-  <Card title="Authentication Freshness" icon="user-lock" href="/en/v2.0/operator-manual/configuration/features/authentication-freshness">
-    Ask people to sign in again before a sensitive action
-  </Card>
-</CardGroup>
-
-## Features & Capabilities
-
-<CardGroup cols={2}>
-  <Card title="Web Search" icon="globe" href="/en/v2.0/operator-manual/configuration/features/feat-websearch">
-    Let the assistant search the internet
-  </Card>
-  <Card title="Web Extract" icon="file-code" href="/en/v2.0/operator-manual/configuration/features/feat-webextract">
-    Let the assistant read web pages
-  </Card>
-  <Card title="Code Execution" icon="terminal" href="/en/v2.0/operator-manual/configuration/features/feat-code-execution">
-    Let the assistant run code and make files
-  </Card>
-  <Card title="MCP Connector" icon="plug" href="/en/v2.0/operator-manual/configuration/features/feat-mcp">
-    Show the MCP connector in chats
-  </Card>
-  <Card title="Database Connector" icon="database" href="/en/v2.0/operator-manual/configuration/features/feat-database">
-    Show the database connector in chats
-  </Card>
-  <Card title="Multimodal Support" icon="image" href="/en/v2.0/operator-manual/configuration/features/feat-multimodal">
-    Read the images that people add to chats
-  </Card>
-  <Card title="Vision File Processing" icon="image" href="/en/v2.0/operator-manual/configuration/features/feat-file-vision">
-    <Badge color="orange" size="xs">Alpha</Badge> Read the charts and images inside files
-  </Card>
-  <Card title="Omnisearch" icon="magnifying-glass" href="/en/v2.0/operator-manual/configuration/search">
-    The languages of the search, and how long a search can be
-  </Card>
-  <Card title="Workspace Customization" icon="chalkboard-user" href="/en/v2.0/operator-manual/configuration/features/feat-project-custom-instructions">
-    The largest upload, and the longest project instructions
-  </Card>
-  <Card title="Quotas and rate limits" icon="gauge" href="/en/v2.0/operator-manual/configuration/features/feat-quotas">
-    <Badge color="orange" size="xs">Beta</Badge> Limits of requests and tokens
-  </Card>
-  <Card title="Audit Log" icon="list" href="/en/v2.0/operator-manual/configuration/features/feat-audit">
-    Whether the logs keep the text of chats
-  </Card>
-  <Card title="Activity Tracker" icon="magnifying-glass-chart" href="/en/v2.0/operator-manual/configuration/features/feat-activity-tracker">
-    Look at single chat requests in Backoffice
-  </Card>
-  <Card title="Log Delivery and Storage" icon="truck" href="/en/v2.0/operator-manual/configuration/features/log-delivery-storage">
-    Keep the logs, and send them to your collector
-  </Card>
-  <Card title="System Monitor" icon="gauge-high" href="/en/v2.0/operator-manual/configuration/features/feat-system-monitor">
-    Live metrics of the server and the models in Backoffice
-  </Card>
-</CardGroup>
-
-## Cron Tasks
-
-<CardGroup cols={2}>
-  <Card title="Sync" icon="arrows-rotate" href="/en/v2.0/operator-manual/configuration/cron-tasks/sync">
-    When Zylon reads the connected sources again
-  </Card>
-  <Card title="Hard delete" icon="trash" href="/en/v2.0/operator-manual/configuration/cron-tasks/hard-delete">
-    When deleted data goes for good
-  </Card>
-</CardGroup>
-
-## Advanced Settings
-
-<CardGroup cols={2}>
-  <Card title="Observability" icon="chart-line" href="/en/v2.0/operator-manual/configuration/observability/overview">
-    Metrics, dashboards and what is sent to Zylon
-  </Card>
-  <Card title="Performance Tuning" icon="gauge-high" href="/en/v2.0/operator-manual/configuration/performance">
-    Process documents faster
-  </Card>
-</CardGroup>
+How people sign in and where your documents come from aren't settings of zylonctl. See [company sign-in](/en/v2.0/operator-manual/authentication/company-sign-in) and [which connector you need](/en/v2.0/operator-manual/knowledge-base/overview).

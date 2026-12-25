@@ -1,90 +1,56 @@
 ---
 title: Integración con Microsoft Entra (SSO)
+description: "Permite que la gente entre en Zylon con su cuenta de trabajo de Microsoft."
 ---
 
-### Agregar una nueva aplicación para Zylon
+Registras Zylon una vez en Microsoft Entra y le das el resultado a Keycloak. En los ejemplos, cambia `zylon.example.com` por la dirección de tu Zylon.
 
-El objetivo es obtener 3 valores que se utilizarán para configurar Zylon para poder iniciar sesión con una cuenta de Microsoft.
+<Steps>
+  <Step title="Copia la dirección en Keycloak">
+    [Abre la consola de Keycloak](/es/v2.0/operator-manual/authentication/company-sign-in#abre-la-consola-de-keycloak), en el realm **zylon**. Ve a **Identity providers** y elige **Microsoft**. Copia la **Redirect URI**, que es como `https://zylon.example.com/auth/realms/zylon/broker/microsoft/endpoint`. Deja la página abierta.
+  </Step>
+  <Step title="Registra Zylon en Microsoft Entra">
+    En [entra.microsoft.com](https://entra.microsoft.com/), ve a **Registros de aplicaciones** y pulsa **Nuevo registro**:
 
-- `Application (client) ID`
-- `Client Secret`
+    - **Tipos de cuenta compatibles**: solo las cuentas de este directorio organizativo
+    - **URI de redirección**: elige **Web** y pega la dirección de Keycloak
+  </Step>
+  <Step title="Crea un secreto">
+    En **Certificados y secretos**, pulsa **Nuevo secreto de cliente**. Copia ahora su **Valor**, no su ID: Microsoft no lo vuelve a mostrar.
+  </Step>
+  <Step title="Apunta los dos ID">
+    En **Información general**, copia el **ID de aplicación (cliente)** y el **ID de directorio (inquilino)**.
+  </Step>
+  <Step title="Dáselos a Keycloak">
+    De vuelta en Keycloak, pega el ID de aplicación en **Client ID** y el valor del secreto en **Client Secret**, y pulsa **Add**. Después pega el ID de directorio en **Tenant ID**.
+  </Step>
+  <Step title="Confía en los correos">
+    En **Advanced settings**, activa **Trust Email** y pulsa **Save**. Zylon lo necesita para encontrar la cuenta que alguien ya tiene.
+  </Step>
+</Steps>
 
-1. Primero necesitas iniciar sesión en el panel de consola https://portal.azure.com/#home
-2. Haz clic en `Microsoft Entra Id`
+La página de inicio de sesión de Zylon ya tiene un botón de **Microsoft**.
 
-![image.png](/images/operator-manual/openid-images/microsoft/image.png)
+<Warning>
+Deja vacío **First login flow override**. Otro flujo se salta la comprobación de Zylon.
+</Warning>
 
-3. Registra una nueva aplicación. Haz clic en `App registrations` en el menú izquierdo.
+## La primera vez que alguien lo usa
 
-![image.png](/images/operator-manual/openid-images/microsoft/image_1.png)
+Si esa persona no tiene cuenta en Zylon, se crea. Si la tiene, con el mismo correo, Keycloak le pide una vez que demuestre que es suya, con su contraseña de Zylon o, si Keycloak tiene un [servidor de correo](/es/v2.0/operator-manual/authentication/company-sign-in#permite-recuperar-la-contraseña), con un enlace en un correo. A partir de ahí solo necesita Microsoft. Conserva sus chats, documentos y roles.
 
-4. Haz clic en `New Registration`.
+Si alguien no tiene contraseña de Zylon, porque siempre entró con Microsoft, dale una para esa primera vez:
 
-![image.png](/images/operator-manual/openid-images/microsoft/image_2.png)
-
-1. Se abrirá una nueva ventana y necesitarás agregar la siguiente información
-- ⚠️ El tipo de Redirect URI es **web**⚠️
-- Dominio: `https://zylon.company.com/api/v1/auth/microsoft/callback`. Reemplaza `zylon.company.com` con el dominio donde está alojado Zylon (Es el mismo dominio que en el archivo de configuración ubicado en `/etc/zylon/zylon-conf.yaml`).
-- Tipos de cuenta admitidos: Se admiten todos los tipos de cuenta. Elige según tus necesidades específicas.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_3.png)
-
-- En caso de que quieras cambiarlo más tarde, puedes hacerlo en `Application Overview`
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_4.png)
-
-
-5. Guarda el siguiente valor que se usará más tarde en el archivo de configuración para Zylon.
-- Application (client) ID
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_5.png)
-
-6. Ahora necesitamos generar el `ClientSecret`. Ve al menú izquierdo y haz clic en `Manage > Certificates & secrets`
-
-<img src="/images/operator-manual/openid-images/microsoft/image_6.png" alt="image.png" width="50%"/>
-
-7. Haz clic en `New client secret` y agrega la información requerida
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_7.png)
-
-8. Copia el `Value` del secreto del cliente.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_8.png)
-
-9. Verifica que el permiso `User.read` esté concedido. Haz clic en `API Permissions` en el menú izquierdo. Deberías verlo allí por defecto. En caso de que falte, concédelo.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_9.png)
-
-10. Agrega la siguiente configuración a `/etc/zylon/zylon-conf.yaml`
-
-<Warn>
-    El archivo de configuración es un archivo `.yaml` por lo que la sangría, espacios, punto y coma, comillas dobles son muy importantes
-</Warn>
-
-```yaml
-auth:
-  microsoft:
-    enabled: true
-    redirectUri: "https://zylon.company.com/api/v1/auth/microsoft/callback"
-    tenantId: "common"
-    clientId: "8c7d......"
-    clientSecret: ".RS8Q~....."
+```bash
+zylonctl account reset-password person@example.com
 ```
 
-Ejecuta el siguiente comando para actualizar la configuración
+## Quién puede entrar
 
-```yaml
-sudo zylon-cli update
-```
+Toda persona a la que Microsoft deje pasar recibe una cuenta en Zylon. Para que solo entren algunas, abre la aplicación en **Aplicaciones empresariales**, activa **¿Asignación necesaria?** en sus **Propiedades** y añádelas en **Usuarios y grupos**.
 
-Ahora deberías ver el SSO de Microsoft Account
+<Warning>
+Cuando el secreto caduca, nadie puede entrar con Microsoft. Crea otro antes y pégalo en Keycloak.
+</Warning>
 
-<Tip>
-    En caso de que no veas el botón de Microsoft Account para iniciar sesión, limpia la caché del navegador.
-</Tip>
-
-### Cómo gestionar usuarios
-
-Para limitar el número de usuarios que pueden iniciar sesión en Zylon, consulta el siguiente enlace, por defecto todos en el Directorio pueden acceder a Zylon y se les otorgará el rol `member`
-
-[https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-access-management](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-access-management)
+Si un cortafuegos limita lo que abre tu servidor, deja que llegue a `login.microsoftonline.com` y `graph.microsoft.com` en el puerto 443.

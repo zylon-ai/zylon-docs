@@ -1,90 +1,56 @@
 ---
 title: Microsoft Entra Integration (SSO)
+description: "Let people sign in to Zylon with their Microsoft work account."
 ---
 
-### Add a new application for Zylon
+You register Zylon once in Microsoft Entra, and give the result to Keycloak. In the examples, replace `zylon.example.com` with the address of your Zylon.
 
-The objective is to obtain 3 values that will be used to configure Zylon to be able log in with a Microsoft Account.
+<Steps>
+  <Step title="Copy the address in Keycloak">
+    [Open Keycloak's console](/en/v2.0/operator-manual/authentication/company-sign-in#open-keycloaks-console), in the realm **zylon**. Go to **Identity providers** and choose **Microsoft**. Copy the **Redirect URI**, which is like `https://zylon.example.com/auth/realms/zylon/broker/microsoft/endpoint`. Leave the page open.
+  </Step>
+  <Step title="Register Zylon in Microsoft Entra">
+    In [entra.microsoft.com](https://entra.microsoft.com/), go to **App registrations** and press **New registration**:
 
-- `Application (client) ID`
-- `Client Secret`
+    - **Supported account types**: accounts in this organizational directory only
+    - **Redirect URI**: choose **Web** and paste the address from Keycloak
+  </Step>
+  <Step title="Create a secret">
+    In **Certificates & secrets**, press **New client secret**. Copy its **Value** now, not its ID: Microsoft doesn't show it again.
+  </Step>
+  <Step title="Note the two IDs">
+    On **Overview**, copy the **Application (client) ID** and the **Directory (tenant) ID**.
+  </Step>
+  <Step title="Give them to Keycloak">
+    Back in Keycloak, paste the application ID in **Client ID** and the value of the secret in **Client Secret**, and press **Add**. Then paste the directory ID in **Tenant ID**.
+  </Step>
+  <Step title="Trust the emails">
+    In **Advanced settings**, turn on **Trust Email** and press **Save**. Zylon needs it to find the account that somebody already has.
+  </Step>
+</Steps>
 
-1. First of all you need to login into https://portal.azure.com/#home console dashboard
-2. Click `Microsoft Entra Id`
+The sign-in page of Zylon now has a **Microsoft** button.
 
-![image.png](/images/operator-manual/openid-images/microsoft/image.png)
+<Warning>
+Leave **First login flow override** empty. Another flow skips Zylon's own check.
+</Warning>
 
-3. Register a new App. Click on `App registrations` on the left menu.
+## The first time that somebody uses it
 
-![image.png](/images/operator-manual/openid-images/microsoft/image_1.png)
+If that person has no account in Zylon, it is created. If they do, with the same email, Keycloak asks them once to prove that it is theirs, with their Zylon password or, if Keycloak has a [mail server](/en/v2.0/operator-manual/authentication/company-sign-in#let-people-recover-their-password), with a link in an email. From then on they only need Microsoft. They keep their chats, documents and roles.
 
-4. Click on `New Registration`.
+If somebody has no Zylon password, because they always signed in with Microsoft, give them one for that first time:
 
-![image.png](/images/operator-manual/openid-images/microsoft/image_2.png)
-
-1. A new window will open and you will need to add the following information
-- ⚠️ Redirect URI type is **web**⚠️
-- Domain: `https://zylon.company.com/api/v1/auth/microsoft/callback`. Replace `zylon.company.com` with the domain where Zylon is hosted (It is the same domain as in the config file located in `/etc/zylon/zylon-conf.yaml`).
-- Supported account types: All account types are supported. Choose based on your specific needs.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_3.png)
-
-- In case you want to change it later you can do so in the `Application Overview`
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_4.png)
-
-
-5. Save the following value that will be used later in the config file for Zylon.
-- Application (client) ID
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_5.png)
-
-6. Now we need to generate the `ClientSecret`. Go to the left menu and click `Manage > Certificates & secrets`
-
-<img src="/images/operator-manual/openid-images/microsoft/image_6.png" alt="image.png" width="50%"/>
-
-7. Click on `New client secret` and add the required information
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_7.png)
-
-8. Copy the `Value` for client secret.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_8.png)
-
-9. Verify that the `User.read`  permission is granted. Click on `API Permissions` on the left menu. You should see it there by default. In case it is missing, grant it.
-
-![image.png](/images/operator-manual/openid-images/microsoft/image_9.png)
-
-10. Add the following configuration to `/etc/zylon/zylon-conf.yaml`
-
-<Warn>
-    The config file is a `.yaml` file so indentation, spaces, semicolons, double quotes are very important
-</Warn>
-
-```yaml
-auth:
-  microsoft:
-    enabled: true
-    redirectUri: "https://zylon.company.com/api/v1/auth/microsoft/callback"
-    tenantId: "common"
-    clientId: "8c7d......"
-    clientSecret: ".RS8Q~....."
+```bash
+zylonctl account reset-password person@example.com
 ```
 
-Run the following command to refresh the configuration
+## Who can enter
 
-```yaml
-sudo zylon-cli sync
-```
+Everybody whom Microsoft lets through gets an account in Zylon. To let in only some people, open the application in **Enterprise applications**, turn on **Assignment required?** in its **Properties**, and add them in **Users and groups**.
 
-Now you should see the Microsoft Account SSO
+<Warning>
+When the client secret expires, nobody can enter with Microsoft. Create a new one before, and paste it in Keycloak.
+</Warning>
 
-<Tip>
-    In case you don’t see the Microsoft Account button to log in, clear the browser cache.
-</Tip>
-
-### How to manage users
-
-To limit the number of users that are able to log into Zylon check the following link, by default everybody in the Directory can access Zylon and will be granted the `member` role
-
-[https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-access-management](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-access-management)
+If a firewall limits what your server opens, let it reach `login.microsoftonline.com` and `graph.microsoft.com` on port 443.

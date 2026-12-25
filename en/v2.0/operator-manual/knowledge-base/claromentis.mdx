@@ -1,103 +1,51 @@
 ---
 title: Claromentis
+description: "Let people add documents from your Claromentis intranet to their projects."
 ---
 
-To integrate with Claromentis, you need a Claromentis intranet enabled for your company and your access credentials to **configure Zylon** to use Claromentis on the application
+Each person types their own Claromentis user and password, and only sees what that user can open. There is nothing to set up in Claromentis.
 
-## Check your Claromentis domain
+## Connect Zylon
 
-First, you need to verify that you can access your Claromentis intranet. Your credentials will be used later as the connection point between Zylon and Claromentis.
-
-- Log in to your Claromentis intranet using your credentials
-- Note your Claromentis domain (e.g., `https://your-company.myintranet.net` or your custom claromentis domain)
-- Verify that your account has sufficient permissions to access the documents of your intranet
-
-## Configure Zylon to use Claromentis API
-
-With your Claromentis domain information ready from step 1,
-you now need to edit the Zylon configuration file located in `/etc/zylon/zylon-conf.yaml`
+Put the address of your intranet in a file, such as `claromentis.yaml`, without a `/` at the end:
 
 ```yaml
 integration:
   claromentis:
     enabled: true
-    domain: "https://your-company.myintranet.net"
+    domain: "https://acme.myintranet.net"
 ```
 
-And fill the properties with the values generated previously:
+<Tabs>
+<Tab title="Console">
 
-- domain → value generated on step 1.
+Open **Configuration › Advanced** and press **Add values file**. Name it `claromentis` and paste the text. Then press **Apply changes** in the bar at the bottom.
 
-Save and close `/etc/zylon/zylon-conf.yaml` file
-
-Finally, execute the following command to reset Zylon and update the config
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-zylon-cli sync
+zylonctl config advanced add claromentis --file claromentis.yaml
+zylonctl sync
 ```
 
-You are all set 🎉
+</Tab>
+</Tabs>
 
-## Troubleshooting
+People now find Claromentis in the Knowledge Base of a project, in **Add files**. To keep the documents up to date by themselves, turn on [Sync](/en/v2.0/operator-manual/configuration/cron-tasks/sync).
 
-### I try to upload files to the knowledge base and Claromentis button is greyed out
+If your intranet is in your own network, also [let Zylon reach its address](/en/v2.0/operator-manual/configuration/network/private-databases). Zylon can't connect to private addresses until you allow them.
 
-Clear the browser cache and try again.
+## Links aren't added
 
-### When I click on `Upload files -> From Claromentis` the log in is not working
+A document with the 🔗 icon in Claromentis is a link to one that is in another folder. Zylon skips it, because Claromentis doesn't say which document it leads to. Add the original.
 
-- Check that the user and password you are introducing are the same ones you use to login on Claromentis.
+![A linked document in Claromentis](/images/operator-manual/knowledge-base/claromentis-images/claromentis_linked_files.png)
 
-### I updated my credentials in Claromentis. My integration/user is stuck, and I’m not able to sync files anymore.
+## If it doesn't work
 
-<Note>
-    This fix is only for the early version of Zylon which it doesn’t have the integrations screen. If your Zylon
-    instance has a screen where to manage the user integrations, please use this screen instead of this guide.
-</Note>
-
-**What we need is the `id` of the integration and the `zln_s` auth cookie.**
-
-1. Go to your zylon instance and log in with the user you want to update
-2. Open the developer tools of the browser (right click => inspect)
-3. On the new sidebar open, go the `Application` tab,
-select `Cookies` and select the domain of your zylon instance, then copy the value of the cookie `zln_s` and save it for later
-4. Now, we have the auth token, let's find the `id` of the integration
-5. Inside the zylon app, open the `Network` tab,
-and select `Fetch/XHR` and filter by the word `integrations`
-6. Now, inside the zylon app, navigate to the project you
-integrated and go to the knowledge base, you will see in the network tab one request, click on it to see the details, and you'll be able to see a list of integrations, search for the `type: "Claromentis"`, now you can see the `id`
-7. Next, open a terminal with cURL installed
-8. Paste the next cURL command and replace the next variables:
-
-* your-zylon-domain => domain of the zylon instance
-* your-zylon-cookie => the `zln_s` cookie you copied in the step 3
-* your-integration-id => the `id` you copied in the step 6
-* your-user-name => the username of claromentis
-* your-new-password-in-raw => the new password for that user in raw
-* your-organization => the organization slug,
-if you have just 1 organization, is `default` otherwise I'll write down how to get it
-
-```bash
-curl 'https://{your-zylon-domain}/api/app/integration/claromentis/{your-integration-id}' \
-  -H 'accept: application/json, text/plain, */*' \
-  -H 'content-type: application/json' \
-  -b 'zln_s={your-zylon-cookie}' \
-  -H 'origin: https://{your-zylon-domain}' \
-  -H 'x-org: {your-organization}' \
-  --data-raw '{"username":"{your-user-name}","password":"{your-new-password-in-raw}"}'
-```
-
-## Additional Notes
-
-### Linked documents (symlinks) are not supported
-
-Some files in Claromentis may appear in folders but are actually **symlinks**—shortcuts pointing to files stored elsewhere. These are marked with a 🔗 icon in the Claromentis UI.
-
-![claromentis_linked_files.png](/images/operator-manual/knowledge-base/claromentis-images/claromentis_linked_files.png)
-
-Zylon does **not** ingest these symlinked documents for the following reasons:
-
-- The **Claromentis API does not support resolving symlinks**, making it impossible to fetch the actual target files.
-- Ingesting both the original file and its symlink would create **duplicate content** in Zylon.
-- If the **original file is restricted** or not accessible to the user performing the ingestion, ingestion will fail.
-- It could lead to **infinite ingestion loops** if symlinks reference each other cyclically.
+| What happens | What to look at |
+|---|---|
+| Claromentis isn't in **Add files** | `enabled` is `true` and the changes are applied. Reload the page |
+| Zylon doesn't accept the user and password | That they work in Claromentis itself, and `domain` |
+| It stopped after somebody changed their password | That person connects Claromentis again with the new one |

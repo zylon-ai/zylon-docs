@@ -1,145 +1,101 @@
 ---
 title: Confluence
+description: "Deja que la gente añada a sus proyectos páginas de Confluence Cloud."
 ---
 
-Para integrar con Confluence, necesitas **crear una aplicación de Atlassian** que actuará como un puente entre Zylon ↔ Confluence y **configurar Zylon** para usar la nueva aplicación de Atlassian
+Esto es para Confluence Cloud, el que aloja Atlassian. Cada persona entra con su propia cuenta de Atlassian, y solo ve lo que esa cuenta puede abrir. Tú registras Zylon una vez en Atlassian, y le das el resultado a Zylon.
 
-## Crear una aplicación de Atlassian
+En los ejemplos, cambia `zylon.example.com` por la dirección de tu Zylon.
 
-Primero necesitas una cuenta de Atlassian que será la propietaria de la aplicación. Recomendamos usar una cuenta no personal. Esta cuenta no necesita tener acceso a ningún Space ya que servirá como un puente entre Zylon y Confluence.
+## Registra Zylon en Atlassian
 
-1. Ve a [https://developer.atlassian.com/console/myapps/](https://developer.atlassian.com/console/myapps/)
+Usa una cuenta de Atlassian que no sea la personal de nadie, porque será la dueña de la aplicación. No necesita acceso a ningún espacio.
 
-    Haz clic en `Create` → `OAuth 2.0 integration`
+<Steps>
+  <Step title="Crea la aplicación">
+    Abre [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/), pulsa `Create` → `OAuth 2.0 integration` y ponle un nombre.
 
+    ![Dónde se crea una OAuth 2.0 integration](/images/operator-manual/knowledge-base/confluence-images/image.png)
+  </Step>
+  <Step title="Deja que la usen otros">
+    En `Distribution`, pulsa `Edit` y elige `Sharing`. Escribe tu empresa como proveedor y la dirección de vuestra política de privacidad. A la pregunta sobre datos personales, responde `No`.
 
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image.png)
+    ![La página de distribución](/images/operator-manual/knowledge-base/confluence-images/image_3.png)
+  </Step>
+  <Step title="Dale permisos">
+    En `Permissions`, pulsa `Add` junto a `Confluence API`, y después `Configure`. Si `Configure` no aparece, recarga la página. En `Granular scopes`, pulsa `Edit scopes` y añade estos 10:
 
-1. Proporciona un nombre significativo para la Aplicación.
+    ```text
+    read:content:confluence
+    read:content-details:confluence
+    read:space-details:confluence
+    read:page:confluence
+    read:attachment:confluence
+    read:blogpost:confluence
+    read:custom-content:confluence
+    read:space:confluence
+    read:space.permission:confluence
+    read:folder:confluence
+    ```
 
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_1.png)
+    Pégalos de uno en uno en el buscador, y marca cada uno.
 
-1. En distribución:
-    - En el menú izquierdo navega a `Distribution`
-    - Haz clic en `Edit`
+    ![Buscar un permiso y marcarlo](/images/operator-manual/knowledge-base/confluence-images/image_7.png)
+  </Step>
+  <Step title="Añade la dirección de Zylon">
+    En `Authorization`, pulsa `Add` junto a `OAuth 2.0 (3LO)`. En `Callback URL`, escribe `https://zylon.example.com/api/app/integration/confluence/callback` y guarda.
 
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_2.png)
+    ![La dirección de vuelta](/images/operator-manual/knowledge-base/confluence-images/image_10.png)
+  </Step>
+  <Step title="Copia el ID y el secreto">
+    En `Settings`, en `Authentication details`, copia el `Client ID` y el `Secret`.
 
-1. En estado de distribución:
-- Selecciona la casilla `Sharing`.
-- Ingresa un nombre de proveedor o elige la opción `Use your own name`.
-- Si tienes una política de privacidad, proporciona el enlace a ella. Si no, usa el enlace por defecto: [`https://example.com/privacy`](https://example.com/privacy), que está destinado para uso interno.
-- Para la pregunta "¿Tu aplicación almacena datos personales?", selecciona `No`
+    ![El ID de cliente y el secreto](/images/operator-manual/knowledge-base/confluence-images/image_11.png)
+  </Step>
+</Steps>
 
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_3.png)
+## Conecta Zylon
 
-1.  En permisos:
-- En el menú izquierdo, navega a **`Permissions`**.
-- Haz clic en **`Add`** para **`Confluence API`**.
-- La página se actualiza automáticamente, y debería aparecer un nuevo botón **`Configure`**. Si no aparece, actualiza la página manualmente.
-- Haz clic en **`Configure`**.
+Pon tus valores en un archivo, por ejemplo `confluence.yaml`:
 
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_4.png)
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_5.png)
-
-1. Haz clic en `Granual scopes` y luego en `Edit scopes`
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_6.png)
-
-1. Agrega uno por uno los siguientes permisos. Puedes buscarlos pegando los valores en el campo con una lupa.
-
-    Debe haber un total de `10` scopes agregados que puedes revisar antes de guardar.
-
-
-```bash
-        read:content:confluence,
-        read:content-details:confluence,
-        read:space-details:confluence,
-        read:page:confluence,
-        read:attachment:confluence,
-        read:blogpost:confluence,
-        read:custom-content:confluence,
-        read:space:confluence,
-        read:space.permission:confluence,
-        read:folder:confluence,
-
-```
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_7.png)
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_8.png)
-
-1. En autorización:
-- En el menú izquierdo, navega a **`Authorization`**.
-- Haz clic en **`Add`** para **`OAuth 2.0 (3LO)`**.
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_9.png)
-
-1. En autorización:
-- En el campo **`Callback URL`**, ingresa:
-`https://zylon.company.com/api/app/integration/confluence/callback`Reemplaza **`zylon.company.com`** con el hostname donde está instalado Zylon en tu servidor.
-- Haz clic en **`Save changes`**.
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_10.png)
-
-1. En configuración:
-- En el menú izquierdo, navega a `Settings`. Copia los dos valores listados bajo **`Authentication details`**:
-    - Client ID
-    - Secret
-
-Necesitarás estos valores para el siguiente paso: [Configurar Zylon para usar la Aplicación de Atlassian](#configurar-zylon-para-usar-la-aplicación-de-atlassian)
-
-![image.png](/images/operator-manual/knowledge-base/confluence-images/image_11.png)
-
-## Configurar Zylon para usar la Aplicación de Atlassian
-
-Con los valores que hemos adquirido en el paso 10, necesitas editar el archivo de configuración de Zylon ubicado en `/etc/zylon/zylon-conf.yaml`
-
-<Tip>
-    El archivo de configuración es un archivo `.yaml` ¡ten cuidado con la sangría, espacios, punto y coma, comillas dobles!
-</Tip>
-
-Agrega el siguiente fragmento al final del archivo
-
-```bash
+```yaml
 integration:
   confluence:
     enabled: true
-    clientId: ""
-    clientSecret: ""
-    redirectUri: ""  
-
+    clientId: "CLIENT_ID"
+    clientSecret: "SECRET"
+    redirectUri: "https://zylon.example.com/api/app/integration/confluence/callback"
 ```
 
-Y completa las propiedades con los valores generados previamente:
+`redirectUri` es la `Callback URL` que registraste, letra por letra.
 
-- clientId → valor generado en el paso 10
-- clientSecret → valor generado en el paso 10
-- redirectUri → mismo valor que en el paso 9
+<Tabs>
+<Tab title="Consola">
 
-Guarda y cierra el archivo `/etc/zylon/zylon-conf.yaml`
+Abre **Configuration › Advanced** y pulsa **Add values file**. Llámalo `confluence` y pega el texto. Después pulsa **Apply changes** en la barra de abajo.
 
-Finalmente, ejecuta el siguiente comando para reiniciar Zylon y actualizar la configuración
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-zylon-cli update
+zylonctl config advanced add confluence --file confluence.yaml
+zylonctl sync
 ```
 
-¡Todo está listo 🎉
+El archivo tiene un secreto: bórralo de tu ordenador después. zylonctl guarda su propia copia.
 
-## Solución de Problemas
+</Tab>
+</Tabs>
 
-### Intento cargar archivos a la base de conocimiento y el botón de Confluence está deshabilitado
+La gente ya encuentra Confluence en la base de conocimiento de un proyecto, en **Añadir archivos**. Para que las páginas se actualicen solas, activa la [sincronización](/es/v2.0/operator-manual/configuration/cron-tasks/sync).
 
-Limpia la caché del navegador e intenta de nuevo.
+## Si no funciona
 
-### Cuando hago clic en `Upload files -> From Confluence` el inicio de sesión no funciona
+| Qué pasa | Qué mirar |
+|---|---|
+| Confluence no está en **Añadir archivos** | Que `enabled` sea `true` y los cambios estén aplicados. Recarga la página |
+| Atlassian muestra un error en vez del inicio de sesión | `clientId`, `clientSecret`, y que `redirectUri` sea igual que la `Callback URL` |
+| Solo puede entrar el dueño de la aplicación | Que `Sharing` esté activado en `Distribution` |
+| No hay espacios para elegir | Que la cuenta de Atlassian pueda abrir algún espacio, y los 10 permisos |
 
-- Verifica que el `clientId` `secretId` estén copiados y pegados correctamente en el archivo de configuración de Zylon
-- Verifica que la `Callback URL` sea correcta en el paso 9 y sea la misma que el `redirectUri` en el archivo de configuración.
-
-### No veo ningún espacio para importar
-
-- Asegúrate de haber iniciado sesión en Confluence con una cuenta que tenga acceso a espacios.
-- Verifica que los permisos requeridos sean correctos como se muestra en el paso 6
+Si un firewall limita lo que abre tu servidor, deja que llegue a `auth.atlassian.com` y `api.atlassian.com` por el puerto 443.

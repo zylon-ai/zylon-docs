@@ -1,166 +1,102 @@
 ---
 title: SharePoint
+description: "Let people add files from SharePoint and OneDrive to their projects."
 ---
 
-To integrate with SharePoint, you need to **create a Microsoft Entra application** that acts as a bridge between Zylon ↔ SharePoint and **configure Zylon** to use this Microsoft application.
+Each person signs in with their own Microsoft account, and only sees what that account can open. You register Zylon once in Microsoft Entra, and give Zylon the result.
 
-This guide walks you through integrating SharePoint with Zylon using Microsoft’s OAuth 2.0. This enables Zylon to securely access your SharePoint resources using delegated permissions.
+In the examples, replace `zylon.example.com` with the address of your Zylon.
 
-## Create a Microsoft Entra app
+## Register Zylon in Microsoft Entra
 
-First you need a Microsoft Entra application. We recommend to use a non-personal account to create this from the Microsoft Entra panel. This account does not need to have access to any items on SharePoint but has the right permissions to setup the app that will serve as a bridge between Zylon and SharePoint.
+Use an account that can register applications and give admin consent. It doesn't need access to any SharePoint site.
 
-1. Go to [https://entra.microsoft.com](https://entra.microsoft.com/).
+<Steps>
+  <Step title="Create the application">
+    Open [entra.microsoft.com](https://entra.microsoft.com/) and go to `App registrations` → `New registration`.
 
-On the left sidebar Click `Applications` → `App Registrations` → `New Registration`
+    - Name: for example `Zylon SharePoint`
+    - Supported account types: `Accounts in this organizational directory only`
+    - Redirect URI: choose `Web` and type `https://zylon.example.com/api/app/integration/sharepoint/callback`
 
-![imagen.png](/images/operator-manual/knowledge-base/sharepoint-images/imagen.png)
+    ![The form to register an application](/images/operator-manual/knowledge-base/sharepoint-images/Screenshot_2025-04-07_at_11.23.17.png)
+  </Step>
+  <Step title="Add the second address">
+    In the new application, open `Authentication` → `Add a platform` → `Single-page application`. Type `https://zylon.example.com`, with nothing after it, and press `Configure`.
 
-2. Provide a meaningful name for the Application.
-3. On Supported Account types choose `Accounts in this organizational directory only`
-4. Under `Redirect URI` → Select `Web` and add the followings redirect URL
+    ![The kinds of platform, with Single-page application marked](/images/operator-manual/knowledge-base/sharepoint-images/image_2.png)
+  </Step>
+  <Step title="Note the two IDs">
+    On `Overview`, copy the `Application (client) ID` and the `Directory (tenant) ID`.
+  </Step>
+  <Step title="Create a secret">
+    In `Certificates & secrets`, press `New client secret` and choose when it expires. Copy its `Value` now: Microsoft doesn't show it again.
 
-```
-https://{your-zylon-instance}.com/api/app/integration/sharepoint/callback
-```
+    ![The value of the secret](/images/operator-manual/knowledge-base/sharepoint-images/imagen_1.png)
+  </Step>
+  <Step title="Give it permissions">
+    In `API permissions`, press `Add a permission` and add these, all of them `Delegated permissions`:
 
-1. Click `Register`
+    | API | Permissions |
+    |---|---|
+    | Microsoft Graph | `Files.Read.All`, `offline_access`, `SharePointTenantSettings.Read.All`, `Sites.Read.All`, `User.Read` |
+    | SharePoint | `AllSites.Read`, `EnterpriseResource.Read`, `MyFiles.Read`, `Project.Read`, `Sites.Search.All`, `User.Read.All` |
 
-![Screenshot 2025-04-07 at 11.23.17.png](/images/operator-manual/knowledge-base/sharepoint-images/Screenshot_2025-04-07_at_11.23.17.png)
+    Then press `Grant admin consent`.
 
-2. Click on `Redirect URIs`
+    ![The button that gives admin consent](/images/operator-manual/knowledge-base/sharepoint-images/image_4.png)
+  </Step>
+</Steps>
 
-![image.png](/images/operator-manual/knowledge-base/sharepoint-images/image.png)
+## Connect Zylon
 
-3. Click on `Add a platform`
+Put your values in a file, such as `sharepoint.yaml`:
 
-![image.png](/images/operator-manual/knowledge-base/sharepoint-images/image_1.png)
-
-4. Click on `Single-Page application`
-
-![image.png](/images/operator-manual/knowledge-base/sharepoint-images/image_2.png)
-
-5. Add the following URL and click `Configure`:
-
-```
-https://{your-zylon-instance}.com
-```
-
-6. Now that the app is created, note the `Application (client) Id` and `Directory (tenant) id` from the `Overview` page.
-
-![image.png](/images/operator-manual/knowledge-base/sharepoint-images/image_3.png)
-
-7. Let’s create an application secret
-
-Navigate to `Certificates & secrets` → Click `+ New client secret` → Add a description and expiration date(if you add a date coming up shortly you have to be aware your integration will stop working when the secret expires)
-
-Copy the Client Secret`value`. The secret value will not be accesible later.
-
-![imagen.png](/images/operator-manual/knowledge-base/sharepoint-images/imagen_1.png)
-
-
-Now we have to configure the API permissions our client application will have.
-
-Navigate to `API Permissions` → `+ Add a permission` → `Microsoft Graph` → `Delegated permissions` and include the permissions below then click on `Add permissions`
-
-- `Files.Read.All`
-- `OpenId permissions.offline_access`
-- `SharePointTenantSettings.Read.All`
-- `Sites.Read.All`
-- `User.Read`
-
-Navigate to `API Permissions` → `+ Add a permission` → `SharePoint` → `Delegated permissions` and include the permissions below then click on `Add permissions`
-
-- `AllSites.Read`
-- `EnterpriseResource.Read`
-- `MyFiles.Read`
-- `Project.Read`
-- `Sites.Search.All`
-- `User.Read.All`
-
-After adding both list of permissions click on `Grant admin consent for [Your Org]` and confirm by clicking `Yes`
-
-![image.png](/images/operator-manual/knowledge-base/sharepoint-images/image_4.png)
-
-## Configure Zylon with your Azure AD app
-
-With the values we have acquired in previous
-steps we will edit Zylon config file located in `/etc/zylon/zylon-conf.yaml`
-
-
-Add the following snippet to the bottom of the file
-
-```bash
+```yaml
 integration:
   sharepoint:
     enabled: true
-    clientId: "" //From step 10 - Application client Id
-    clientSecret: "" //From step 11 - Secret value
-    redirectUri: "" //From step 4
-    domain: "" //Your sharepoint domain. ex: https://zylonai.sharepoint.com
-    tenantId: "" //From step 10 - Directory tenant Id
-    entrySite: "" //Optional: Default Entry SharePoint site URL
-    entryList: "" //Optional: Default Entry list name (e.g., "Documents")
-    entryFolder: "" //Optional: Default Entry folder name
+    clientId: "APPLICATION_CLIENT_ID"
+    clientSecret: "VALUE_OF_THE_SECRET"
+    tenantId: "DIRECTORY_TENANT_ID"
+    redirectUri: "https://zylon.example.com/api/app/integration/sharepoint/callback"
+    domain: "https://acme.sharepoint.com"
 ```
 
-And fill the properties with the values generated previously:
+`redirectUri` is the first address that you registered, letter by letter. `domain` is the address of your SharePoint.
 
-- clientId → value generated on step 10
-- clientSecret → value generated on step 11
-- redirectUri → same value as step 4
-- domain → Your sharepoint url
-- tenantId → same value as step 10
-- entrySite → (Optional) Default SharePoint site URL. See [Configuring Default Opening Folder](#configuring-default-opening-folder) section below
-- entryList → (Optional) Default list name, e.g., "Documents". See [Configuring Default Opening Folder](#configuring-default-opening-folder) section below
-- entryFolder → (Optional) Default folder name. See [Configuring Default Opening Folder](#configuring-default-opening-folder) section below
-Save and close `/etc/zylon/zylon-conf.yaml` file
+<Tabs>
+<Tab title="Console">
 
-Finally, execute the following command to reset Zylon and update the config
+Open **Configuration › Advanced** and press **Add values file**. Name it `sharepoint` and paste the text. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-sudo zylon-cli sync
+zylonctl config advanced add sharepoint --file sharepoint.yaml
+zylonctl sync
 ```
 
-You are all set 🎉
+The file has a secret: delete it from your computer afterwards. zylonctl keeps its own copy.
 
-## Configuring Default Opening Folder
+</Tab>
+</Tabs>
 
-You can configure a default opening folder for the SharePoint integration. This allows the integration to open directly to a specific folder when users access SharePoint through Zylon, improving the user experience by skipping navigation steps.
+People now find SharePoint in the Knowledge Base of a project, in **Add files**. To keep the files up to date by themselves, turn on [Sync](/en/v2.0/operator-manual/configuration/cron-tasks/sync).
 
-The three optional fields control the entry point for the integration:
+<Warning>
+When the secret expires, SharePoint stops working in Zylon. Create a new one before, and change `clientSecret` in the same file.
+</Warning>
 
-- `entrySite`: The absolute SharePoint site URL (works for both SharePoint and OneDrive)
-- `entryList`: The list name within the site (e.g., "Documents" is the default for SharePoint)
-- `entryFolder`: The folder name within the list
+## If it doesn't work
 
-**Important:** You must use absolute SharePoint paths for the `entrySite` field, even for OneDrive. The path format should be like:
-```
-https://example-my.sharepoint.com/personal/user_example_onmicrosoft_com
-```
+| What happens | What to look at |
+|---|---|
+| SharePoint isn't in **Add files** | `enabled` is `true` and the changes are applied. Reload the page |
+| Microsoft says that the redirect URI doesn't match | The two addresses in Microsoft Entra, and `redirectUri` |
+| Microsoft doesn't accept the application | `clientId`, `clientSecret` and `tenantId`. The secret is its `Value`, not its ID |
+| The window to choose files doesn't open | `domain`, and the second address, of the `Single-page application` |
+| It works for a time and then stops | The secret expired |
 
-### Example Configuration
-
-If you want the integration to open by default to the "Defense and Security" folder in the Documents list for the user `user_example_onmicrosoft_com`, you would configure:
-
-```bash
-entrySite: "https://example-my.sharepoint.com/personal/user_example_onmicrosoft_com"
-entryList: "Documents" //Default on SharePoint
-entryFolder: "Defense and Security"
-```
-
-This configuration will make the integration open directly to the "Defense and Security" folder when users access SharePoint through Zylon.
-
-**Note:** All three fields are optional. If they are not set or left empty, they will be ignored and the integration will use the default behavior (opening at the root level).
-
-## Troubleshooting
-
-### I tried to upload files to the knowledge base but the SharePoint button is greyed out
-
-Clear the browser cache and try again.
-
-### When I click on `Upload files -> From SharePoint` the log in is not working
-
-- Check that the `clientId` `secretId` are copy pasted correctly into Zylon config file
-- Check that `redirectUri` is the same as step 4 and that your domain from sharepoint is right
-- Check that the `tenantId` being used matches the one under the `Overview` page of your application on Azure AD
+If a firewall limits what your server opens, let it reach `login.microsoftonline.com`, `graph.microsoft.com` and `*.sharepoint.com` on port 443.

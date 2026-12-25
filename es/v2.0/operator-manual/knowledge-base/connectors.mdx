@@ -1,0 +1,70 @@
+---
+title: "Conectores"
+description: "Permite que la gente conecte su propio Gmail, SharePoint, Jira y otras cuentas a Zylon."
+---
+
+Un conector es una app a la que la gente puede vincular su propia cuenta, como Gmail, SharePoint o Jira. Los asistentes y los servidores MCP trabajan entonces con ella como esa persona: cada uno usa solo su propia cuenta, con el acceso que tú permitas.
+
+Los conectores se añaden en el Backoffice. Necesitas el rol Operator o SuperAdmin.
+
+## Añade un conector
+
+<Steps>
+  <Step title="Abre la página">
+    En el [Backoffice](/es/v2.0/operator-manual/backoffice/accessing-the-backoffice), abre **Gestor de Conectores › Configuración de conectores** y pulsa **Nuevo conector**.
+  </Step>
+  <Step title="Elige la app">
+    Elige una de las **Apps populares**, que ya traen el acceso adecuado, o **Cualquier app de un proveedor** para elegirlo tú.
+  </Step>
+  <Step title="Registra Zylon en el proveedor">
+    La página muestra los pasos de ese proveedor y la **URI de redirección** que tienes que copiar allí. Es la misma para todos: `https://zylon.example.com/integrations/callback`, con la dirección de tu Zylon.
+
+    Pega el **ID de cliente** y el **Secreto de cliente** que te dé el proveedor.
+  </Step>
+  <Step title="Ponle nombre y elige su acceso">
+    El **Nombre visible** es el que ve la gente. En **Permisos**, pide solo lo que necesita. Después pulsa **Crear conector**.
+  </Step>
+</Steps>
+
+## Las apps
+
+| App | Qué puede hacer Zylon al principio | Dónde registras Zylon |
+|---|---|---|
+| Gmail | Leer el correo | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) |
+| Google Drive | Leer archivos | Google Cloud Console |
+| Google Calendar | Leer calendarios | Google Cloud Console |
+| Outlook | Leer el correo y los calendarios | [Microsoft Entra](https://entra.microsoft.com/) |
+| OneDrive | Leer archivos | Microsoft Entra |
+| SharePoint | Leer sitios y documentos | Microsoft Entra |
+| Confluence | Leer y buscar páginas | [Consola para desarrolladores de Atlassian](https://developer.atlassian.com/console/myapps/) |
+| Jira | Leer incidencias y proyectos | Consola para desarrolladores de Atlassian |
+| Claromentis | Lo que esa persona puede abrir | En ningún sitio: cada uno escribe su usuario y su contraseña |
+
+También sirve cualquier otro servicio con OAuth 2.0: tú escribes sus direcciones.
+
+Con Microsoft, rellena **Inquilino** con el ID de tu directorio. Sin él, también se pueden vincular cuentas de otras empresas.
+
+## Qué hace la gente
+
+Abre **Credenciales** en el workspace. En **Apps que puedes conectar**, pulsa **Conectar** e inicia sesión con su propia cuenta.
+
+## Cambia o quita un conector
+
+En **Gestor de Conectores › Configuración de conectores**, elige **Editar conector** para cambiarlo. Quien ya se conectó conserva su cuenta, pero el nuevo acceso solo se aplica cuando se conecta otra vez.
+
+<Warning>
+Al eliminar un conector también se eliminan las cuentas que la gente vinculó a él. Para pararlo un tiempo, quita **Activado**: vuelven a funcionar cuando lo actives.
+</Warning>
+
+## Si no funciona
+
+| Qué pasa | Qué mirar |
+|---|---|
+| El proveedor dice que la URI de redirección no coincide | Tiene que ser la que muestra la página, letra por letra |
+| Microsoft pide un administrador | Da el consentimiento de administrador a los permisos en Microsoft Entra |
+| Funcionaba y dejó de hacerlo | El secreto de cliente caducó. Crea otro y pégalo con **Editar conector** |
+| Una app de tu propia red no responde | Zylon necesita `https` y [su dirección permitida](/es/v2.0/operator-manual/configuration/network/private-databases). Si tu empresa firma sus certificados, añádelos a [Trusted CAs](/es/v2.0/operator-manual/configuration/network/trusted-cas) |
+
+## Copia documentos en un proyecto
+
+Un conector no copia nada en Zylon. Para añadir documentos a la base de conocimiento de un proyecto y mantenerlos al día, mira [Conectores de conocimiento](/es/v2.0/operator-manual/knowledge-base/overview).

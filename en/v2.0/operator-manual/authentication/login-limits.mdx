@@ -1,30 +1,64 @@
 ---
 title: "Login Limits"
-description: "Limit repeated failed password sign-ins for local and LDAP accounts."
+description: "Block an account for a while after too many wrong passwords."
 ---
 
-Zylon temporarily limits password sign-ins after repeated failures on the same account. This protection is enabled by default for local and [LDAP](/en/v2.0/operator-manual/authentication/ldap) accounts. If a user sees a temporary limit, ask them to wait for the time shown before trying again.
+Nobody should be able to guess a password by trying. People sign in through Keycloak, and programs can sign in through Zylon's API, so there are two limits.
 
-### Configuration
+## The sign-in page
 
-| Key | Default | Values | Description |
-| --- | --- | --- | --- |
-| `auth.loginThrottle.enabled` | `true` | `true`, `false` | Enables login limits for password authentication. |
-| `auth.loginThrottle.capacity` | `5` | Positive integer | Maximum number of failed attempts allowed in a burst per account. |
-| `auth.loginThrottle.leakIntervalSeconds` | `300` | Positive integer | Recovery interval in seconds for one failed attempt. |
+This limit is off until you turn it on:
 
-### Example
+1. [Open Keycloak's console](/en/v2.0/operator-manual/authentication/company-sign-in#open-keycloaks-console), in the realm **zylon**.
+2. Go to **Realm settings › Security defenses › Brute force detection**.
+3. In **Brute Force Mode**, choose **Lockout temporarily**.
+4. In **Max login failures**, write how many wrong passwords you allow, such as `5`, and press **Save**.
 
-The following settings show the defaults in `/etc/zylon/zylon-conf.yaml`.
+The account opens again by itself after a while. **Max wait** is the longest that it can stay blocked.
+
+If people sign in with your directory, choose fewer failures than the directory does. That way Zylon stops before the directory blocks their account.
+
+## The API
+
+A program can sign in to Zylon's API with an email and a password. Zylon limits how many wrong passwords it accepts for each account, so that nobody can guess one by trying. It is on by default.
+
+### How it works
+
+An account can fail 5 times in a row, and gets one attempt back every 5 minutes. Past the limit, the API answers `429`, and its `Retry-After` header says how many seconds to wait.
+
+### Change the limits
+
+Put the new limits in a file, such as `login-limits.yaml`:
 
 ```yaml
 auth:
   loginThrottle:
-    enabled: true
-    capacity: 5
-    leakIntervalSeconds: 300
+    capacity: 3
+    leakIntervalSeconds: 600
 ```
 
-If you use LDAP or Active Directory, review these values against your directory's account lockout policy before changing them. The directory enforces its own limits.
+| Key | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | `false` turns the limit off |
+| `capacity` | `5` | Wrong passwords in a row for one account |
+| `leakIntervalSeconds` | `300` | Seconds until one attempt comes back |
 
-Run `sudo zylon-cli sync` after changing the configuration.
+<Warning>
+`capacity` and `leakIntervalSeconds` must be whole numbers above 0. With anything else, Zylon doesn't start.
+</Warning>
+
+<Tabs>
+<Tab title="Console">
+
+Open **Configuration › Advanced** and press **Add values file**. Name it `login-limits` and paste the text. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add login-limits --file login-limits.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

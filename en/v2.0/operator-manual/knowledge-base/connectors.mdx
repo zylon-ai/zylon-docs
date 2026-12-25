@@ -1,0 +1,70 @@
+---
+title: "Connectors"
+description: "Let people connect their own Gmail, SharePoint, Jira and other accounts to Zylon."
+---
+
+A connector is an app that people can link their own account to, such as Gmail, SharePoint or Jira. Assistants and MCP servers then work with it as that person: each one only uses their own account, with only the access that you allow.
+
+You add connectors in the Backoffice. You need the role Operator or SuperAdmin.
+
+## Add a connector
+
+<Steps>
+  <Step title="Open the page">
+    In the [Backoffice](/en/v2.0/operator-manual/backoffice/accessing-the-backoffice), open **Connector Manager › Connector setup** and press **New connector**.
+  </Step>
+  <Step title="Choose the app">
+    Pick one of the **Popular apps**, which come with the right access, or **Any app on a provider** to choose it yourself.
+  </Step>
+  <Step title="Register Zylon with the provider">
+    The page shows the steps for that provider and the **Redirect URI** to copy there. It is the same for all of them: `https://zylon.example.com/integrations/callback`, with the address of your Zylon.
+
+    Paste the **Client ID** and the **Client secret** that the provider gives you.
+  </Step>
+  <Step title="Name it and choose its access">
+    **Display name** is what people see. Under **Scopes**, ask only for what they need. Then press **Create connector**.
+  </Step>
+</Steps>
+
+## The apps
+
+| App | What Zylon can do at first | Where you register Zylon |
+|---|---|---|
+| Gmail | Read email | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) |
+| Google Drive | Read files | Google Cloud Console |
+| Google Calendar | Read calendars | Google Cloud Console |
+| Outlook | Read email and calendars | [Microsoft Entra](https://entra.microsoft.com/) |
+| OneDrive | Read files | Microsoft Entra |
+| SharePoint | Read sites and documents | Microsoft Entra |
+| Confluence | Read and search pages | [Atlassian developer console](https://developer.atlassian.com/console/myapps/) |
+| Jira | Read issues and projects | Atlassian developer console |
+| Claromentis | What that person can open | Nowhere: people type their own user and password |
+
+Any other service with OAuth 2.0 works too: you enter its addresses yourself.
+
+With Microsoft, fill in **Tenant** with your directory's ID. Without it, accounts from other companies can be linked too.
+
+## What people do
+
+They open **Credentials** in the workspace. Under **Apps you can connect**, they press **Connect** and sign in with their own account.
+
+## Change or remove a connector
+
+In **Connector Manager › Connector setup**, choose **Edit connector** to change it. People who already connected keep their accounts, but new access only applies once they connect again.
+
+<Warning>
+Deleting a connector also deletes the accounts that people linked to it. To stop it for a while, turn off **Enabled** instead: they work again when you turn it on.
+</Warning>
+
+## If it doesn't work
+
+| What happens | What to look at |
+|---|---|
+| The provider says that the redirect URI doesn't match | It has to be the one that the page shows, letter by letter |
+| Microsoft asks for an administrator | Grant admin consent for the permissions in Microsoft Entra |
+| It worked and then stopped | The client secret expired. Create another one and paste it with **Edit connector** |
+| An app in your own network doesn't answer | Zylon needs `https`, and [its address allowed](/en/v2.0/operator-manual/configuration/network/private-databases). If your company signs its certificates, add them to [Trusted CAs](/en/v2.0/operator-manual/configuration/network/trusted-cas) |
+
+## Copy documents into a project
+
+A connector doesn't copy anything into Zylon. To add documents to the Knowledge Base of a project and keep them up to date, see [Knowledge Connectors](/en/v2.0/operator-manual/knowledge-base/overview).

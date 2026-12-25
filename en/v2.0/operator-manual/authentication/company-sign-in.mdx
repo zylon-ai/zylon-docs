@@ -1,0 +1,88 @@
+---
+title: "Company Sign-in"
+description: "Let people sign in with Google, Microsoft or the directory of your company."
+---
+
+People sign in to Zylon through Keycloak, a part of Zylon. At first they use their email and a Zylon password. To let them use the account that they already have at work, connect it in Keycloak's console.
+
+## Open Keycloak's console
+
+<Steps>
+  <Step title="Get the administrator's password">
+    <Tabs>
+    <Tab title="Console">
+
+    Open **Maintenance › Passwords** and press **Show**.
+
+    </Tab>
+    <Tab title="Terminal">
+
+    ```bash
+    zylonctl admin-access show
+    ```
+
+    </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Sign in">
+    Open `https://zylon.example.com/auth/admin`, with the address of your Zylon. The user is `admin`.
+  </Step>
+  <Step title="Choose the realm zylon">
+    Press **Manage realms** and choose **zylon**. Everything in these pages goes there, never in **master**.
+  </Step>
+</Steps>
+
+## Connect your company's accounts
+
+<CardGroup cols={3}>
+  <Card title="Google" icon="google" href="/en/v2.0/operator-manual/openid/google">
+    Google Workspace accounts
+  </Card>
+  <Card title="Microsoft" icon="microsoft" href="/en/v2.0/operator-manual/openid/microsoft">
+    Microsoft Entra ID accounts
+  </Card>
+  <Card title="LDAP" icon="address-book" href="/en/v2.0/operator-manual/authentication/ldap">
+    Active Directory or another LDAP directory
+  </Card>
+</CardGroup>
+
+Zylon creates the account of a new person the first time they sign in. They can use the workspace; an operator gives them other roles in the [Backoffice](/en/v2.0/operator-manual/backoffice/roles-and-permissions). Zylon doesn't read the groups of your company.
+
+## Let people recover their password
+
+**Forgot Password?** on the sign-in page sends an email, so Keycloak needs a mail server. In Keycloak's console, open **Realm settings › Email**, fill in **From**, **Host** and the port, and press **Test connection**.
+
+If the mail server is in your own network, [allow its address](/en/v2.0/operator-manual/configuration/network/private-databases) for **All of Zylon** first.
+
+Without a mail server, an operator gives a new password, which is printed once:
+
+```bash
+zylonctl account reset-password person@example.com
+```
+
+## If you come from an earlier version
+
+The `auth.google`, `auth.microsoft` and `auth.ldap` settings of earlier versions no longer do anything. Connect your company's accounts again as above, and then take the old settings out, because they hold a password that nothing uses now.
+
+<Tabs>
+<Tab title="Console">
+
+Open **Configuration › Advanced**. In the file that has `auth`, delete `google`, `microsoft` and `ldap` with what is inside them. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced list
+zylonctl config advanced show NAME > settings.yaml
+```
+
+Under `auth` in `settings.yaml`, delete `google`, `microsoft` and `ldap` with what is inside them. Then:
+
+```bash
+zylonctl config advanced update NAME --file settings.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

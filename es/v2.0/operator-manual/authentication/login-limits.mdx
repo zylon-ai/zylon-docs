@@ -1,30 +1,64 @@
 ---
 title: "Límites de inicio de sesión"
-description: "Limita los intentos fallidos de inicio de sesión con contraseña en cuentas locales y LDAP."
+description: "Bloquea una cuenta durante un tiempo después de demasiadas contraseñas incorrectas."
 ---
 
-Zylon limita temporalmente el inicio de sesión con contraseña tras varios intentos fallidos en una misma cuenta. Esta protección está activada de forma predeterminada para las cuentas locales y de [LDAP](/es/v2.0/operator-manual/authentication/ldap). Si un usuario ve un aviso de límite temporal, pídele que espere el tiempo indicado antes de volver a intentarlo.
+Nadie debería poder adivinar una contraseña probando. La gente entra a través de Keycloak, y los programas pueden entrar por la API de Zylon, así que hay dos límites.
 
-### Configuración
+## La página de inicio de sesión
 
-| Clave | Valor predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `auth.loginThrottle.enabled` | `true` | `true`, `false` | Activa los límites de inicio de sesión con contraseña. |
-| `auth.loginThrottle.capacity` | `5` | Entero positivo | Número máximo de intentos fallidos que se permiten en un breve periodo por cuenta. |
-| `auth.loginThrottle.leakIntervalSeconds` | `300` | Entero positivo | Intervalo en segundos para recuperar un intento tras un fallo. |
+Este límite está desactivado hasta que lo actives:
 
-### Ejemplo
+1. [Abre la consola de Keycloak](/es/v2.0/operator-manual/authentication/company-sign-in#abre-la-consola-de-keycloak), en el realm **zylon**.
+2. Ve a **Realm settings › Security defenses › Brute force detection**.
+3. En **Brute Force Mode**, elige **Lockout temporarily**.
+4. En **Max login failures**, escribe cuántas contraseñas incorrectas permites, por ejemplo `5`, y pulsa **Save**.
 
-Estos son los valores predeterminados en `/etc/zylon/zylon-conf.yaml`.
+La cuenta se abre otra vez sola después de un tiempo. **Max wait** es lo máximo que puede estar bloqueada.
+
+Si la gente entra con tu directorio, elige menos fallos que el directorio. Así Zylon para antes de que el directorio bloquee su cuenta.
+
+## La API
+
+Un programa puede entrar en la API de Zylon con un correo y una contraseña. Zylon limita cuántas contraseñas incorrectas acepta para cada cuenta, para que nadie adivine una probando. Está activado de forma predeterminada.
+
+### Cómo funciona
+
+Una cuenta puede fallar 5 veces seguidas, y recupera un intento cada 5 minutos. Pasado el límite, la API responde `429`, y su cabecera `Retry-After` dice cuántos segundos hay que esperar.
+
+### Cambiar los límites
+
+Pon los límites nuevos en un archivo, por ejemplo `login-limits.yaml`:
 
 ```yaml
 auth:
   loginThrottle:
-    enabled: true
-    capacity: 5
-    leakIntervalSeconds: 300
+    capacity: 3
+    leakIntervalSeconds: 600
 ```
 
-Si utilizas LDAP o Active Directory, revisa la política de bloqueo de cuentas del directorio antes de cambiar estos valores. El directorio aplica sus propios límites.
+| Clave | Por defecto | Qué hace |
+|---|---|---|
+| `enabled` | `true` | `false` quita el límite |
+| `capacity` | `5` | Contraseñas incorrectas seguidas para una cuenta |
+| `leakIntervalSeconds` | `300` | Segundos hasta recuperar un intento |
 
-Ejecuta `sudo zylon-cli sync` después de cambiar la configuración.
+<Warning>
+`capacity` y `leakIntervalSeconds` tienen que ser números enteros mayores que 0. Con otra cosa, Zylon no arranca.
+</Warning>
+
+<Tabs>
+<Tab title="Consola">
+
+Abre **Configuration › Advanced** y pulsa **Add values file**. Llámalo `login-limits` y pega el texto. Después pulsa **Apply changes** en la barra de abajo.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add login-limits --file login-limits.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

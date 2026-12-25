@@ -1,5 +1,5 @@
 ---
-title: "Descripción General de la Configuración"
+title: "Cambiar un ajuste"
 description: "Cambia un ajuste, revísalo y aplícalo."
 ---
 
@@ -55,6 +55,28 @@ Para una contraseña o una clave, escribe `-` como valor, por ejemplo `external.
 <Note>
 Al aplicar pueden reiniciarse partes de Zylon, y la gente puede quedarse sin conexión unos minutos. Elige un momento tranquilo.
 </Note>
+
+## Deshacer un cambio
+
+<Tabs>
+<Tab title="Consola">
+
+Mientras la barra dice que hay cambios en espera, Zylon todavía no los tiene. **Discard**, en la barra, los quita todos. Para quitar solo uno, pulsa **See changes** y después **Undo** a su lado.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config discard
+zylonctl config discard assistant_name
+```
+
+El primer comando quita todo lo que aún no se ha aplicado, y el segundo un solo ajuste.
+
+</Tab>
+</Tabs>
+
+Si ya aplicaste el cambio, vuelve a poner el valor anterior y aplícalo.
 
 ## Volver al valor por defecto
 

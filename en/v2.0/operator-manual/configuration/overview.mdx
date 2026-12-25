@@ -1,5 +1,5 @@
 ---
-title: "Configuration Overview"
+title: "Change a setting"
 description: "Change a setting, review it and apply it."
 ---
 
@@ -55,6 +55,28 @@ For a password or a key, write `-` as the value, such as `external.brave.api_key
 <Note>
 Applying can restart parts of Zylon, and people may be disconnected for some minutes. Choose a quiet moment.
 </Note>
+
+## Undo a change
+
+<Tabs>
+<Tab title="Console">
+
+While the bar says that changes wait, Zylon doesn't have them yet. **Discard** in the bar takes them all back. To take back only one, press **See changes** and then **Undo** beside it.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config discard
+zylonctl config discard assistant_name
+```
+
+The first command takes back everything that isn't applied yet, and the second one a single setting.
+
+</Tab>
+</Tabs>
+
+If you already applied a change, set the earlier value again and apply it.
 
 ## Go back to the default
 

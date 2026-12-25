@@ -167,7 +167,7 @@ zylonctl instance list
 
 #### instance show
 
-Print all that zylonctl keeps about an instance, as JSON
+Print what zylonctl keeps about an instance, in JSON
 
 ```bash
 zylonctl instance show [name]
@@ -240,9 +240,22 @@ zylonctl instance rename <name> <new>
 | `name` | the instance's name |
 | `new` | its new name: letters, digits, ".", "_" and "-" |
 
+#### instance move
+
+Move an instance in the list, here and in the console
+
+```bash
+zylonctl instance move <name> <position>
+```
+
+| Argument | What it does |
+|---|---|
+| `name` | the instance's name |
+| `position` | its place in the list: 1 is the first, and a number past the end is the last |
+
 #### instance remove
 
-Forget an instance on this computer. Zylon keeps running
+Forget an instance here. Zylon keeps running
 
 Forget an instance on this computer: its nodes, how to reach them and the results of its checks. Nothing changes on its nodes, so Zylon keeps running and the instance can be added again.
 
@@ -866,6 +879,32 @@ zylonctl config unset <paths...>
 | Argument | What it does |
 |---|---|
 | `paths` | paths of the settings, such as assistant_name |
+
+#### config discard
+
+Take back changes that were saved but not applied
+
+```bash
+zylonctl config discard [paths...]
+```
+
+| Argument | What it does |
+|---|---|
+| `paths` | settings to take back; everything when left out |
+
+| Option | What it does |
+|---|---|
+| `-y, --yes` | go ahead without asking |
+
+Examples:
+
+```bash
+zylonctl config discard
+```
+
+```bash
+zylonctl config discard assistant_name
+```
 
 #### config advanced
 

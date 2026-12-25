@@ -9,7 +9,7 @@ What there is comes from scripts/zylonctl.json, which zylonctl writes (`bun run 
 It reads in a page:
 
 - commands, in backticks or in a terminal block: `zylonctl backup create --full`;
-- places in the console, in bold with ›: **Configuration › Workspace & tools › Assistant name**;
+- places in the console, in bold with ›: **Configuration › Workspace & tools › Assistant name**. Keycloak's and the Backoffice's screens are let through;
 - what the screen says, in bold inside <Tab title="Console"> (Spanish: "Consola"): **Save changes**;
 - pictures of the console: /images/v2.0/console/acme-prod--backups.png.
 """
@@ -39,6 +39,12 @@ CONSOLE_TAB = re.compile(r"""<Tab\b[^>]*title=["'](?:Console|Consola)["']""")
 CODE = re.compile(r"`([^`]+)`")
 BOLD = re.compile(r"\*\*([^*]+)\*\*")
 SEPARATOR = " › "
+# Screens of Keycloak and of Zylon's Backoffice, which the manual writes in the same way: **Realm settings › Email**.
+# zylonctl can't say whether they exist, so only the first word of the place is recognized.
+OTHER_SCREENS = {
+    "Realm settings", "Identity providers", "User federation", "Action",  # Keycloak
+    "Connector Manager", "Gestor de Conectores",  # Backoffice
+}
 PICTURES = f"images/{SLUG}/console"
 PICTURE = re.compile(rf"/{PICTURES}/([\w-]+\.png)")
 
@@ -168,6 +174,8 @@ def place_problem(place, zylonctl):
     if place in zylonctl.places:
         return None
     parts = place.split(SEPARATOR)
+    if parts[0] in OTHER_SCREENS:
+        return None
     same_name = [other for other in zylonctl.places if other.endswith(SEPARATOR + parts[-1])]
     closest = nearest(place, same_name or zylonctl.places)
     for length in range(len(parts), 0, -1):
@@ -231,7 +239,7 @@ def problems_in(text, zylonctl):
 def old_tool_problems(text):
     found = []
     for number, line in enumerate(text.splitlines(), 1):
-        name = OLD_TOOL.search(line)
+        name = OLD_TOOL.search(line.replace("/operator-manual/from-zylon-cli", ""))  # A link to that page is fine.
         if name:
             found.append((number, f'"{name[0]}" belongs to the old tool. Say how zylonctl does it, or link to from-zylon-cli'))
     return found

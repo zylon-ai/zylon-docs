@@ -120,6 +120,9 @@ class ConsoleTests(unittest.TestCase):
             with self.subTest(place=place):
                 self.assertIn(message, problems(f"Open **{place}**")[0][1])
 
+    def test_screens_of_keycloak_and_the_backoffice_are_not_the_consoles(self):
+        self.assertEqual(problems("Open **Realm settings › Email**, then **Connector Manager › Connector setup**."), [])
+
     def test_bold_in_a_console_tab_is_what_the_screen_says(self):
         page = '<Tabs>\n<Tab title="{}">\nPress **Back up now**, then **Install cert-manager** or **Backup now**.\n</Tab>\n<Tab title="Command line">\n**Before** you start\n</Tab>\n</Tabs>\n**Never** mind'
         for title in ("Console", "Consola"):
@@ -152,7 +155,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(self.check(), (0, ["OK: the 2.0 pages only name what zylonctl has."]))
 
     def test_the_old_tool_is_only_for_the_pages_about_leaving_it(self):
-        text = "Run `sudo zylon-cli sync`, `sudo zylon status` or edit /etc/zylon/zylon-conf.yaml.\nThe Zylon CLI\n`sudo zylonctl status`"
+        text = "Run `sudo zylon-cli sync`, `sudo zylon status` or edit /etc/zylon/zylon-conf.yaml.\nThe Zylon CLI\n`sudo zylonctl status`\n[Bring it](/en/v2.0/operator-manual/from-zylon-cli)"
         self.write("en/v2.0/operator-manual/from-zylon-cli.mdx", text)
         self.write("en/v2.0/changelog/overview.mdx", text)
         self.write("snippets/v2.0/en/config.mdx", text)

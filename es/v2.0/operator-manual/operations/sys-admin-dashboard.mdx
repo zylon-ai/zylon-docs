@@ -1,95 +1,62 @@
 ---
 title: "Panel de Administración del Sistema"
-description: "Monitorea y gestiona la salud del sistema, el rendimiento y las actividades de los usuarios con el Panel de Administración del Sistema."
+description: "Mira qué hay en el clúster, lee los registros y reinicia una parte de Zylon."
 ---
 
-Zylon viene con un [Kubernetes Dashboard](https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/) integrado,
-que te ayudará a monitorear y diagnosticar problemas con tu instalación.
+zylonctl muestra el clúster donde funciona Zylon: sus pods, con sus registros y eventos, y lo llenos que están los servidores. No hay nada que activar, y no tiene dirección web ni contraseña propias.
 
-Para habilitarlo, necesitarás editar tu archivo de configuración en `/etc/zylon/zylon-conf.yaml` y agregar la siguiente sección:
-```yaml
-adminDashboard:
-  enabled: true
-  exposeIngress: true
-```
+<Tabs>
+<Tab title="Consola">
 
-A continuación, actualiza tu sistema Zylon ejecutando:
+Abre **Troubleshoot › Kubernetes dashboard**. **Overview** dice cómo está el clúster, y en **Needs attention** está lo que falla. Las otras pestañas tienen todo lo que hay: **Nodes**, **Workloads**, **Network**, **Config**, **Storage** y **Events**.
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
-sudo zylon-cli sync
+zylonctl status workloads
+zylonctl logs
 ```
 
-Una vez que se complete la actualización, accede al panel en:
-`https://<zylon.company.com>/kube-dashboard`
+`zylonctl logs` sin nombre dice qué partes tiene Zylon y cómo está cada una.
 
-Para iniciar sesión, puedes generar un token de corta duración:
+</Tab>
+</Tabs>
+
+## Algo no funciona
+
+<Tabs>
+<Tab title="Consola">
+
+1. Mira en **Needs attention**, en **Overview**.
+2. Abre el pod que falla. **Events** dice por qué no arranca, y **Logs** lo que ha escrito.
+3. Para arrancarlo otra vez, elige **Restart** en el menú de su workload.
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
-kubectl -n zylon create token zylon
-```
-O un token permanente:
-```bash
-kubectl get secret zylon-token -n zylon -o jsonpath='{.data.token}' | base64 -d
+zylonctl logs backend
+zylonctl logs backend --previous
+zylonctl restart backend
 ```
 
-<Warning>
-    El token permanente proporcionará acceso completo de administrador a tu clúster de Kubernetes.
-    Manténlo secreto y seguro.
-</Warning>
+`--previous` muestra lo que escribió antes de reiniciarse.
 
-<Tip>
-    Zylon usa múltiples namespaces, puedes verificar el estado de cada uno.
-    Selecciona el namespace correcto del menú desplegable en la esquina superior izquierda.
+</Tab>
+</Tabs>
 
-    * zylon: Componentes del sistema Zylon
-    * openebs: Sistema de almacenamiento OpenEBS
-    * nvidia: Controlador NVIDIA y plugin de dispositivo
-</Tip>
+## Qué namespace elegir
 
+El panel se abre en el de Zylon. Elige otro en la parte de arriba de la página:
 
-Después de iniciar sesión, podrás ver el estado de tu instalación de Zylon, incluyendo:
-- Pods
-- Logs
-- Métricas básicas sobre el uso de CPU y memoria
+| Namespace | Qué tiene |
+|---|---|
+| `zylon` | Zylon |
+| `openebs` | Los discos que usa Zylon |
+| `nvidia` | Lo que permite a los pods usar la GPU |
 
-## Preguntas frecuentes
+## Antes de cambiar algo aquí
 
-### ❓ ¿Por dónde empiezo cuando algo no funciona?
-
-Cuando abres el panel de Kubernetes por primera vez, verás una vista general del estado de tus cargas de trabajo y del clúster.
-Esta vista muestra el estado actual de los recursos en ejecución, como Pods, Deployments y el uso básico de CPU y memoria.
-
-![image](/images/operator-manual/k8s-1.png)
-
----
-
-### ❓ ¿Qué namespace debo seleccionar?
-
-Zylon utiliza varios namespaces, pero la mayoría de los problemas relacionados con workspaces y la plataforma estarán en el namespace `zylon`.
-
-1. Abre el desplegable de namespaces en la **esquina superior izquierda** del dashboard
-2. Selecciona el namespace que quieras revisar
-3. El dashboard se actualizará y mostrará únicamente los componentes del sistema de ese namespace
-
-Esto ayuda a reducir el ruido y asegura que estás inspeccionando los recursos correctos.
-
-![image](/images/operator-manual/k8s-2.png)
----
-
-### ❓ ¿Cómo puedo ver los logs de un Pod?
-
-Para inspeccionar los logs de un Pod concreto:
-
-1. Haz clic en el **nombre del Pod** que quieres investigar
-2. Esto abrirá la página de detalles del Pod, donde podrás ver:
-- Estado
-- Eventos
-- Uso de recursos
-- Contenedores
-3. En la **esquina superior derecha**, haz clic en **Logs**
-
-![image](/images/operator-manual/k8s-3.png)
-
-Desde aquí puedes:
-- Ver los logs en tiempo real
-- Descargar los logs para analizarlos offline si tu instancia está en modo *airgap*
-
-Los logs suelen ser la forma más rápida de identificar errores de configuración, fallos durante el arranque o problemas en tiempo de ejecución.
+- **Edit YAML**, **Scale** y **Delete** cambian el clúster al momento. La próxima vez que apliques la configuración de Zylon, zylonctl puede deshacerlo. Para que un cambio se quede, hazlo en la [configuración](/es/v2.0/operator-manual/configuration/overview).
+- No borres nunca un volumen (`pv` o `pvc`). Guardan las bases de datos y los documentos.

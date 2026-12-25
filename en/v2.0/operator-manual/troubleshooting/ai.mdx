@@ -1,18 +1,78 @@
 ---
 title: "AI Inference Performance"
-description: "Troubleshooting guide for diagnosing and improving AI inference performance in Zylon."
+description: "Find out why answers are slow, and measure how fast they should be."
 ---
 
-## Slow Inference Performance
+Answers slow down when many people ask at once, when the documents are long, or when the model is too big for the GPU. First look at which one it is.
 
-When experiencing slow inference times, first establish a performance baseline.
-Use the [VRAM Calculator](https://apxml.com/tools/vram-calculator) to determine your GPU's expected throughput and compare it against your [model specifications](/en/v2.0/operator-manual/ai-presets/presets).
+## See what the models are doing
 
-Zylon provides a benchmarking script that simulates concurrent inference requests to measure Time To First Token (TTFT), latency, and throughput. This can help identify if performance is below expectations and whether it degrades under load.
+<Tabs>
+<Tab title="Console">
 
-<Info>
-Zylon allocates compute resources to maintain consistent response times under concurrent load (8-10 simultaneous users). This means single-inference benchmarks may show lower tokens/s than the hardware's theoretical maximum, but real-world performance with multiple users will meet or exceed expectations.
-</Info>
+**Overview** shows, under **Nodes and hardware**, how busy the GPU is, how many requests each model is answering, how many wait and how many tokens per second it writes.
+
+**Zylon › AI models** says about how fast each model should be with one request, in **GPU memory by model**. Compare the two.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl status drivers models
+zylonctl logs models --follow
+```
+
+</Tab>
+</Tabs>
+
+GPU memory that is almost full is normal: the models reserve it when they start.
+
+### Charts over time
+
+Grafana has charts of the speed, the waiting requests and the GPU. It isn't available without internet yet. Its address is `grafana.` before your web address, so add it to your DNS first, with the same IP. A certificate of your own must cover that name too.
+
+<Warning>
+**Platform metrics** restarts the models. The chat stops for a few minutes.
+</Warning>
+
+<Tabs>
+<Tab title="Console">
+
+1. On **Troubleshoot › Grafana**, press **Turn on Grafana** and wait until it ends.
+2. Turn on **Configuration › Audit & metrics › Platform metrics**.
+3. Press **Apply changes** in the bar at the bottom.
+
+Keep this order: the installation of Grafana changes the configuration too.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set observability.platform_metrics.enabled=true
+zylonctl extras install grafana
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## What to do
+
+| What you see | What to do |
+|---|---|
+| Requests wait | Each model answers 4 or 8 at once in most presets, and the rest wait. Use a [preset](/en/v2.0/operator-manual/ai-presets/presets) with a faster model, or more GPUs |
+| It is slow with only one person | Choose a [preset](/en/v2.0/operator-manual/ai-presets/presets) with a faster model |
+| The GPU is busy and nobody uses Zylon | [Look for another program on the GPU](/en/v2.0/operator-manual/ai-presets/troubleshooting#something-else-uses-the-gpu) |
+| It was faster before | `zylonctl restart models assistant` |
+
+## Measure it
+
+This script asks many questions at once and measures how long the first word takes (TTFT), the whole answer (latency) and the tokens per second of each request (throughput). It loads the models, so run it when few people work.
+
+1. Create a token in the [Developer Console](/en/v2.0/developer-manual/get-started/developer-console).
+2. Save the script as `benchmark.py` on a computer with Python 3 that opens Zylon.
+3. Change `BASE_URL` to your web address and `BEARER_TOKEN` to the token.
+4. Run `python3 benchmark.py`, or `py benchmark.py` on Windows.
 
 ```python
 import asyncio
@@ -22,9 +82,9 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
-BASE_URL = "https://<host>/api/gpt"
+BASE_URL = "https://zylon.example.com/api/gpt"
 BEARER_TOKEN = "your_token_here"
-MODEL = "qwen-3-5-35b-a3b"
+MODEL = "default"
 MAX_TOKENS = 4096
 PROMPT = "Write a paragraph about artificial intelligence."
 CONCURRENCY_LEVELS = [1, 4, 8, 16, 32]
@@ -323,4 +383,4 @@ if __name__ == "__main__":
     asyncio.run(benchmark())
 ```
 
-Update `BASE_URL`, `BEARER_TOKEN`, and `MODEL` in the script, then run it to measure TTFT, throughput, and latency under different concurrency levels. Compare your results against the theoretical maximum from the VRAM calculator to identify if performance is below expectations.
+It is normal that each request gets slower when there are more at once: the models share the GPU to answer everybody. If one request alone is much slower than what the console says, [send the results to Zylon support](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file) with the support file.

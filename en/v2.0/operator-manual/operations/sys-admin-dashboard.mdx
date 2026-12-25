@@ -1,98 +1,62 @@
 ---
 title: "Sys Admin Dashboard"
-description: "Monitor and manage system health, performance, and user activities with the Sys Admin Dashboard."
+description: "See what runs in the cluster, read the logs and restart a part of Zylon."
 ---
 
-Zylon comes with a built-in [Kubernetes Dashboard](https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/),
-which will help you monitor and diagnose issues with your installation.
+zylonctl shows the cluster that Zylon runs on: its pods, their logs and events, and how full the servers are. There is nothing to turn on, and it has no web address or password of its own.
 
-To enable it, you will need to edit your config file at `/etc/zylon/zylon-conf.yaml` and add the following section:
-```yaml
-adminDashboard:
-  enabled: true
-  exposeIngress: true
-```
+<Tabs>
+<Tab title="Console">
 
-Next, update your Zylon system by running:
+Open **Troubleshoot › Kubernetes dashboard**. **Overview** says how the cluster is, and lists what fails under **Needs attention**. The other tabs have everything that runs: **Nodes**, **Workloads**, **Network**, **Config**, **Storage** and **Events**.
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
-sudo zylon-cli sync
+zylonctl status workloads
+zylonctl logs
 ```
 
-Once the update completes, access the dashboard at:
-`https://<zylon.company.com>/kube-dashboard`
+`zylonctl logs` without a name lists the parts of Zylon and how each one is.
 
-To login, you can generate a short-lived token:
+</Tab>
+</Tabs>
+
+## Something doesn't work
+
+<Tabs>
+<Tab title="Console">
+
+1. Look under **Needs attention**, on **Overview**.
+2. Open the pod that fails. **Events** says why it can't start, and **Logs** what it wrote.
+3. To start it again, choose **Restart** in the menu of its workload.
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
-kubectl -n zylon create token zylon
-```
-Or a permanent token:
-```bash
-kubectl get secret zylon-token -n zylon -o jsonpath='{.data.token}' | base64 -d
+zylonctl logs backend
+zylonctl logs backend --previous
+zylonctl restart backend
 ```
 
-<Warning>
-    The permanent token will provide full admin access to your Kubernetes cluster.
-    Keep it secret and secure.
-</Warning>
+`--previous` shows what the part wrote before it restarted.
 
-<Tip>
-    Zylon uses multiple namespaces, you can check the status of each.
-    Select the right namespace from the dropdown on the top left corner.
+</Tab>
+</Tabs>
 
-    * zylon: Zylon system components
-    * openebs: OpenEBS storage system
-    * nvidia: NVIDIA controller and device plugin
-</Tip>
+## Which namespace
 
+The dashboard opens on Zylon's own. Choose another one at the top of the page:
 
-After logging in, you will be able to see the status of your Zylon installation, including:
-- Pods
-- Logs
-- Basic metrics regarding CPU and memory usage
+| Namespace | What it has |
+|---|---|
+| `zylon` | Zylon |
+| `openebs` | The disks that Zylon uses |
+| `nvidia` | What lets pods use the GPU |
 
-## Frequent Questions
+## Before you change something here
 
-This section explains how to navigate the Kubernetes Dashboard to investigate common issues in your Zylon installation.
-
-### ❓ Where do I start when something is not working?
-
-When you first open the Kubernetes Dashboard, you'll see a high-level overview of your workloads and cluster health.
-This view shows the current status of running resources such as Pods, Deployments, and basic CPU/memory usage.
-
-![image](/images/operator-manual/k8s-1.png)
-
----
-
-### ❓ Which namespace should I select?
-
-Zylon uses multiple namespaces, but most workspace and platform issues will be in the `zylon` namespace.
-
-1. Open the namespace dropdown in the **top-left corner** of the dashboard
-2. Select the namespace you want to check
-3. The dashboard will refresh and show only that namespace's system components
-
-This helps reduce noise and ensures you are inspecting the correct resources.
-
-![image](/images/operator-manual/k8s-2.png)
-
----
-
-### ❓ How do I view logs for a Pod?
-
-To inspect logs for a specific Pod:
-
-1. Click on the **Pod name** you want to investigate
-2. This opens the Pod details page with:
-- Status
-- Events
-- Resource usage
-- Containers
-3. In the **top-right corner**, click **Logs**
-![image](/images/operator-manual/k8s-3.png)
-You can:
-- View live logs
-- Download logs for offline analysis if your instance is airgap
-
-Logs are usually the fastest way to identify configuration errors, startup failures, or runtime issues.
-
-
+- **Edit YAML**, **Scale** and **Delete** change the cluster at once. The next time you apply the settings of Zylon, zylonctl can undo it. To keep a change, make it in the [settings](/en/v2.0/operator-manual/configuration/overview).
+- Never delete a volume (`pv` or `pvc`). They hold the databases and the documents.

@@ -1,140 +1,103 @@
 ---
 title: "Nvidia Drivers"
+description: "What to do when the AI doesn't answer because of the GPU or its driver."
 ---
 
-This troubleshooting sections provides solutions to common issues encountered with Nvidia drivers on Zylon installations.
-
-### Why you might encounter issues with Nvidia drivers
-
-In order to provide latest GPU capabilities for Zylon we usually require the latest versions of the Nvidia drivers installed, which means they have to be compiled on demand for your specific kernel version your hardware is running.
-
-At the same time, open source Nvidia drivers are still under active development and sometimes issues may arise during installation or runtime.
-
-In particular, during kernel updates or changes to the system configuration, Nvidia drivers may stop working properly, failing to detect the GPU or causing the AI services to malfunction due to memory usage discrepancies.
-
-Here are some common ways to diagnose if that is the case and how to fix it.
-
-### Selecting the NVIDIA driver version
-
-The Zylon CLI chooses the NVIDIA driver when it runs, not from the Zylon version. By default it installs the **open GPU kernel modules** of the **`615` driver branch** (its latest release), and checks that the driver supports **CUDA 13.4 or newer**. Only the driver is installed on the host; the CUDA libraries are provided by the Zylon containers.
-
-You can change the selection with two flags, available in `install`, `install-drivers`, `download` and `export`:
-
-- `--driver-version`: a driver branch (e.g. `615`, its latest release is used) or an exact release (e.g. `615.78.08`). Default: `615`.
-- `--cuda-version`: minimum CUDA version the driver must support, as reported by `nvidia-smi`. Default: `13.4`.
-
-```bash
-# Default: latest 615 release, CUDA 13.4 or newer
-sudo zylon-cli install <version>
-
-# Pin an exact driver release on an existing installation (online and semi-airgap)
-sudo zylon-cli download <version> --drivers --driver-version 615.78.08
-sudo zylon-cli install-drivers --driver-version 615.78.08
-```
-
-The drivers are reinstalled when the installed driver is on a different branch, is an older release, supports a lower CUDA version, or uses the proprietary kernel modules instead of the open ones. Once a release of the branch has been downloaded, it is reused; run with `--force` to check for a newer release.
-
-`install` and `download` download the selected driver when needed. `install-drivers` does not: it only installs a driver that is already downloaded, so on online and semi-airgap installations run `sudo zylon-cli download <version> --drivers` first, with the same flags. `<version>` is your installed Zylon version.
+zylonctl installs the NVIDIA driver, and says when it stops working. That can happen when Ubuntu changes its kernel.
 
 <Note>
-  The open GPU kernel modules require an NVIDIA Turing (e.g. T4, RTX 20xx) or newer GPU. All the GPUs listed in the [hardware requirements](/en/v2.0/operator-manual/installation/hardware-requirements) are supported.
+On a cluster that zylonctl didn't install, whoever manages the cluster takes care of the drivers.
 </Note>
 
-In airgap installations, the driver is included in the bundle created by `zylon-cli export`. If you export with a non-default `--driver-version` or `--cuda-version`, use the same flags when installing on the offline machine (the install command printed by `export` already includes them).
+## See if the driver works
 
-### 1 - Check the Zylon Status page
+<Tabs>
+<Tab title="Console">
 
-Navigate to the Zylon Status page at `https://<your_zylon_domain>/status`. Check for any error in the AI Service section and in particular `zylon-triton`.
+Open **Cluster & nodes › NVIDIA drivers**. It shows the GPU, the driver and the CUDA version of each server, and says so when a driver doesn't work.
 
-If the service is not online, continue with the next steps to diagnose the issue.
-
-If the system is online but Zylon is still failing, the source is most likely and application-level issue, please contact Zylon support.
-
-If you can't access the status page, skip to step 2.
-
-### 2 - Verify Nvidia Driver Status
-
-Check `nvidia-smi` output:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-nvidia-smi
-
-+-----------------------------------------------------------------------------------------+
-| NVIDIA-SMI 575.51.03              Driver Version: 575.51.03      CUDA Version: 12.9     |
-|-----------------------------------------+------------------------+----------------------+
-| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
-| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
-|                                         |                        |               MIG M. |
-|=========================================+========================+======================|
-|   0  NVIDIA L40S                    Off |   00000000:30:00.0 Off |                    0 |
-| N/A   38C    P0            104W /  350W |   40673MiB /  46068MiB |      0%      Default |
-|                                         |                        |                  N/A |
-+-----------------------------------------+------------------------+----------------------+
-
-+-----------------------------------------------------------------------------------------+
-| Processes:                                                                              |
-|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
-|        ID   ID                                                               Usage      |
-|=========================================================================================|
-|    0   N/A  N/A           18592      C   tritonserver                            490MiB |
-|    0   N/A  N/A           23968      C   VLLM::EngineCore                      38968MiB |
-|    0   N/A  N/A           26834      C   VLLM::EngineCore                       1196MiB |
-+-----------------------------------------------------------------------------------------+
+zylonctl drivers status
 ```
 
-It should report the GPU status, along with the process using it.
+</Tab>
+</Tabs>
 
-#### 2.1 - Drivers not working: nvidia-smi can't communicate with the NVIDIA driver
+If the driver works but the AI doesn't answer, go to [If the driver works but the AI fails](#if-the-driver-works-but-the-ai-fails).
 
-This is the most common error, usually caused by a kernel update during an unattended upgrade. The fix requires
+## Install the driver again, or another version
 
-Run the following commands:
+<Warning>
+Zylon stops on that server while the driver installs. The server may restart, and the models need some more minutes to start.
+</Warning>
+
+<Tabs>
+<Tab title="Console">
+
+1. In **Cluster & nodes › NVIDIA drivers**, press **Install the drivers**. If the driver works and you want another one, the button is **Install another version**.
+2. Choose the version in **Driver**, and turn on **Reboot if needed**.
+3. Press **Install**.
+
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-sudo zylon-cli download <version> --drivers --force # Online and semi-airgap only: download the latest driver release (<version> is your installed Zylon version)
-sudo zylon-cli install-drivers --force # Reinstall Nvidia drivers
-helm uninstall gpu-operator -n nvidia # Uninstall GPU operator
-sudo reboot # Reboot the system to clear any cached GPU info
-sudo zylon-cli sync # Reinstall GPU operator when the system is back online
+zylonctl drivers install --reboot
 ```
 
-Wait a few minutes and check the status page again, the issue should be resolved. The driver installation will take 10 to 15 minutnes, and additional 3~5 minutes until Triton comes back online.
-
-#### 2.2 - Drivers working: nvidia-smi is working properly but Triton service still failing
-
-If `nvidia-smi` is working properly but the Triton service is failing (confirm this in the status page), this is usually caused by caching issues regarding GPU autodetection, to fix it run:
+To choose the version:
 
 ```bash
-helm uninstall gpu-operator -n nvidia
-sudo reboot # Reboot the to clear any cached GPU info
-sudo zylon-cli sync # Reinstall GPU operator
+zylonctl drivers releases
+zylonctl drivers install --release 13.4.3-615.71.10 --reboot
 ```
 
-Wait a few minutes and check the status page again, the issue should be resolved. Note that in this case Triton might take 3~5 minutes to come back online.
+The name of a version is its CUDA version and then its driver version.
 
-#### 2.3 - Drivers working, but fixes for 2.1 and 2.2 did not work
+</Tab>
+</Tabs>
 
-If `nvidia-smi` is working but the previous fixes did not work, the issue might be located in the Nvidia Container Toolkit installation.
+If it stops, solve what it says and start it again. It goes on from there.
 
-Verify the file located here: `/etc/k0s/containerd.d/nvidia.toml` exists, and has the following content:
+### What the driver needs
 
-```toml
-# Allow k0s containerd to use nvidia-container-runtime
-[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia]
-privileged_without_host_devices = false
-runtime_engine = ""
-runtime_root = ""
-runtime_type = "io.containerd.runc.v2"
+- **A GPU of the Turing generation or newer**, such as a T4. All those in the [hardware requirements](/en/v2.0/operator-manual/installation/hardware-requirements) are fine.
+- **Secure Boot turned off** in the firmware settings (BIOS or UEFI) of the server. With it on, the driver can't load.
+- **NVIDIA's packages (apt)** in **Install from**. It is the normal way, and already chosen. The driver then keeps working after a kernel update. With **NVIDIA's installer (runfile)** it only works with the kernel that runs now, and you have to install it again after each kernel update.
 
-[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia.options]
-BinaryName = "/usr/bin/nvidia-container-runtime"
-```
+## If the driver works but the AI fails
 
-If the file is missing, you can automatically recreate it by running:
+<Tabs>
+<Tab title="Console">
+
+1. Open **Cluster & nodes › Cluster services**. If one is missing, the button at the top installs it.
+2. Open **Troubleshoot › Kubernetes dashboard › Workloads**, find `triton` and choose **Logs**. It runs the models, and says there why it can't start.
+3. Solve that, and choose **Restart** in the same menu.
+
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-sudo zylon-cli install <desired version>
-sudo reboot # Reboot the system
+zylonctl status drivers services models workloads
+zylonctl logs models --previous
+zylonctl services install gpu-operator
+zylonctl restart models
 ```
 
-Wait a few minutes and check the status page again, the issue should be resolved.
+The first two commands say what fails. The last two install the GPU service if it is missing, and start the models again.
+
+</Tab>
+</Tabs>
+
+If it still fails, restart the server. Run this on it:
+
+```bash
+sudo reboot
+```
+
+Wait until Overview says that Zylon works again. The models are the last to start.
+
+If that doesn't help either, [send a file to Zylon's support](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file).

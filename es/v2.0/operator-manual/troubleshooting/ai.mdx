@@ -1,18 +1,78 @@
 ---
 title: "Rendimiento de Inferencia de IA"
-description: "Guía de resolución de problemas para diagnosticar y mejorar el rendimiento de inferencia de IA en Zylon."
+description: "Averigua por qué las respuestas son lentas, y mide a qué velocidad deberían ir."
 ---
 
-## Rendimiento Lento de Inferencia
+Las respuestas se vuelven lentas cuando mucha gente pregunta a la vez, cuando los documentos son largos o cuando el modelo es demasiado grande para la GPU. Primero mira cuál de las tres cosas es.
 
-Cuando experimentes tiempos de inferencia lentos, primero establece una línea base de rendimiento.
-Utiliza la [Calculadora de VRAM](https://apxml.com/tools/vram-calculator) para determinar el throughput esperado de tu GPU y compáralo con las [especificaciones de tu modelo](/es/v2.0/operator-manual/ai-presets/presets).
+## Mira qué hacen los modelos
 
-Zylon proporciona un script de benchmarking que simula solicitudes de inferencia concurrentes para medir el Time To First Token (TTFT), latencia y throughput. Esto puede ayudar a identificar si el rendimiento está por debajo de las expectativas y si se degrada bajo carga.
+<Tabs>
+<Tab title="Consola">
 
-<Info>
-Zylon asigna recursos de cómputo para mantener tiempos de respuesta consistentes bajo carga concurrente (8-10 usuarios simultáneos). Esto significa que los benchmarks de inferencia única pueden mostrar tokens/s más bajos que el máximo teórico del hardware, pero el rendimiento en el mundo real con múltiples usuarios cumplirá o superará las expectativas.
-</Info>
+**Overview** muestra, en **Nodes and hardware**, lo ocupada que está la GPU, cuántas peticiones responde cada modelo, cuántas esperan y cuántos tokens por segundo escribe.
+
+**Zylon › AI models** dice más o menos a qué velocidad debería ir cada modelo con una sola petición, en **GPU memory by model**. Compara las dos.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl status drivers models
+zylonctl logs models --follow
+```
+
+</Tab>
+</Tabs>
+
+Es normal que la memoria de la GPU esté casi llena: los modelos la reservan al arrancar.
+
+### Gráficas a lo largo del tiempo
+
+Grafana tiene gráficas de la velocidad, las peticiones que esperan y la GPU. Todavía no está disponible sin internet. Su dirección es `grafana.` delante de tu dirección web, así que añádela antes a tu DNS, con la misma IP. Si usas un certificado propio, tiene que cubrir también ese nombre.
+
+<Warning>
+**Platform metrics** reinicia los modelos. El chat se para durante unos minutos.
+</Warning>
+
+<Tabs>
+<Tab title="Consola">
+
+1. En **Troubleshoot › Grafana**, pulsa **Turn on Grafana** y espera a que termine.
+2. Enciende **Configuration › Audit & metrics › Platform metrics**.
+3. Pulsa **Apply changes** en la barra de abajo.
+
+Sigue este orden: la instalación de Grafana también cambia la configuración.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set observability.platform_metrics.enabled=true
+zylonctl extras install grafana
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## Qué hacer
+
+| Qué ves | Qué hacer |
+|---|---|
+| Hay peticiones que esperan | En la mayoría de los presets, cada modelo responde 4 u 8 a la vez y las demás esperan. Usa un [preset](/es/v2.0/operator-manual/ai-presets/presets) con un modelo más rápido, o más GPU |
+| Va lento con una sola persona | Elige un [preset](/es/v2.0/operator-manual/ai-presets/presets) con un modelo más rápido |
+| La GPU está ocupada y nadie usa Zylon | [Busca otro programa en la GPU](/es/v2.0/operator-manual/ai-presets/troubleshooting#otro-programa-usa-la-gpu) |
+| Antes iba más rápido | `zylonctl restart models assistant` |
+
+## Mídelo
+
+Este script hace muchas preguntas a la vez y mide cuánto tarda la primera palabra (TTFT), cuánto tarda la respuesta entera (latencia) y los tokens por segundo de cada petición (throughput). Carga los modelos, así que ejecútalo cuando trabaje poca gente.
+
+1. Crea un token en la [consola de desarrollador](/es/v2.0/developer-manual/get-started/developer-console).
+2. Guarda el script como `benchmark.py` en un ordenador con Python 3 que abra Zylon.
+3. Cambia `BASE_URL` por tu dirección web y `BEARER_TOKEN` por el token.
+4. Ejecuta `python3 benchmark.py`, o `py benchmark.py` en Windows.
 
 ```python
 import asyncio
@@ -22,9 +82,9 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
-BASE_URL = "https://<host>/api/gpt"
+BASE_URL = "https://zylon.example.com/api/gpt"
 BEARER_TOKEN = "your_token_here"
-MODEL = "qwen-3-5-35b-a3b"
+MODEL = "default"
 MAX_TOKENS = 4096
 PROMPT = "Write a paragraph about artificial intelligence."
 CONCURRENCY_LEVELS = [1, 4, 8, 16, 32]
@@ -323,4 +383,4 @@ if __name__ == "__main__":
     asyncio.run(benchmark())
 ```
 
-Actualiza `BASE_URL`, `BEARER_TOKEN`, y `MODEL` en el script, luego ejecútalo para medir TTFT, throughput y latencia bajo diferentes niveles de concurrencia. Compara tus resultados con el máximo teórico de la calculadora de VRAM para identificar si el rendimiento está por debajo de las expectativas.
+Es normal que cada petición vaya más lenta cuando hay más a la vez: los modelos reparten la GPU para responder a todos. Si una petición sola va mucho más lenta de lo que dice la consola, [envía los resultados al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file) con el archivo de soporte.

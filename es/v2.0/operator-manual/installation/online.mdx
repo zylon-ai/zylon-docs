@@ -15,6 +15,31 @@ Tú haces tres cosas: conectar el servidor, añadir la licencia y elegir la vers
 - [ ] El puerto 22 abierto para tu ordenador, y [los sitios a los que Zylon tiene que llegar](/es/v2.0/operator-manual/configuration/network/ports-and-dns)
 - [ ] Los puertos 80 y 443 abiertos. Con el 80 abierto a internet, el certificado es gratis y se renueva solo. Si no, ten el tuyo preparado
 
+### Si el servidor solo acepta una contraseña
+
+zylonctl entra con una clave SSH, nunca con una contraseña. Pon tu clave en el servidor una vez:
+
+<Tabs>
+<Tab title="macOS y Linux">
+
+```bash
+ssh-keygen -t ed25519
+ssh-copy-id ubuntu@192.0.2.10
+```
+
+</Tab>
+<Tab title="Windows">
+
+```powershell
+ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh ubuntu@192.0.2.10 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+```
+
+</Tab>
+</Tabs>
+
+Si ya tienes una clave, `ssh-keygen` pregunta antes de cambiarla: responde que no. La segunda orden pide la contraseña del servidor, por última vez.
+
 ## Instalar
 
 <Tabs>

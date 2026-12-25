@@ -1,91 +1,35 @@
 ---
 title: "Primeros Pasos"
-description: "Elige tu modo de instalación según tus necesidades de seguridad y conectividad"
+description: "Elige la guía según dónde va a funcionar Zylon."
 ---
 
-Zylon soporta tres modos de instalación. Elige según tu entorno de red y requisitos de seguridad.
+Zylon se instala con zylonctl, un programa para tu propio ordenador. [Instala zylonctl](/es/v2.0/operator-manual/install-zylonctl) primero, y después elige una guía.
 
-## Comparación Rápida
+| Dónde va a funcionar Zylon | Guía |
+|---|---|
+| Un servidor con internet, también con un proxy o un firewall | [Instalar Zylon](/es/v2.0/operator-manual/installation/online) |
+| Un servidor sin internet | [Instalar sin internet](/es/v2.0/operator-manual/installation/airgap) |
+| Un clúster de Kubernetes que ya tienes, como uno de tu nube | [Instalar en un clúster que ya tienes](/es/v2.0/operator-manual/installation/existing-cluster) |
+| Tu propio ordenador, para desarrollar o probar una versión | [Zylon en tu ordenador](/es/v2.0/operator-manual/installation/local) |
 
-|  | Online | Semi-Airgap | Full-Airgap |
-|---|--------|-------------|-------------|
-| **Tipo de Instalación** | Online | Online | Offline |
-| **Conectividad Operacional** | Completa | Restringida/Cero o Completa | Restringida/Cero o Completa |
-| **Caso de Uso** | Despliegues estándar | Acceso de red controlado | Instalación offline |
-| **Complejidad** | Simple | Moderada | Compleja |
-| **Tiempo de Instalación** | 30-90 min | 1-2 horas | 2-3 horas |
-| **Tiempo de Actualización** | 15-40 min | 30-60 min | 1-2 horas |
-| **Tiempo de Inactividad en Actualización** | Raro | Raro | Siempre (15-60 min) |
+Si eliges un servidor, mira antes los [requisitos de hardware](/es/v2.0/operator-manual/installation/hardware-requirements).
 
----
+¿Ya funciona un Zylon anterior en tu servidor? No lo instales otra vez. Mira [cómo pasar a la 2.0](/es/v2.0/changelog/guides/2-0-0).
 
-## Modos de Instalación
+## Internet durante la instalación o siempre
 
-<Tabs>
-  <Tab title="Online">
-    ### Instalación Online
-    
-    **Usar cuando**: Despliegues estándar con acceso completo a internet
-    
-    **Cómo funciona**: El servidor descarga paquetes e imágenes directamente desde repositorios oficiales.
-    
-    **Características clave**:
-    - Configuración y actualizaciones automatizadas
-    - Tiempo de inactividad mínimo para actualizaciones
-    - Postura de seguridad estándar
-    
-    **Guía de Instalación** → [Instalación Online](/es/v2.0/operator-manual/installation/online)
-  </Tab>
-  
-  <Tab title="Semi-Airgap">
-    ### Instalación Semi-Airgap
-    
-    **Usar cuando**: Redes con acceso a internet controlado vía proxy/firewall
-    
-    **Cómo funciona**: Instalación online a través de dominios en lista blanca y configuración de proxy.
-    
-    **Características clave**:
-    - **Instalación**: Online (requiere conectividad a internet)
-    - **Operación**: Puede funcionar con conectividad restringida/cero o completa
-    - Requiere dominios y puertos abiertos durante instalación/actualizaciones
-    - Tiempo de inactividad mínimo para actualizaciones
-    - Soporte de proxy
-    
-    **Guía de Instalación** → [Instalación Semi-Airgap](/es/v2.0/operator-manual/installation/airgap)
-  </Tab>
-  
-  <Tab title="Full-Airgap">
-    ### Instalación Full-Airgap
-    
-    **Usar cuando**: Se requiere instalación offline, sin acceso a internet durante la configuración
-    
-    **Cómo funciona**: Transferir bundles de 70-100 GB desde máquina online vía medio offline al servidor objetivo.
-    
-    **Características clave**:
-    - **Instalación**: Offline (no requiere internet en el servidor objetivo)
-    - **Operación**: Puede funcionar con conectividad restringida/cero o completa (proxy/internet opcional)
-    - Requiere dos máquinas Linux (online y offline)
-    - Proceso de actualización manual (descargar, transferir, aplicar)
-    - Siempre requiere tiempo de inactividad (15-60 min)
-    
-    **Guía de Instalación** → [Instalación Airgap](/es/v2.0/operator-manual/installation/airgap)
-  </Tab>
-</Tabs>
+Zylon necesita internet para instalarse y para actualizarse. Tú eliges qué pasa después:
 
----
+- **Sigue con internet.** Es lo más sencillo, y lo único que permite la búsqueda web y los servicios de internet.
+- **Solo llega a algunos sitios.** Tu firewall permite [los sitios que necesita Zylon](/es/v2.0/operator-manual/configuration/network/ports-and-dns), o todo pasa por [tu proxy](/es/v2.0/operator-manual/configuration/network/proxy).
+- **Se queda sin internet después de instalar.** zylonctl [lo corta en el servidor](/es/v2.0/operator-manual/instance-hardening/airgap-your-server).
+- **Nunca tiene internet.** Tu ordenador [lleva los ficheros](/es/v2.0/operator-manual/installation/airgap), también para cada actualización.
 
-## Pasos de Instalación
+## Después de instalar
 
-<Steps>
-  <Step title="Elige Tu Modo">
-    Selecciona el modo que coincida con tu política de seguridad y entorno de red.
-  </Step>
-  
-  <Step title="Ejecutar Instalación">
-    Sigue la guía para tu modo elegido. Todos los modos usan el instalador CLI de Zylon.
-  </Step>
-  
-  <Step title="Post-Instalación">
-    Configura [Presets de IA](/es/v2.0/operator-manual/ai-presets), configura [copias de seguridad](/es/v2.0/operator-manual/operations/backup), y revisa el [Manual de Usuario](/es/v2.0/user-manual/quick-start-guide).
-  </Step>
-</Steps>
+- Programa las [copias de seguridad](/es/v2.0/operator-manual/operations/backup).
+- Deja que la gente entre con [la cuenta que ya tiene en el trabajo](/es/v2.0/operator-manual/authentication/company-sign-in).
+- Conecta [los sitios donde están tus documentos](/es/v2.0/operator-manual/knowledge-base/overview), como SharePoint o un servidor de archivos.
+- Elige los [modelos de IA](/es/v2.0/operator-manual/ai-presets/getting-started) que caben en tu GPU.
+- Cambia el resto de la [configuración](/es/v2.0/operator-manual/configuration/overview).
+- Dale a la gente el [Manual de Usuario](/es/v2.0/user-manual/quick-start-guide).

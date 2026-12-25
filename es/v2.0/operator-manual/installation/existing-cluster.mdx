@@ -13,13 +13,43 @@ zylonctl puede instalar Zylon en un clúster que ya existe, como uno de tu nube.
 
 ## Instalar
 
+<Tabs>
+<Tab title="Consola">
+
+<Steps>
+  <Step title="Añade el clúster">
+    Pulsa **Add instance** y elige **On an existing cluster**. Dale un nombre y elige su contexto de `kubectl`.
+  </Step>
+  <Step title="Sigue los pasos en Overview">
+    **Overview** muestra qué toca: la licencia, la versión, los servicios del clúster, los modelos de IA y la dirección web.
+  </Step>
+  <Step title="Di dónde se ejecutan los modelos de IA">
+    En **Zylon › AI models**, en **Inference server**, deja activado **Run the models in this cluster** si sus nodos tienen una GPU. Si no, desactívalo y escribe la dirección de la máquina que los ejecuta en **Server address**.
+  </Step>
+  <Step title="Instala Zylon">
+    Vuelve a **Overview** y pulsa **Install Zylon**.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
 zylonctl instance contexts
 zylonctl instance add acme --context my-cluster
 zylonctl next
 ```
 
-`zylonctl next` dice cada paso y su comando: la licencia, la versión, los servicios del clúster, los modelos, la dirección web y Zylon. La consola muestra los mismos pasos en Overview.
+El primer comando muestra los clústeres a los que llega tu ordenador. `zylonctl next` dice cada paso y su comando: la licencia, la versión, los servicios del clúster, los modelos, la dirección web y Zylon. Ejecútalo otra vez después de cada paso.
+
+Si otra máquina ejecuta los modelos:
+
+```bash
+zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=192.0.2.30
+```
+
+</Tab>
+</Tabs>
 
 <Note>
 Los servicios que el clúster ya tiene, como cert-manager, se usan como están. zylonctl solo instala los que faltan.
@@ -27,5 +57,6 @@ Los servicios que el clúster ya tiene, como cert-manager, se usan como están. 
 
 ## Qué es distinto aquí
 
-- No hay páginas de nodos, drivers ni copias de seguridad: de eso se ocupa quien gestiona el clúster.
-- `zylonctl uninstall` quita Zylon del clúster y deja todo lo demás.
+- No hay páginas de nodos, drivers, airgap, copias de seguridad ni Grafana: de eso se ocupa quien gestiona el clúster. **Asegúrate de que alguien hace copias de los volúmenes de Zylon.**
+- Para ver las métricas, [envíalas](/es/v2.0/operator-manual/configuration/observability/destinations) al Prometheus o Grafana que ya tienes.
+- `zylonctl uninstall`, en la terminal, quita Zylon del clúster y deja todo lo demás. Mira [Desinstalar Zylon](/es/v2.0/operator-manual/installation/uninstall).

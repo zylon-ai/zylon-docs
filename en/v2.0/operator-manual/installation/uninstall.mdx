@@ -2,22 +2,60 @@
 title: Uninstall
 ---
 
-This takes Zylon off the server. Before that, look whether what you want to solve is in [Troubleshooting](/en/v2.0/operator-manual/troubleshooting/troubleshoot): most problems don't need a new installation.
+This takes Zylon off. Before that, look whether what you want to solve is in [Troubleshooting](/en/v2.0/operator-manual/troubleshooting/troubleshoot): most problems don't need a new installation.
 
 <Warning>
-Make a [backup](/en/v2.0/operator-manual/operations/backup) first and copy it to another computer. Without it there is no way back.
+Make a [backup](/en/v2.0/operator-manual/operations/backup) first and copy it to another computer. Uninstalling from a server deletes documents, and without a backup there is no way back.
 </Warning>
 
-On the server:
+## From a server
+
+zylonctl doesn't do this one, so that nobody deletes the work of people by accident. Log in to the server as the user that zylonctl uses, and run:
 
 ```bash
 helm uninstall -n zylon zylon
 ```
 
-This stops Zylon and removes its services. **It doesn't delete everything.** These stay on the server:
+This stops Zylon and deletes its services, the files that people uploaded and the data of n8n. **It doesn't delete everything.** These stay on the server:
 
-- the volumes with the databases and the documents
+- the databases
 - the backups, in `/var/backups/zylon`
-- the configuration and the license, in `/etc/zylon`
+- the settings and the license, in `/etc/zylon`
+- Kubernetes and the NVIDIA driver
 
-Installing Zylon again with zylonctl uses them. If nobody must be able to read this data any more, erase the server's disks.
+To have the same Zylon again, install it and [restore the backup](/en/v2.0/operator-manual/operations/backup). If nobody must be able to read this data any more, erase the server's disks.
+
+## From a cluster you already had, or your computer
+
+On your computer:
+
+```bash
+zylonctl uninstall
+```
+
+It asks for the name of the instance. The data stays, and `zylonctl sync` installs Zylon again with it. To delete the data too, for good:
+
+```bash
+zylonctl uninstall --delete-data
+```
+
+## Take it off your list
+
+zylonctl still has the instance. To forget it:
+
+<Tabs>
+<Tab title="Console">
+
+Open **Settings**. Under **Instances**, press **Remove** next to its name.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl instance remove acme
+```
+
+</Tab>
+</Tabs>
+
+This changes nothing on the server.

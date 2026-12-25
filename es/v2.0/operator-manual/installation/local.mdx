@@ -5,6 +5,24 @@ description: "Un clúster local para desarrollar o probar una versión."
 
 Para quien desarrolla Zylon, o quiere probar una versión sin un servidor. Necesitas un clúster en tu ordenador, como el de OrbStack o kind.
 
+<Tabs>
+<Tab title="Consola">
+
+<Steps>
+  <Step title="Añade el clúster">
+    Pulsa **Add instance** y elige **On an existing cluster**. Dale un nombre y elige su contexto, como `orbstack`.
+  </Step>
+  <Step title="Elige una versión, o tu propio chart">
+    Abre **Zylon › Zylon version**. Pulsa **Choose another version** y elige una. Para tu propio chart, elige ahí **Use a local chart folder** y escribe dónde está la carpeta.
+  </Step>
+  <Step title="Sigue los pasos">
+    **Overview** muestra lo que falta.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
 <Steps>
   <Step title="Añade el clúster">
     ```bash
@@ -16,24 +34,42 @@ Para quien desarrolla Zylon, o quiere probar una versión sin un servidor. Neces
     zylonctl release use 2.0.0
     zylonctl release use --chart ~/src/zylon-chart/charts/zylon
     ```
+    Ejecuta solo uno de los dos.
   </Step>
   <Step title="Sigue los pasos">
     ```bash
     zylonctl next
     ```
-    Sin una GPU de NVIDIA, el paso de los modelos de IA pide la dirección de un servidor que los ejecute.
   </Step>
 </Steps>
 
+</Tab>
+</Tabs>
+
+Sin una GPU de NVIDIA, el paso de los modelos de IA pide la dirección de un servidor que los ejecute.
+
 ## Probar un cambio en el chart
+
+zylonctl vuelve a empaquetar la carpeta y la aplica.
+
+<Tabs>
+<Tab title="Consola">
+
+**Zylon › Zylon version** avisa cuando la carpeta ha cambiado desde la última vez. Pulsa **Repackage** y después **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
 
 ```bash
 zylonctl sync --repackage
 ```
 
-Vuelve a empaquetar la carpeta y la aplica. La consola avisa cuando la carpeta ha cambiado desde la última vez.
+</Tab>
+</Tabs>
 
 ## Empezar de cero
+
+Esto solo está en la terminal:
 
 ```bash
 zylonctl uninstall --delete-data

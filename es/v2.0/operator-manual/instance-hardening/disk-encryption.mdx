@@ -3,272 +3,107 @@ title: Cifrado de disco
 description: Cifra el disco de tu servidor Zylon para proteger los datos en reposo en Ubuntu 24.04
 ---
 
-<Note>
-  Esta guía está escrita para Ubuntu 24.04. Otros sistemas operativos y distribuciones
-  pueden requerir herramientas o pasos diferentes — adáptalos según corresponda.
-</Note>
+Con el disco cifrado, nadie puede leer los datos de un servidor o un disco robado sin la contraseña.
 
-El cifrado de disco garantiza que los datos almacenados en tu servidor sean ilegibles sin
-la contraseña correcta, protegiéndolos frente a robos físicos o accesos no autorizados al hardware.
+- **Servidor nuevo**: cifra el disco entero mientras instalas Ubuntu. Es la mejor forma, porque lo cubre todo.
+- **Zylon ya instalado**: pon sus datos en un segundo disco, y cifra ese.
 
-Elige el enfoque que se ajuste a tu situación:
+<Warning>
+- **Si pierdes la contraseña, pierdes los datos.** Nadie puede recuperarla, tampoco Zylon.
+- **El servidor pide la contraseña cada vez que arranca**, y no sigue sin ella. Alguien tiene que escribirla en su pantalla o en su consola remota. Hasta entonces, zylonctl no puede conectarse. Tenlo en cuenta cuando instales un driver o una actualización, que pueden reiniciar el servidor.
+</Warning>
 
-- **Máquina nueva** — sin sistema operativo instalado. El cifrado de disco completo se configura durante la instalación de Ubuntu.
-- **Zylon ya instalado** — cifra una partición de datos separada sin necesidad de reinstalar.
-
----
-
-## Opción 1: Máquina nueva — Cifrado de disco completo durante la instalación
-
-Este es el enfoque recomendado. El instalador de Ubuntu puede cifrar el disco completo
-usando LUKS (Linux Unified Key Setup) con una única contraseña.
+## Un servidor nuevo
 
 <Steps>
-  <Step title="Arranca desde el instalador de Ubuntu 24.04">
-    Descarga la ISO de Ubuntu 24.04 Server y arranca tu máquina desde ella.
+  <Step title="Arranca el instalador de Ubuntu">
+    Arranca el servidor desde la imagen de Ubuntu Server 24.04.
   </Step>
-
-  <Step title="Avanza en el instalador hasta la configuración de almacenamiento">
-    En la pantalla de **Configuración de almacenamiento**, selecciona **Disposición de almacenamiento personalizada**
-    y luego elige la opción **Usar disco completo**.
+  <Step title="Cifra el disco">
+    En la pantalla del almacenamiento, elige usar el disco entero y marca **Encrypt the LVM group with LUKS**. Escribe una contraseña fuerte y guárdala en un sitio seguro.
   </Step>
-
-  <Step title="Activa el cifrado">
-    Marca **Cifrar el grupo LVM con LUKS**. Se te pedirá que establezcas una contraseña.
-
-    Elige una contraseña robusta y guárdala en un lugar seguro — **perderla significa perder el acceso a todos los datos**.
-  </Step>
-
-  <Step title="Completa la instalación">
-    Finaliza el instalador con normalidad. En cada arranque, se te pedirá que introduzcas
-    la contraseña antes de que el sistema inicie.
-  </Step>
-
   <Step title="Instala Zylon">
-    Una vez Ubuntu en funcionamiento, sigue la [guía de instalación estándar de Zylon](/es/v2.0/operator-manual/installation/overview).
+    Termina la instalación de Ubuntu e [instala Zylon](/es/v2.0/operator-manual/installation/overview) como siempre.
   </Step>
 </Steps>
 
----
+## Zylon ya instalado
 
-## Opción 2: Zylon ya instalado — Cifrar una partición de datos
+Necesitas un segundo disco, vacío y más grande que lo que ocupa `/var/zylon`. Nadie puede usar Zylon hasta que termines. En los ejemplos, el disco es `/dev/sdb`.
 
-Si Zylon ya está en funcionamiento, una reinstalación completa es muy disruptiva. En su lugar, puedes
-crear una partición cifrada para el directorio de datos de Zylon (`/var/zylon`)
-usando LUKS y mover los datos a ella.
-
-<Warning>
-  Este proceso mueve datos de una aplicación en producción. **Realiza una copia de seguridad completa antes de continuar.**
-  Consulta la [guía de copias de seguridad](/es/v2.0/operator-manual/operations/backup).
-</Warning>
-
-### Requisitos previos
-
-- Un disco adicional o espacio sin particionar disponible en el servidor.
-- `cryptsetup` y `rsync` instalados:
-
-```bash
-sudo apt update
-sudo apt install -y cryptsetup rsync
-```
+Esto cifra las bases de datos, los documentos y los modelos de IA. **El resto del servidor se queda sin cifrar**: las copias de seguridad en `/var/backups/zylon`, la licencia y las claves privadas en `/etc/zylon`, y Kubernetes con sus contraseñas en `/var/lib/k0s`. Para cubrir también eso, vuelve a instalar el servidor desde cero, con el mismo hostname, y restaura una copia de seguridad. Los modelos de IA no están en ella y se descargan otra vez.
 
 <Steps>
-  <Step title="Identifica el disco o partición objetivo">
-    Lista los dispositivos de bloque disponibles para encontrar tu disco adicional (p. ej. `/dev/sdb`).
-    El flag `-e 7` excluye los dispositivos loop (paquetes snap) para reducir el ruido:
-
+  <Step title="Haz una copia de seguridad">
+    En la consola, abre **Maintenance › Backups** y pulsa **Back up now**. O, en la terminal de tu ordenador:
     ```bash
-    lsblk -d -e 7
+    zylonctl backup create
     ```
+    Cópiala a otra máquina. Lo tiene todo menos los modelos de IA, que se descargan otra vez en **Zylon › AI models**.
   </Step>
-
-  <Step title="Crea y formatea el contenedor LUKS">
-    Reemplaza `/dev/sdb` con tu dispositivo real. Esto **borrará todos los datos en él**.
-
+  <Step title="Cifra el disco nuevo">
+    Desde aquí, en el servidor. Primero mira si una guía antigua ya movió los datos:
     ```bash
+    grep /var/zylon /etc/fstab
+    ```
+    `grep` no tiene que mostrar nada. Si muestra una línea, parte de los datos ya está en otro disco: para aquí y [pregunta al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file).
+
+    Los comandos siguientes **borran el disco**: mira dos veces que escribes bien su nombre.
+    ```bash
+    lsblk
+    sudo apt install -y cryptsetup
     sudo cryptsetup luksFormat /dev/sdb
-    ```
-
-    Se te pedirá que confirmes (`YES`) y establezcas una contraseña.
-  </Step>
-
-  <Step title="Abre el contenedor cifrado">
-    ```bash
     sudo cryptsetup open /dev/sdb zylon-data
-    ```
-
-    Esto mapea el contenedor a `/dev/mapper/zylon-data`.
-  </Step>
-
-  <Step title="Crea un sistema de archivos en el dispositivo mapeado">
-    ```bash
     sudo mkfs.ext4 /dev/mapper/zylon-data
     ```
+    `luksFormat` pide la contraseña nueva.
   </Step>
-
-  <Step title="Detén Zylon antes de migrar los datos">
+  <Step title="Haz que se abra al arrancar">
     ```bash
-    sudo k0s stop
+    echo "zylon-data UUID=$(sudo cryptsetup luksUUID /dev/sdb) none luks" | sudo tee -a /etc/crypttab
     ```
+    Sin esto, el servidor no pide la contraseña y Zylon se queda sin datos.
   </Step>
-
-  <Step title="Monta la partición cifrada y migra los datos">
+  <Step title="Para Zylon">
     ```bash
+    sudo systemctl disable k0scontroller
+    sudo reboot
+    ```
+    Escribe la contraseña cuando el servidor la pida. Arranca sin Kubernetes, así que nada escribe en el disco. En un servidor que añadiste después, el servicio es `k0sworker`.
+  </Step>
+  <Step title="Copia los datos">
+    Entra otra vez en el servidor:
+    ```bash
+    sudo mkdir -p /mnt/zylon-data
     sudo mount /dev/mapper/zylon-data /mnt/zylon-data
-    sudo rsync -aAX /var/zylon/ /mnt/zylon-data/
+    sudo cp -a /var/zylon/. /mnt/zylon-data/
+    sudo du -sh /var/zylon /mnt/zylon-data
     ```
-
-    Verifica que la copia se completó correctamente antes de continuar.
+    Los dos tamaños tienen que ser casi iguales. No sigas si `cp` da un error.
   </Step>
-
-  <Step title="Reemplaza el directorio de datos original con el montaje cifrado">
+  <Step title="Pon el disco nuevo en su sitio">
     ```bash
-    sudo mv /var/zylon /var/zylon.bak
-    sudo mkdir /var/zylon
     sudo umount /mnt/zylon-data
-    sudo mount /dev/mapper/zylon-data /var/zylon
+    sudo mv /var/zylon /var/zylon.old
+    sudo mkdir /var/zylon
+    echo "/dev/mapper/zylon-data /var/zylon ext4 defaults 0 2" | sudo tee -a /etc/fstab
+    sudo systemctl daemon-reload
+    sudo mount -a
+    findmnt /var/zylon
     ```
+    `findmnt` tiene que mostrar `/dev/mapper/zylon-data`. Si no muestra nada, no arranques Zylon.
   </Step>
-
-  <Step title="Configura el montaje automático al arranque">
-    Añade el dispositivo LUKS a `/etc/crypttab`:
-
+  <Step title="Arranca Zylon">
     ```bash
-    # Obtén el UUID del dispositivo LUKS
-    sudo cryptsetup luksDump /dev/sdb | grep UUID
+    sudo systemctl enable --now k0scontroller
     ```
-
-    Añade una línea a `/etc/crypttab` (reemplaza `YOUR_UUID` con el valor anterior):
-
-    ```
-    zylon-data UUID=YOUR_UUID none luks
-    ```
-
-    Luego añade el montaje a `/etc/fstab`:
-
-    ```
-    /dev/mapper/zylon-data /var/zylon ext4 defaults 0 2
-    ```
-
-    <Note>
-      Usar `none` como archivo de clave significa que se pedirá la contraseña en cada arranque.
-      Para servidores sin pantalla, consulta la documentación de Ubuntu sobre el desbloqueo remoto de LUKS.
-    </Note>
+    Espera hasta que **Overview**, en la consola, o `zylonctl status`, en la terminal, diga que Zylon funciona. Después, abre un documento y pregunta algo en un chat.
   </Step>
-
-  <Step title="Inicia Zylon y verifica">
+  <Step title="Borra la copia antigua">
+    Hazlo solo cuando estés seguro de que todo funciona:
     ```bash
-    sudo k0s start
+    sudo rm -rf /var/zylon.old
     ```
-
-    Confirma que todo funciona correctamente y luego elimina la copia de seguridad:
-
-    ```bash
-    sudo rm -rf /var/zylon.bak
-    ```
+    Los ficheros borrados de un disco sin cifrar todavía se pueden recuperar. Si eso te importa, borra ese disco entero cuando dejes de usarlo.
   </Step>
 </Steps>
-
-### Script automatizado (alternativa)
-
-El script siguiente realiza todos los pasos anteriores de forma interactiva. Solicitará
-el disco objetivo y la contraseña LUKS, y se encargará del resto.
-
-<Warning>
-  Revisa el script antes de ejecutarlo. **Borrará el disco objetivo** y
-  detendrá Zylon durante la migración.
-</Warning>
-
-Guárdalo como `encrypt-zylon.sh` y ejecútalo con `sudo bash encrypt-zylon.sh`.
-
-```bash
-#!/usr/bin/env bash
-set -eu
-
-log()   { echo "[INFO]  $*"; }
-warn()  { echo "[WARN]  $*"; }
-abort() { echo "[ERROR] $*" >&2; exit 1; }
-
-[ "$(id -u)" -eq 0 ] || abort "Ejecuta este script con sudo: sudo bash $0"
-command -v cryptsetup >/dev/null || abort "cryptsetup no encontrado. Ejecuta: apt install cryptsetup"
-command -v rsync      >/dev/null || abort "rsync no encontrado. Ejecuta: apt install rsync"
-
-lsblk -d -e 7
-echo
-
-ROOT_DISK=$(lsblk -rno PKNAME,MOUNTPOINT 2>/dev/null | awk '$2=="/" {print $1}')
-if [ -n "$ROOT_DISK" ]; then
-    warn "Disco raíz (NO usar este): /dev/$ROOT_DISK"
-fi
-
-log "Discos sin particiones (candidatos para el cifrado):"
-lsblk -d -e 7 -rno NAME | while read -r name; do
-    part_count=$(lsblk "/dev/$name" -rno NAME | grep -c ".")
-    if [ "$part_count" -eq 1 ] && [ "$name" != "$ROOT_DISK" ]; then
-        size=$(lsblk -d "/dev/$name" -rno SIZE)
-        echo "    /dev/$name  $size"
-    fi
-done
-echo
-
-read -rp "Introduce el dispositivo de disco objetivo (p. ej. /dev/sdb): " DEVICE
-
-[ -b "$DEVICE" ] || abort "$DEVICE no es un dispositivo de bloque válido."
-
-warn "TODOS LOS DATOS EN $DEVICE SERÁN BORRADOS. Esto no se puede deshacer."
-read -rp "Escribe YES para confirmar: " CONFIRM
-[ "$CONFIRM" = "YES" ] || abort "Operación cancelada."
-
-MAPPER_NAME="zylon-data"
-MOUNT_TMP="/mnt/zylon-data"
-DATA_DIR="/var/zylon"
-BACKUP_DIR="/var/zylon.bak"
-
-log "Deteniendo Zylon... (si el script se interrumpe a partir de este punto, inícialo manualmente con: sudo k0s start)"
-k0s stop || true
-
-log "Formateando $DEVICE con LUKS..."
-cryptsetup luksFormat "$DEVICE"
-
-log "Abriendo el contenedor cifrado..."
-cryptsetup open "$DEVICE" "$MAPPER_NAME"
-
-log "Creando sistema de archivos ext4..."
-mkfs.ext4 "/dev/mapper/$MAPPER_NAME"
-
-mkdir -p "$MOUNT_TMP"
-mount "/dev/mapper/$MAPPER_NAME" "$MOUNT_TMP"
-
-log "Copiando datos de $DATA_DIR a la partición cifrada (esto puede tardar un rato)..."
-rsync -aAX "$DATA_DIR/" "$MOUNT_TMP/"
-
-log "Reemplazando el directorio de datos..."
-mv "$DATA_DIR" "$BACKUP_DIR"
-mkdir "$DATA_DIR"
-umount "$MOUNT_TMP"
-mount "/dev/mapper/$MAPPER_NAME" "$DATA_DIR"
-
-UUID=$(cryptsetup luksDump "$DEVICE" | awk '/^UUID:/ { print $2 }')
-
-log "Actualizando /etc/crypttab..."
-echo "$MAPPER_NAME UUID=$UUID none luks" >> /etc/crypttab
-
-log "Actualizando /etc/fstab..."
-echo "/dev/mapper/$MAPPER_NAME $DATA_DIR ext4 defaults 0 2" >> /etc/fstab
-
-log "Iniciando Zylon..."
-k0s start
-
-echo
-log "Listo. Los datos de Zylon están ahora en una partición cifrada."
-log "Verificando..."
-lsblk -o NAME,FSTYPE,MOUNTPOINT | grep -E "crypto|zylon"
-echo
-log "Copia de seguridad en $BACKUP_DIR — elimínala cuando todo funcione correctamente:"
-echo "  sudo rm -rf $BACKUP_DIR"
-```
-
-<Note>
-  La contraseña se solicitará en cada arranque. Para servidores sin pantalla, consulta
-  la documentación de Ubuntu sobre el desbloqueo remoto de LUKS.
-</Note>

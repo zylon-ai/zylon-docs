@@ -13,13 +13,43 @@ zylonctl can install Zylon on a cluster that is already there, such as one from 
 
 ## Install
 
+<Tabs>
+<Tab title="Console">
+
+<Steps>
+  <Step title="Add the cluster">
+    Press **Add instance** and choose **On an existing cluster**. Give it a name and choose its `kubectl` context.
+  </Step>
+  <Step title="Follow the steps on Overview">
+    **Overview** shows what is next: the license, the version, the cluster services, the AI models and the web address.
+  </Step>
+  <Step title="Say where the AI models run">
+    In **Zylon › AI models**, under **Inference server**, leave **Run the models in this cluster** on if its nodes have a GPU. If not, turn it off and write the **Server address** of the machine that runs them.
+  </Step>
+  <Step title="Install Zylon">
+    Go back to **Overview** and press **Install Zylon**.
+  </Step>
+</Steps>
+
+</Tab>
+<Tab title="Terminal">
+
 ```bash
 zylonctl instance contexts
 zylonctl instance add acme --context my-cluster
 zylonctl next
 ```
 
-`zylonctl next` says each step and the command for it: the license, the version, the cluster services, the models, the web address and Zylon. The console shows the same steps on Overview.
+The first command lists the clusters that your computer reaches. `zylonctl next` says each step and the command for it: the license, the version, the cluster services, the models, the web address and Zylon. Run it again after each step.
+
+If another machine runs the models:
+
+```bash
+zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=192.0.2.30
+```
+
+</Tab>
+</Tabs>
 
 <Note>
 Services that the cluster already has, such as cert-manager, are used as they are. zylonctl only installs those that are missing.
@@ -27,5 +57,6 @@ Services that the cluster already has, such as cert-manager, are used as they ar
 
 ## What is different here
 
-- There are no pages for nodes, drivers or backups: who manages the cluster takes care of them.
-- `zylonctl uninstall` takes Zylon off the cluster and leaves everything else.
+- There are no pages for nodes, drivers, the airgap, backups or Grafana: who manages the cluster takes care of them. **Make sure that somebody backs up the volumes of Zylon.**
+- To see the metrics, [send them](/en/v2.0/operator-manual/configuration/observability/destinations) to the Prometheus or Grafana that you have.
+- `zylonctl uninstall`, in the terminal, takes Zylon off the cluster and leaves everything else. See [Uninstall](/en/v2.0/operator-manual/installation/uninstall).

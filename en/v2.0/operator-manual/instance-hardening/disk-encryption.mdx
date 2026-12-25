@@ -3,296 +3,107 @@ title: Disk Encryption
 description: Encrypt your Zylon server's disk to protect data at rest on Ubuntu 24.04
 ---
 
-<Note>
-  This guide is written for Ubuntu 24.04. Other operating systems and distributions
-  may require different tools or steps — adapt accordingly.
-</Note>
+With an encrypted disk, nobody can read the data of a stolen server or disk without the passphrase.
 
-Disk encryption ensures that data stored on your server is unreadable without the
-correct passphrase, protecting it against physical theft or unauthorized hardware access.
+- **New server**: encrypt the whole disk while you install Ubuntu. This is the best way, because it covers everything.
+- **Zylon already installed**: put its data on a second disk, and encrypt that one.
 
-Choose the approach that matches your situation:
+<Warning>
+- **If you lose the passphrase, you lose the data.** Nobody can recover it, Zylon included.
+- **The server asks for the passphrase every time it starts**, and doesn't go on without it. Somebody has to type it on its screen or its remote console. zylonctl can't connect until then. Remember it when you install a driver or an update, which can restart the server.
+</Warning>
 
-- **Clean machine** — no OS installed yet. Full-disk encryption is set up during Ubuntu installation.
-- **Zylon already installed** — encrypt a separate data partition without reinstalling.
-
----
-
-## Option 1: Clean Machine — Full-Disk Encryption During Installation
-
-This is the recommended approach. Ubuntu's installer can encrypt the entire disk
-using LUKS (Linux Unified Key Setup) with a single passphrase.
+## A new server
 
 <Steps>
-  <Step title="Boot from Ubuntu 24.04 installer">
-    Download the Ubuntu 24.04 Server ISO and boot your machine from it.
+  <Step title="Start the Ubuntu installer">
+    Start the server from the Ubuntu Server 24.04 image.
   </Step>
-
-  <Step title="Proceed through installer until storage configuration">
-    At the **Storage configuration** screen, select **Custom storage layout**
-    and then choose **Use entire disk** option.
+  <Step title="Encrypt the disk">
+    In the storage screen, choose to use the entire disk, and mark **Encrypt the LVM group with LUKS**. Type a strong passphrase and keep it in a safe place.
   </Step>
-
-  <Step title="Enable encryption">
-    Check **Encrypt the LVM group with LUKS**. You will be prompted to set a passphrase.
-
-    Choose a strong passphrase and store it securely — **losing it means losing access to all data**.
-  </Step>
-
-  <Step title="Complete installation">
-    Finish the installer normally. On every boot, you will be prompted to enter
-    the passphrase before the system starts.
-  </Step>
-
   <Step title="Install Zylon">
-    Once Ubuntu is running, follow the standard [Zylon installation guide](/en/v2.0/operator-manual/installation/overview).
+    End the installation of Ubuntu, and [install Zylon](/en/v2.0/operator-manual/installation/overview) as always.
   </Step>
 </Steps>
 
----
+## Zylon already installed
 
-## Option 2: Zylon Already Installed — Encrypt a Data Partition
+You need a second disk, empty and bigger than what `/var/zylon` takes. People can't use Zylon until you end. In the examples the disk is `/dev/sdb`.
 
-If Zylon is already running, a full reinstall is disruptive. Instead, you can
-create an encrypted partition for Zylon's data directory (`/var/zylon`)
-using LUKS and move the data into it.
-
-<Warning>
-  **This is a complex, high-risk operation. Data loss is possible if anything goes wrong.**
-
-  Before proceeding, back up all Zylon data and move it off the server:
-
-  ```bash
-  sudo zylon-cli backup
-  ```
-
-  Copy the resulting backup file to a safe external location (S3, another machine, etc.)
-  and verify you can access it before continuing. Do not proceed without a verified backup.
-
-  See the [Backup guide](/en/v2.0/operator-manual/operations/backup) for details.
-</Warning>
-
-### Prerequisites
-
-- A spare disk or unpartitioned space available on the server.
-- `cryptsetup` and `rsync` installed:
-
-```bash
-sudo apt install -y cryptsetup rsync
-```
+This encrypts the databases, the documents and the AI models. **The rest of the server stays without encryption**: the backups in `/var/backups/zylon`, the license and the private keys in `/etc/zylon`, and Kubernetes with its passwords in `/var/lib/k0s`. To cover those too, install the server again as a new one, with the same hostname, and restore a backup. The AI models aren't in it and are downloaded again.
 
 <Steps>
-  <Step title="Identify the target disk or partition">
-    List available block devices to find your spare disk (e.g. `/dev/sdb`).
-    The `-e 7` flag excludes loop devices (snap packages) to reduce noise:
-
+  <Step title="Make a backup">
+    In the console, open **Maintenance › Backups** and press **Back up now**. Or, in the terminal of your computer:
     ```bash
-    lsblk -d -e 7
+    zylonctl backup create
     ```
+    Copy it to another machine. It has everything except the AI models, which you download again in **Zylon › AI models**.
   </Step>
-
-  <Step title="Create and format the LUKS container">
-    Replace `/dev/sdb` with your actual device. This will **erase all data on it**.
-
+  <Step title="Encrypt the new disk">
+    From here on, on the server. First look whether an older guide already moved the data:
     ```bash
+    grep /var/zylon /etc/fstab
+    ```
+    `grep` must show nothing. If it shows a line, part of the data is already on another disk: stop here and [ask Zylon's support](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file).
+
+    The next commands **erase the disk**: look twice that you write its name right.
+    ```bash
+    lsblk
+    sudo apt install -y cryptsetup
     sudo cryptsetup luksFormat /dev/sdb
-    ```
-
-    You will be prompted to confirm (`YES`) and set a passphrase.
-  </Step>
-
-  <Step title="Open the encrypted container">
-    ```bash
     sudo cryptsetup open /dev/sdb zylon-data
-    ```
-
-    This maps the container to `/dev/mapper/zylon-data`.
-  </Step>
-
-  <Step title="Create a filesystem on the mapped device">
-    ```bash
     sudo mkfs.ext4 /dev/mapper/zylon-data
     ```
+    `luksFormat` asks for the new passphrase.
   </Step>
-
-  <Step title="Stop Zylon before migrating data">
+  <Step title="Open it when the server starts">
     ```bash
-    sudo k0s stop
+    echo "zylon-data UUID=$(sudo cryptsetup luksUUID /dev/sdb) none luks" | sudo tee -a /etc/crypttab
     ```
+    Without this, the server doesn't ask for the passphrase and Zylon has no data.
   </Step>
-
-  <Step title="Mount the encrypted partition and migrate data">
+  <Step title="Stop Zylon">
     ```bash
+    sudo systemctl disable k0scontroller
+    sudo reboot
+    ```
+    Type the passphrase when the server asks for it. It starts without Kubernetes, so nothing writes to the disk. On a server that you added later, the service is `k0sworker`.
+  </Step>
+  <Step title="Copy the data">
+    Log in to the server again:
+    ```bash
+    sudo mkdir -p /mnt/zylon-data
     sudo mount /dev/mapper/zylon-data /mnt/zylon-data
-    sudo rsync -aAX /var/zylon/ /mnt/zylon-data/
+    sudo cp -a /var/zylon/. /mnt/zylon-data/
+    sudo du -sh /var/zylon /mnt/zylon-data
     ```
-
-    Verify the copy completed successfully before continuing.
+    Both sizes must be about the same. Don't go on if `cp` shows an error.
   </Step>
-
-  <Step title="Replace the original data directory with the encrypted mount">
+  <Step title="Put the new disk in its place">
     ```bash
-    sudo mv /var/zylon /var/zylon.bak
-    sudo mkdir /var/zylon
     sudo umount /mnt/zylon-data
-    sudo mount /dev/mapper/zylon-data /var/zylon
+    sudo mv /var/zylon /var/zylon.old
+    sudo mkdir /var/zylon
+    echo "/dev/mapper/zylon-data /var/zylon ext4 defaults 0 2" | sudo tee -a /etc/fstab
+    sudo systemctl daemon-reload
+    sudo mount -a
+    findmnt /var/zylon
     ```
+    `findmnt` must show `/dev/mapper/zylon-data`. If it shows nothing, don't start Zylon.
   </Step>
-
-  <Step title="Configure automatic mounting at boot">
-    Add the LUKS device to `/etc/crypttab`:
-
+  <Step title="Start Zylon">
     ```bash
-    # Get the UUID of the LUKS device
-    sudo cryptsetup luksDump /dev/sdb | grep UUID
+    sudo systemctl enable --now k0scontroller
     ```
-
-    Append a line to `/etc/crypttab` (replace `YOUR_UUID` with the value above):
-
-    ```
-    zylon-data UUID=YOUR_UUID none luks
-    ```
-
-    Then add the mount to `/etc/fstab`:
-
-    ```
-    /dev/mapper/zylon-data /var/zylon ext4 defaults 0 2
-    ```
-
-    <Note>
-      Using `none` as the key file means the passphrase will be prompted at every boot.
-      For headless servers, see the Ubuntu documentation on remote LUKS unlocking.
-    </Note>
+    Wait until **Overview** in the console, or `zylonctl status` in the terminal, says that Zylon works. Then open a document and ask something in a chat.
   </Step>
-
-  <Step title="Start Zylon and verify">
+  <Step title="Delete the old copy">
+    Do it only when you are sure that everything works:
     ```bash
-    sudo k0s start
+    sudo rm -rf /var/zylon.old
     ```
-
-    Confirm everything is working, then remove the backup:
-
-    ```bash
-    sudo rm -rf /var/zylon.bak
-    ```
+    Deleted files can still be recovered from a disk without encryption. If that matters to you, erase that disk when you stop using it.
   </Step>
 </Steps>
-
-### Automated script (alternative)
-
-The script below performs all the steps above interactively. It will ask for
-the target disk and the LUKS passphrase, then handle the rest.
-
-<Warning>
-  Review the script before running it. It will **erase the target disk** and
-  stop Zylon during the migration.
-</Warning>
-
-Save it as `encrypt-zylon.sh` and run with `sudo bash encrypt-zylon.sh`.
-
-```bash
-#!/usr/bin/env bash
-set -eu
-
-log()   { echo "[INFO]  $*"; }
-warn()  { echo "[WARN]  $*"; }
-abort() { echo "[ERROR] $*" >&2; exit 1; }
-
-[ "$(id -u)" -eq 0 ] || abort "Run this script with sudo: sudo bash $0"
-command -v cryptsetup >/dev/null || abort "cryptsetup not found. Run: apt install cryptsetup"
-command -v rsync      >/dev/null || abort "rsync not found. Run: apt install rsync"
-
-lsblk -d -e 7
-echo
-
-ROOT_DISK=$(lsblk -rno PKNAME,MOUNTPOINT 2>/dev/null | awk '$2=="/" {print $1}')
-if [ -n "$ROOT_DISK" ]; then
-    warn "Root disk (do NOT use this): /dev/$ROOT_DISK"
-fi
-
-log "Unpartitioned disks (candidates for encryption):"
-lsblk -d -e 7 -rno NAME | while read -r name; do
-    part_count=$(lsblk "/dev/$name" -rno NAME | grep -c ".")
-    if [ "$part_count" -eq 1 ] && [ "$name" != "$ROOT_DISK" ]; then
-        size=$(lsblk -d "/dev/$name" -rno SIZE)
-        echo "    /dev/$name  $size"
-    fi
-done
-echo
-
-read -rp "Enter the target disk device (e.g. /dev/sdb): " DEVICE
-
-[ -b "$DEVICE" ] || abort "$DEVICE is not a valid block device."
-
-warn "ALL DATA ON $DEVICE WILL BE ERASED. This cannot be undone."
-read -rp "Type YES to confirm: " CONFIRM
-[ "$CONFIRM" = "YES" ] || abort "Aborted."
-
-MAPPER_NAME="zylon-data"
-MOUNT_TMP="/mnt/zylon-data"
-DATA_DIR="/var/zylon"
-BACKUP_DIR="/var/zylon.bak"
-
-log "Stopping Zylon... (if the script is interrupted from this point on, start it again manually with: sudo k0s start)"
-k0s stop || true
-
-log "Formatting $DEVICE with LUKS..."
-cryptsetup luksFormat "$DEVICE"
-
-log "Verifying LUKS formatting..."
-cryptsetup isLuks "$DEVICE" || abort "LUKS formatting failed — $DEVICE is not a valid LUKS container. Aborting before any data is moved."
-
-log "Opening encrypted container..."
-cryptsetup open "$DEVICE" "$MAPPER_NAME"
-
-[ -b "/dev/mapper/$MAPPER_NAME" ] || abort "Failed to open LUKS container — mapper device not found."
-
-log "Creating ext4 filesystem..."
-mkfs.ext4 "/dev/mapper/$MAPPER_NAME"
-
-mkdir -p "$MOUNT_TMP"
-mount "/dev/mapper/$MAPPER_NAME" "$MOUNT_TMP"
-
-log "Copying data from $DATA_DIR to encrypted partition (this may take a while)..."
-rsync -aAX "$DATA_DIR/" "$MOUNT_TMP/"
-
-log "Swapping data directory..."
-mv "$DATA_DIR" "$BACKUP_DIR"
-mkdir "$DATA_DIR"
-umount "$MOUNT_TMP"
-mount "/dev/mapper/$MAPPER_NAME" "$DATA_DIR"
-
-UUID=$(cryptsetup luksDump "$DEVICE" | awk '/^UUID:/ { print $2 }')
-
-log "Updating /etc/crypttab..."
-CRYPTTAB_LINE="$MAPPER_NAME UUID=$UUID none luks"
-if ! grep -Fqx "$CRYPTTAB_LINE" /etc/crypttab; then
-  echo "$CRYPTTAB_LINE" >> /etc/crypttab
-else
-  log "/etc/crypttab already contains the required entry; skipping."
-fi
-
-log "Updating /etc/fstab..."
-FSTAB_LINE="/dev/mapper/$MAPPER_NAME $DATA_DIR ext4 defaults 0 2"
-if ! grep -Fqx "$FSTAB_LINE" /etc/fstab; then
-  echo "$FSTAB_LINE" >> /etc/fstab
-else
-  log "/etc/fstab already contains the required entry; skipping."
-fi
-
-log "Starting Zylon..."
-k0s start
-
-echo
-log "Done. Zylon data is now on an encrypted partition."
-log "Verifying..."
-lsblk -o NAME,FSTYPE,MOUNTPOINT | grep -E "crypto|zylon"
-echo
-log "Backup at $BACKUP_DIR — remove it once everything looks good:"
-echo "  sudo rm -rf $BACKUP_DIR"
-```
-
-<Note>
-  The passphrase will be prompted at every boot. For headless servers, see
-  the Ubuntu documentation on remote LUKS unlocking.
-</Note>

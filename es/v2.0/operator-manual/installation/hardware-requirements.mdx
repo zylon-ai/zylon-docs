@@ -2,11 +2,11 @@
 title: Requisitos de hardware
 ---
 
-Zylon solo tiene un requisito estricto con respecto al hardware: **debe tener acceso a una GPU con capacidades NVIDIA CUDA y suficiente VRAM para ejecutar el nivel de preset `baseline-96g`**. En la práctica, eso significa planificar **80GB a 96GB de VRAM o más**, según la configuración de GPU. Dependiendo del hardware, algunos modelos de IA pueden estar restringidos. El CLI de Zylon instala el controlador NVIDIA con los módulos de kernel abiertos de GPU (rama `615`, CUDA 13.4 o superior), lo que requiere una GPU NVIDIA Turing o posterior.
+Zylon solo tiene un requisito estricto con respecto al hardware: **debe tener acceso a una GPU con capacidades NVIDIA CUDA y suficiente VRAM para ejecutar el nivel de preset `baseline-96g`**. En la práctica, eso significa planificar **80GB a 96GB de VRAM o más**, según la configuración de GPU. Dependiendo del hardware, algunos modelos de IA pueden estar restringidos. zylonctl instala el driver de NVIDIA, que necesita una GPU de la generación Turing o más nueva, y Secure Boot desactivado en el firmware (BIOS o UEFI).
 
 Nuestras especificaciones recomendadas para la mejor experiencia son:
 
-- Sistema Operativo: Ubuntu **SERVER** 22.04 LTS o 24.04 LTS, instalación limpia, sin controladores adicionales o software instalado.
+- Sistema operativo: Ubuntu **SERVER** 22.04 LTS o 24.04 LTS, instalación limpia, sin controladores adicionales o software instalado.
 - CPU: Mínimo de 12 núcleos de CPU arquitectura amd64 (x86_64), pero se recomiendan 16 núcleos
 - RAM: Mínimo de 64GB, pero se recomiendan 128GB
 - Almacenamiento: Sin límite, mínimo de 4TB de almacenamiento rápido, pero se recomiendan 8TB
@@ -26,6 +26,25 @@ Nuestras especificaciones recomendadas para la mejor experiencia son:
         - NVv3 (Requiere modelos cuantizados) https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nvv3-series?tabs=sizebasic
 
 
+### Comprueba un servidor
+
+zylonctl dice si una máquina es lo bastante grande para Zylon, antes de instalar nada en ella:
+
+<Tabs>
+<Tab title="Consola">
+
+Pulsa **Add instance**, escribe un nombre y el usuario y la dirección del servidor, y pulsa **Add instance**. **Overview** dice después qué le falta al servidor. Esto no instala nada. Si no vas a usar ese servidor, quítalo en **Settings**, en **Instances**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl check ubuntu@192.0.2.10
+```
+
+</Tab>
+</Tabs>
+
 ## ¿Qué GPU debo comprar?
 
 Encontrar la GPU adecuada para tu sistema puede ser un proceso complicado. Por ejemplo, dos GPUs con la misma vRAM pueden no tener el mismo rendimiento:
@@ -41,7 +60,7 @@ Por otro lado, dependiendo de la GPU que elijas, se habilitarán otras caracter�
 | Reranker* | ✅ |
 | Multi-modelo (imágenes)* | ✅ |
 
-*Actualmente en desarrollo/en/v1.57 pruebas — sujeto a cambios en el futuro.
+*Actualmente en desarrollo o en pruebas — sujeto a cambios en el futuro.
 
 Para **entornos bare metal on-premise** (el escenario habitual para clientes de Zylon), un factor importante sería tu capacidad para refrigerar adecuadamente la GPU instalada en tu máquina. Si no quieres ocuparte de ello o careces de experiencia, opta por una opción de hardware de escritorio. Pero ten en cuenta que en caso de que quieras ejecutar modelos más grandes o proporcionar servicio a varios cientos de usuarios, es posible que necesites instalar un rack con un par en paralelo o verse obligado a cambiar a modelos de hardware de servidor.
 

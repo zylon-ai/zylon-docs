@@ -2,11 +2,11 @@
 title: Hardware requirements
 ---
 
-Zylon only has one strict requirement regarding hardware: **it must have access to a GPU with NVIDIA CUDA capabilities and enough VRAM to run the `baseline-96g` preset tier**. In practice, that means planning for **80GB to 96GB of VRAM or more**, depending on the GPU configuration. Depending on the hardware, some AI models might be restricted. The Zylon CLI installs the NVIDIA driver with the open GPU kernel modules (`615` branch, CUDA 13.4 or newer), which requires an NVIDIA Turing or newer GPU.
+Zylon only has one strict requirement regarding hardware: **it must have access to a GPU with NVIDIA CUDA capabilities and enough VRAM to run the `baseline-96g` preset tier**. In practice, that means planning for **80GB to 96GB of VRAM or more**, depending on the GPU configuration. Depending on the hardware, some AI models might be restricted. zylonctl installs the NVIDIA driver, which needs a GPU of the Turing generation or newer, and Secure Boot turned off in the firmware settings (BIOS or UEFI).
 
 Our recommended specifications for the best experience are:
 
-- Operative System: Ubuntu **SERVER** 22.04 LTS or 24.04 LTS, clean installation, without additional drivers or software installed.
+- Operating system: Ubuntu **SERVER** 22.04 LTS or 24.04 LTS, clean installation, without additional drivers or software installed.
 - CPU: Minimum of 12 core CPU amd64 architecture (x86_64), but 16 cores are recommended
 - RAM: Minimum of 64GB, but 128GB are recommended
 - Storage: Unbounded, minimum of 4TB of fast storage, but 8TB are recommended
@@ -26,6 +26,25 @@ Our recommended specifications for the best experience are:
         - NVv3 (Requires quantized models) https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nvv3-series?tabs=sizebasic
 
 
+### Check a server
+
+zylonctl says whether a machine is big enough for Zylon, before you install anything on it:
+
+<Tabs>
+<Tab title="Console">
+
+Press **Add instance**, type a name and the user and address of the server, and press **Add instance**. **Overview** then says what the server lacks. This installs nothing. If you won't use that server, remove it in **Settings**, under **Instances**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl check ubuntu@192.0.2.10
+```
+
+</Tab>
+</Tabs>
+
 ## What GPU should I buy?
 
 Finding the right GPU for your system can be a tricky process. For example, two GPUs with the same vRAM might not perform the same:
@@ -43,7 +62,7 @@ On the other hand, depending on the GPU you chose, other features that might imp
 
 *Currently in development/under testing — subject to change in the future.
 
-For **on-premise bare metal environments** (the usual scenario for Zylon clients), an important factor would be your ability to properly cool the GPU installed in your machine. If you don’t want to take care of it or lack the experience, go for a desktop hardware option. But keep in mind that in case you want to run bigger models or provide service to several hundreds of users, you might need to install a rack with a couple in parallel or be forced to move to server hardware models.
+For **on-premise bare metal environments** (the usual scenario for Zylon customers), an important factor would be your ability to properly cool the GPU installed in your machine. If you don’t want to take care of it or lack the experience, go for a desktop hardware option. But keep in mind that in case you want to run bigger models or provide service to several hundreds of users, you might need to install a rack with a couple in parallel or be forced to move to server hardware models.
 
 Another important factor would be the investment, specially regarding the GPU. The price ranges May 5, 2025 for the aforementioned models are:
 
@@ -73,4 +92,4 @@ Keep in mind that this is just a recommendation, so feel free to adapt it to you
 
 In these scenarios, we don’t provide a reference hardware configuration until we understand the requirements not only regarding number of users, but also what kind of internal operations will be run in parallel by leveraging the platform API.
 
-In you are in this situation, we are likely already discussing about this.
+If you are in this situation, we are probably already talking about it.

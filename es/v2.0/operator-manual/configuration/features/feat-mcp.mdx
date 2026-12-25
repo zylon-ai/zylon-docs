@@ -1,21 +1,26 @@
 ---
 title: "Conector de Herramienta MCP"
+description: "Muestra el conector MCP en los chats."
 ---
 
 <Note>**Característica en Alpha**</Note>
 
-Muestra la herramienta conectora MCP en los chats.
+Con esto encendido, la gente puede usar las herramientas de un servidor MCP desde un chat. Por defecto está apagado.
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave      | Por Defecto | Valores          | Descripción                          |
-| -------- | ------- | --------------- | ------------------------------------ |
-| `enabled`| `false` | `true \| false` | Muestra la herramienta conectora MCP en los chats     |
+Abre **Configuration › Workspace & tools** y enciende **MCP connector**. Después pulsa **Apply changes**.
 
-### Ejemplo
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-features:
-    mcp:
-        enabled: false
+```bash
+zylonctl config set features.mcp.enabled=true
+zylonctl sync
 ```
+
+</Tab>
+</Tabs>
+
+Si el servidor MCP está en tu propia red, [deja también que Zylon llegue a él](/es/v2.0/operator-manual/configuration/network/private-databases). Hasta entonces no puede conectarse.

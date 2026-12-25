@@ -1,61 +1,44 @@
 ---
 title: "Métricas de plataforma"
+description: "Las métricas de los modelos de IA, la GPU y los servidores."
 ---
 
-Las métricas de plataforma son las métricas operativas generadas por el stack de inferencia que se ejecuta en tu clúster.
+Las métricas de plataforma dicen cómo funcionan los modelos de IA: cuántas peticiones reciben, cuánto tardan, cuántas esperan y lo llena que está la GPU. Por defecto están desactivadas.
 
-Incluyen:
+## Actívalas
 
-- **Métricas de Triton** como tasa de peticiones, fallos, profundidad de cola y latencia
-- **Métricas de vLLM** como estado del scheduler, presión sobre la caché KV y rendimiento de tokens
-- **Métricas de GPU** del exportador DCGM
-- **Métricas de nodo** de `node_exporter`
+<Warning>
+Esto reinicia los modelos de IA. Nadie puede usar el chat durante unos minutos.
+</Warning>
 
-## Antes de activarlas
+<Tabs>
+<Tab title="Consola">
 
-Las métricas de plataforma requieren el stack de monitorización:
+1. Abre **Configuration › Audit & metrics**.
+2. Activa **Platform metrics**. **Monitoring** también tiene que estar activado, como está por defecto.
+3. Pulsa **Apply changes**.
 
-```yaml
-observability:
-  monitoring: true
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set observability.monitoring=true observability.platform_metrics.enabled=true
+zylonctl sync
 ```
 
-## Activar métricas de plataforma
+</Tab>
+</Tabs>
 
-```yaml
-observability:
-  monitoring: true
-  platformMetrics:
-    enabled: true
-    generationIntervalMs: 2000
-    gpu:
-      enabled: true
-    inference:
-      counterLatencies: true
-      histogramLatencies: true
-      summaryLatencies: true
-      summaryQuantiles: ""
-```
+## Míralas
 
-## Opciones de configuración
-
-| Clave | Valor por defecto | Qué controla |
-|---|---|---|
-| `platformMetrics.enabled` | `false` | Activa la recogida de métricas de plataforma |
-| `platformMetrics.generationIntervalMs` | `2000` | Intervalo de generación de métricas de Triton |
-| `platformMetrics.gpu.enabled` | `true` | Incluye métricas de GPU |
-| `platformMetrics.inference.counterLatencies` | `true` | Activa contadores acumulativos de latencia |
-| `platformMetrics.inference.histogramLatencies` | `true` | Activa histogramas de latencia |
-| `platformMetrics.inference.summaryLatencies` | `true` | Activa resúmenes de latencia con ventana deslizante |
-| `platformMetrics.inference.summaryQuantiles` | `""` | Sobrescribe los cuantiles por defecto de Triton |
+- En el [Grafana que instala zylonctl](/es/v2.0/operator-manual/configuration/observability/overview#mira-las-métricas)
+- En tu propio sistema, con los [destinos de métricas](/es/v2.0/operator-manual/configuration/observability/destinations) y nuestro [panel para Grafana](/es/v2.0/operator-manual/configuration/observability/external-grafana-dashboard)
 
 ## Qué obtienes
 
 ### Triton
 
-Familia principal de métricas: `nv_*`
-
-Ejemplos:
+Empiezan por `nv_`:
 
 - `nv_inference_request_success`
 - `nv_inference_request_failure`
@@ -65,12 +48,7 @@ Ejemplos:
 
 ### vLLM
 
-Familias principales de métricas:
-
-- `vllm_llms_v1:*`
-- `vllm_embeddings_v1:*`
-
-Ejemplos:
+Empiezan por `vllm_llms_v1:` o `vllm_embeddings_v1:`:
 
 - `vllm_llms_v1:num_requests_running`
 - `vllm_llms_v1:kv_cache_usage_perc`
@@ -79,28 +57,55 @@ Ejemplos:
 
 ### GPU
 
-Ejemplos:
-
 - `nv_gpu_utilization`
 - `nv_gpu_memory_used_bytes`
 - `nv_gpu_power_usage`
 
-### Nodo
+### Servidores
 
-Familia principal de métricas: `node_*`
-
-Ejemplos:
+Empiezan por `node_`. Zylon las recoge con **Monitoring**, también sin métricas de plataforma:
 
 - `node_cpu_seconds_total`
 - `node_memory_MemAvailable_bytes`
 - `node_filesystem_avail_bytes`
 
-## Siguiente paso
+Las listas completas están en la [referencia de Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html) y la [referencia de vLLM](https://docs.vllm.ai/en/stable/usage/metrics/).
 
-Una vez activadas las métricas de plataforma, puedes:
+## Cambia cómo mide Triton
 
-- inspeccionarlas en el stack de Grafana del clúster
-- reenviarlas a tu propio backend mediante [Destinos de métricas](/es/v2.0/operator-manual/configuration/observability/destinations)
-- usar el [Dashboard externo de Grafana](/es/v2.0/operator-manual/configuration/observability/external-grafana-dashboard)
+Casi nunca hace falta. No hay un ajuste para esto, así que va en un fichero de valores. Estos son los valores por defecto:
 
-Para las listas completas de métricas upstream, consulta la [referencia de métricas de Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html) y la [referencia de métricas de vLLM](https://docs.vllm.ai/en/stable/usage/metrics/).
+```yaml
+observability:
+  platformMetrics:
+    generationIntervalMs: 2000
+    inference:
+      counterLatencies: true
+      histogramLatencies: true
+      summaryLatencies: true
+      summaryQuantiles: ""
+```
+
+| Valor | Qué cambia |
+|---|---|
+| `generationIntervalMs` | Cada cuánto hace Triton las métricas, en milisegundos |
+| `counterLatencies` | Las latencias como un total que crece |
+| `histogramLatencies` | Las latencias como histogramas |
+| `summaryLatencies` | Las latencias de los últimos momentos, resumidas |
+| `summaryQuantiles` | Los cuantiles de ese resumen. Vacío usa los de Triton |
+
+<Tabs>
+<Tab title="Consola">
+
+En **Configuration › Advanced**, en **Values files**, pulsa **Add values file** y escribe solo lo que cambias. Después, pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add triton-metrics --file triton-metrics.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

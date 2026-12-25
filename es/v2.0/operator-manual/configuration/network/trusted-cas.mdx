@@ -3,39 +3,74 @@ title: "Certificados de CA de confianza"
 description: "Conecta con servicios HTTPS que usan certificados emitidos por tu organización, con o sin proxy."
 ---
 
-Si una integración indica que no reconoce la autoridad de certificación (CA), pide al administrador de red el certificado de la CA emisora en formato PEM. En Zylon 1.59 puedes confiar en esa CA sin activar un [proxy](/es/v2.0/operator-manual/configuration/network/proxy). Esta función requiere Kyverno.
+Si Zylon dice que no conoce la autoridad de certificación (CA) de un servicio de tu empresa, añade el certificado de esa autoridad. Pídeselo a quien administra tu red, en un archivo PEM.
 
-## Añadir una CA de confianza
+<Tabs>
+<Tab title="Consola">
 
-En `/etc/zylon/zylon-conf.yaml`, elige una de las dos opciones o combina ambas. Usa solo certificados de CA. Nunca incluyas una clave privada.
+1. Abre **Network › Outbound access › Trusted CAs** y pulsa **Add a CA certificate**.
+2. Dale un nombre en **Name**, como `corp-root`, y elige su archivo.
+3. Pulsa **Apply changes** en la barra de abajo.
 
-### Añadir un certificado directamente
+Para cambiar o quitar uno, usa **Replace** o **Remove** en su fila, y después **Apply changes**.
 
-Asigna un nombre único a cada certificado. Sustituye el contenido de ejemplo por el certificado PEM completo antes de aplicar la configuración.
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-trustedCAs:
-  certificates:
-    - name: corporate-root
-      crt: |
-        -----BEGIN CERTIFICATE-----
-        <base64-encoded CA certificate>
-        -----END CERTIFICATE-----
+```bash
+zylonctl networking set --trusted-ca corp-root=corp-root.pem
+zylonctl sync
 ```
 
-### Usar un Secret de Kubernetes existente
+Para cambiar uno, usa otra vez el mismo nombre. Para quitarlo:
 
-Usa un Secret dedicado en el mismo espacio de nombres que el despliegue de Zylon. Cada clave debe contener uno o varios certificados de CA en formato PEM. Sustituye el nombre del ejemplo por el de tu Secret.
-
-```yaml
-trustedCAs:
-  existingSecret: internal-ca-certificates
+```bash
+zylonctl networking set --remove-trusted-ca corp-root
+zylonctl sync
 ```
 
-Si ya usas `proxy.crt` con un proxy activo, Zylon incluye esa CA automáticamente.
+</Tab>
+</Tabs>
 
-## Aplicar y verificar
+<Warning>
+**Zylon se reinicia al aplicarlo** y no se puede usar durante unos minutos.
 
-Ejecuta `sudo zylon-cli sync` y vuelve a probar la conexión desde la integración afectada. Si cambias el contenido de un Secret sin cambiar su nombre, reinicia los pods afectados para que carguen los nuevos certificados.
+Da solo certificados de autoridades, nunca una clave privada.
+</Warning>
 
-Si se agota el tiempo de espera, revisa las [restricciones de red](/es/v2.0/operator-manual/configuration/network/network-restrictions). Añadir una CA no concede acceso a la red.
+Después, prueba otra vez lo que fallaba. Si se agota el tiempo, el problema no es el certificado: Zylon también necesita [permiso para conectarse a esa dirección](/es/v2.0/operator-manual/configuration/network/private-databases).
+
+El certificado de un proxy que inspecciona el tráfico va en la página del [proxy](/es/v2.0/operator-manual/configuration/network/proxy), no aquí.
+
+## Si ya están en un Secret del clúster
+
+Zylon puede usar un Secret de Kubernetes en lugar de un archivo. Cada una de sus claves tiene uno o varios certificados de CA en formato PEM.
+
+<Tabs>
+<Tab title="Consola">
+
+En la misma página, en **Certificates already in the cluster**, escribe el nombre del Secret:
+
+- **For Zylon's own services**: un Secret del namespace `zylon`.
+- **For the code Zylon runs in its sandbox**: un Secret con los mismos certificados en el namespace del sandbox, normalmente `opensandbox-runtimes`. Solo funciona si los servicios de Zylon tienen también un certificado de CA, de un archivo o de un Secret.
+
+Después pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking set --trusted-cas-existing-secret corp-roots --sandbox-trusted-ca-secret corp-roots
+zylonctl sync
+```
+
+El primero está en el namespace `zylon`, y el segundo en el namespace del sandbox, normalmente `opensandbox-runtimes`. El segundo solo funciona si los servicios de Zylon tienen también un certificado de CA, de un archivo o de un Secret.
+
+</Tab>
+</Tabs>
+
+Cuando cambien los certificados, crea un Secret con otro nombre y escríbelo aquí. Con el mismo nombre, Zylon sigue con los antiguos hasta que se reinicia.
+
+<Note>
+En un clúster de Kubernetes tuyo, esto necesita Kyverno. Instálalo en **Cluster › Cluster services**.
+</Note>

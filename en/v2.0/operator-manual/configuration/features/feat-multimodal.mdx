@@ -1,25 +1,26 @@
 ---
 title: "Multimodalility capabilities"
+description: "Read the images that people add to chats."
 ---
 
-<Info>
-    **Available from version 1.51**
-</Info>
-<Note>**This feature requires your current model to have image capabilities**</Note>
 <Note>**Feature in Alpha**</Note>
 
-Extract and parse content from images if model capabilities supports it.
+People can add an image to a chat, and the assistant reads it. It is on by default, and it works only if the [AI model](/en/v2.0/operator-manual/ai-presets/presets) can read images. To turn it off:
 
-### Configuration
+<Tabs>
+<Tab title="Console">
 
-| Key      | Default | Values          | Description                      |
-| -------- | ------- | --------------- | -------------------------------- |
-| `enabled`| `true`  | `true \| false` | Store Audit Log events & traces  |
+Open **Configuration › Search & documents** and turn off **Images in chat**. Then press **Apply changes**.
 
-### Example
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-features:
-    multimodal:
-        enabled: true
+```bash
+zylonctl config set features.multimodal.enabled=false
+zylonctl sync
 ```
+
+</Tab>
+</Tabs>
+
+For the images inside documents, see [Vision File Processing](/en/v2.0/operator-manual/configuration/features/feat-file-vision).

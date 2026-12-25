@@ -1,32 +1,30 @@
 ---
 title: "Monitor del sistema"
-description: "Habilita métricas en vivo de infraestructura y servicio de modelos en Backoffice."
+description: "Métricas en vivo del servidor y de los modelos de IA en Backoffice."
 ---
 
-Habilita la página Monitor del sistema en Backoffice para consultar métricas en vivo de los recursos del host y del servicio de inferencia.
+El Monitor del sistema es una página de Backoffice que muestra en vivo cuánto trabajan el servidor y los modelos de IA. Por defecto está apagado.
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave | Valor predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `features.systemMonitor.enabled` | `false` | `true`, `false` | Muestra u oculta **Backoffice > Platform > System Monitor**. |
+Abre **Configuration › Audit & metrics** y enciende **System monitor**. Después pulsa **Apply changes**.
 
-### Ejemplo
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-features:
-  systemMonitor:
-    enabled: true
+```bash
+zylonctl config set features.system_monitor.enabled=true
+zylonctl sync
 ```
 
-Ejecuta `sudo zylon-cli sync` después de cambiar la configuración.
+</Tab>
+</Tabs>
 
-Cuando el ajuste está habilitado, Backoffice muestra el elemento de navegación e inicia el flujo de métricas en vivo al abrir la página. Cuando está deshabilitado, el elemento de navegación se oculta y el acceso directo a la página muestra un estado no disponible.
+Después abre **Backoffice > Plataforma > Monitor del Sistema**. [Qué muestra](/es/v2.0/operator-manual/backoffice/system-monitor).
+
+Si el servidor de inferencia no da sus métricas, la GPU y los modelos salen vacíos o a cero.
 
 <Note>
-  Este ajuste controla la disponibilidad en Backoffice; no inicia ni detiene el recolector de métricas del backend. Es independiente de `observability.platformMetrics` y `observability.usageMetrics`, que configuran la observabilidad externa y la telemetría de producto.
+Esto es independiente de las métricas y los paneles de [Observabilidad](/es/v2.0/operator-manual/configuration/observability/overview), y de las métricas de uso que se envían a Zylon. No cambia ninguna de las dos cosas.
 </Note>
-
-El chart proporciona al backend los endpoints de métricas del nodo de Kubernetes y de Triton que usa el monitor. Si las métricas de Triton no están disponibles, la información de GPU y por modelo puede estar vacía o mostrar valores a cero. La CPU y la RAM usan las métricas del nodo de Kubernetes cuando están disponibles y, en caso contrario, recurren a lecturas del host.
-
-Consulta [Monitor del sistema](/es/v2.0/operator-manual/backoffice/system-monitor) para conocer las métricas que muestra Backoffice.

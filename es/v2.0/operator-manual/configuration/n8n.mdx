@@ -1,246 +1,195 @@
 ---
 title: "n8n"
+description: "Automatiza trabajo con n8n, dentro de Zylon."
 ---
 
-<Tip>
-El soporte de n8n está disponible a partir de Zylon 1.52
-</Tip>
+[n8n](https://n8n.io/) conecta servicios y sistemas entre sí con flujos de trabajo. Zylon lo instala, lo actualiza y lo incluye en las [copias de seguridad](/es/v2.0/operator-manual/operations/backup). Está apagado hasta que lo enciendas.
 
-## Integración de n8n
+## Encenderlo
 
-[n8n](https://n8n.io/) es una herramienta de automatización de flujos que ahora está integrada en Zylon, permitiendo crear flujos conectando diferentes servicios y sistemas. El despliegue y la configuración de n8n son gestionados automáticamente por Zylon, requiriendo una configuración mínima por parte del usuario.
+n8n tiene su propia dirección: `n8n.` y la dirección de Zylon, como `n8n.zylon.company.com`. [Crea antes su registro DNS](/es/v2.0/operator-manual/configuration/network/ports-and-dns#subdominios). Si usas tu propio certificado, [también tiene que cubrir ese nombre](/es/v2.0/operator-manual/configuration/network/ports-and-dns#certificados-ssl-para-subdominios).
 
-### Consideraciones importantes
-- **Gestión de versiones**: Zylon gestiona la versión de n8n desplegada para asegurar la compatibilidad con el resto del sistema. Las actualizaciones manuales de n8n no están disponibles.
-- **Acceso**: n8n está disponible en su propio subdominio (por defecto: `https://n8n.tu-instancia-zylon.com`)
-- **Gestión de usuarios**: La gestión de usuarios en n8n es independiente de los usuarios de Zylon. Los usuarios deben crearse y gestionarse directamente dentro de la interfaz de n8n.
+<Tabs>
+<Tab title="Consola">
 
-### Configuración
+1. Abre **Configuration › Automation & retention** y enciende **Workflow automation (n8n)**.
+2. Si quieres otra dirección, escríbela en **Address**.
+3. Pulsa **Apply changes** en la barra de abajo.
 
-Para habilitar n8n en tu entorno solo necesitas modificar la opción correspondiente en el archivo `/etc/zylon/zylon-conf.yaml`:
-
-```yaml
-n8n:
-  enabled: true  # Establecer en false para deshabilitar n8n
-  host: ""  # (opcional) Especifica un host personalizado.
-  publicApi:
-    enabled: false  # Habilitar la API REST pública de n8n
-  externalConnection:
-    enabled: false  # Permitir conexiones salientes a servicios de n8n
-  license:
-    key: ""  # Clave de licencia de n8n
-```
-<Info>
-La API pública de n8n permite gestionar workflows, ejecuciones, credenciales 
-y otros recursos de forma programática mediante endpoints REST ([Documentación de la API](https://docs.n8n.io/api/))
-</Info>
-<Warning>
-  Los campos de `license` solo aplican cuando `externalConnection.enabled` está configurado en `true` y se tiene conexión a internet.
-</Warning>
-<Warning>
-  En modo Semi/Full AirGap, `externalConnection.enabled` siempre estará en `false` independientemente del valor configurado.
-</Warning>
-
-### Configuración de Certificados SSL (Opcional)
-
-<Warning>
-  Esta sección es necesaria únicamente si no estás utilizando certificados de Let's Encrypt
-</Warning>
-
-Si tu instalación de Zylon utiliza certificados SSL manuales (no Let's Encrypt), necesitarás crear un secret adicional de Kubernetes específicamente para n8n.
-
-#### Crear un Secret para n8n
-
-Una vez tengas tus archivos de certificado listos (`tls.crt` y `tls.key`), crea un secret en el cluster de Kubernetes específicamente para n8n:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-# Crear el secret SSL de n8n
-sudo k0s kubectl create secret tls zylon-tls-n8n --key tls.key --cert tls.crt -n zylon
-
-# Verifica que se creó correctamente
-sudo k0s kubectl describe secret zylon-tls-n8n -n zylon
+zylonctl config set n8n.enabled=true
+zylonctl sync
 ```
 
-Después de crear el secret, recarga la configuración:
+Si quieres otra dirección:
 
 ```bash
-sudo zylon-cli sync
+zylonctl config set n8n.host=flows.example.com
+zylonctl sync
 ```
 
-Tu instancia de n8n ahora utilizará HTTPS con los certificados SSL configurados.
+</Tab>
+</Tabs>
 
-### External Connections
+Después abre su dirección en el navegador. **n8n tiene sus propios usuarios**: los de Zylon no sirven ahí. Créalos en n8n.
 
-Cuando las conexiones externas están deshabilitadas, ciertas funcionalidades de n8n se desactivan automáticamente:
+## Ajustes
 
-- **Paquetes de la comunidad**: La instalación de paquetes desde el registro NPM está deshabilitada
-- **Templates de flujos de trabajo**: Los templates de flujos de trabajo de la comunidad están deshabilitados
-- **Activación de licencias**: Las licencias no se validan y no funcionarán en este modo
+| En la consola | En la terminal | Qué hace |
+|---|---|---|
+| Connections to other services | `n8n.external_connection.enabled` | Deja que n8n use internet. Viene apagado |
+| n8n license key | `n8n.license.key` | Tu licencia de n8n, si tienes una. Necesita las conexiones encendidas |
+| Public API | `n8n.public_api.enabled` | Deja que tus programas usen la [API de n8n](https://docs.n8n.io/api/). Viene apagado |
+| Verify internal certificates | `n8n.tls_reject_unauthorized` | Comprueba los certificados de aquello a lo que se conecta n8n. Viene encendido |
 
-Estas restricciones aseguran que n8n opere sin dependencias externas.
+### Conexiones con otros servicios
 
-### Configuración de Proxy
+Con ellas apagadas, n8n solo llega a Zylon y a las [direcciones de tu red que hayas permitido](/es/v2.0/operator-manual/configuration/network/private-databases). Tampoco funcionan sus paquetes de la comunidad, sus plantillas ni su licencia.
 
-n8n utiliza la configuración global de proxy de Zylon. El propio sistema se encarga de gestionar automáticamente los certificados y endpoints del proxy, 
-por lo que no se requiere configuración adicional específica para n8n.
+<Tabs>
+<Tab title="Consola">
 
-Si tu organización usa un proxy, configúralo siguiendo la [guía de configuración de proxy](/es/v2.0/operator-manual/configuration/network/proxy).
+En la misma página, enciende **Connections to other services** y pulsa **Apply changes**. Si tienes una licencia, escríbela en **n8n license key**.
 
-### Solución de Problemas
+</Tab>
+<Tab title="Terminal">
 
-#### DNS
+```bash
+zylonctl config set n8n.external_connection.enabled=true
+zylonctl sync
+```
 
-Si experimentas problemas de resolución DNS con n8n (por ejemplo, búsquedas lentas o fallidas para servicios internos), puedes necesitar ajustar la configuración `dnsConfig.options.ndots`.
-Para aplicar configuraciones DNS personalizadas, añade lo siguiente a tu configuración:
+Si tienes una licencia, esto te pide su clave:
+
+```bash
+zylonctl config set n8n.license.key=-
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+- Solo abren internet. Para algo de tu propia red, permite su dirección para **All of Zylon**.
+- Si Zylon funciona sin internet, siguen apagadas aunque las enciendas.
+- Si Zylon sale por un [proxy](/es/v2.0/operator-manual/configuration/network/proxy), n8n también lo usa. No hay que hacer nada más.
+
+## Si algo falla
+
+### n8n rechaza un certificado
+
+Añade la autoridad que lo emitió a las [CA de confianza](/es/v2.0/operator-manual/configuration/network/trusted-cas). n8n también las usa.
+
+Solo si no es posible, n8n puede dejar de comprobar los certificados. Es menos seguro: alguien en medio podría leer lo que envía.
+
+<Tabs>
+<Tab title="Consola">
+
+Elige **No** en **Verify internal certificates** y pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set n8n.tls_reject_unauthorized=0
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+### n8n tarda en encontrar nombres, o no los encuentra
+
+Pon esto en un archivo de valores:
 
 ```yaml
 n8n:
   dnsConfig:
     options:
       - name: ndots
-        value: "1" # El valor por defecto es 5
+        value: "1"
 ```
 
-Después de hacer cambios, ejecuta `sudo zylon-cli sync` para aplicarlos.
+<Tabs>
+<Tab title="Consola">
 
-#### Rechazo de Certificados
+1. Abre **Configuration › Advanced** y, en **Values files**, pulsa **Add values file**.
+2. Dale un nombre, como `n8n-dns`, y pega el texto.
+3. Pulsa **Apply changes** en la barra de abajo.
 
-Si tienes un certificado autofirmado, n8n podría rechazarlo. Para evitar la verificación TLS en llamadas internas puedes configurar el siguiente flag:
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-n8n:
-  tlsRejectUnauthorized: "0"  # El valor por defecto es "1". Entre comillas: un 0 sin comillas se ignora
-```
-Después de hacer cambios, ejecuta `sudo zylon-cli sync` para aplicarlos.
-
-
-## Gestión de  Backups
-
-n8n utiliza PostgreSQL como base de datos, lo que significa que toda la información de n8n se incluye automáticamente en los backups estándar de base de datos de Zylon. Para más información sobre la gestión de backups, consulta la [documentación de backups de Zylon](/es/v2.0/operator-manual/operations/backup).
-
-Para casos específicos de migración o transferencia de workflows entre entornos, consulta la sección [Importación y Exportación de Workflows](#importación-y-exportación-de-workflows).
-
-## Aplicar Configuración
-
-Después de modificar el archivo de configuración, aplica los cambios:
+Guarda el texto como `n8n-dns.yaml`:
 
 ```bash
-sudo zylon-cli sync
+zylonctl config advanced add n8n-dns --file n8n-dns.yaml
+zylonctl sync
 ```
 
-## Importación y Exportación de Workflows
+</Tab>
+</Tabs>
 
-n8n proporciona comandos CLI que permiten la exportación e importación selectiva de entidades. Estos comandos son especialmente útiles para:
+## Importar y exportar flujos
 
-- **Migración desde otros entornos**: Si se desea migrar a Zylon información de n8n desde otro entorno existente.
-- **Importación selectiva**: Exportar workflows específicos desde otros entornos e importarlos en Zylon sin necesidad de migrar la instancia completa.
+Para traer flujos de otro n8n, o sacarlos de este, usa los [comandos del propio n8n](https://docs.n8n.io/hosting/cli-commands/). Se ejecutan dentro de n8n.
 
-<Info>
-Para más información sobre comandos CLI, consulta la [documentación oficial de n8n](https://docs.n8n.io/hosting/cli-commands/).
-</Info>
+**Abre una terminal dentro de n8n.** En la consola, abre **Troubleshoot › Kubernetes dashboard › Workloads**. En **Pods**, busca el que empieza por `zylon-n8n` y elige **Open a shell** en su menú.
 
-### Comandos básicos de Exportación
+Guarda los archivos en `/home/node/.n8n/`.
 
-**Exportar todos los workflows:**
-```bash
-n8n export:workflow --all --output=/home/node/.n8n/workflows.json
-```
+### Exportar
 
-**Exportar un workflow específico:**
-```bash
-n8n export:workflow --id=42 --output=/home/node/.n8n/workflow-42.json
-```
+| Qué | Comando, dentro de n8n |
+|---|---|
+| Todos los flujos | `n8n export:workflow --all --output=/home/node/.n8n/workflows.json` |
+| Un flujo | `n8n export:workflow --id=42 --output=/home/node/.n8n/workflow-42.json` |
+| Las credenciales | `n8n export:credentials --all --output=/home/node/.n8n/credentials.json` |
+| Todo | `n8n export:entities --outputDir=/home/node/.n8n/outputs --includeExecutionHistoryDataTables=true` |
 
-**Exportar credenciales:**
-```bash
-n8n export:credentials --all --output=/home/node/.n8n/credentials.json
-```
-
-**Exportar credenciales desencriptadas**:
-```bash
-n8n export:credentials --all --output=/home/node/.n8n/credentials.json --decrypted
-```
-
-<Tip>
-Usa la opción `--decrypted` cuando migres entre instancias con diferentes claves de encriptación.
-</Tip>
-
-**Exportar instancia completa:**
-```bash
-n8n export:entities --outputDir=./outputs --includeExecutionHistoryDataTables=true
-```
-
-### Comandos básicos de Importación
-
-**Importar workflows:**
-```bash
-n8n import:workflow --input=/home/node/.n8n/workflows.json
-```
-
-**Importar un workflow específico:**
-```bash
-n8n import:workflow --input=/home/node/.n8n/workflow-42.json
-```
-
-**Importar credenciales:**
-```bash
-n8n import:credentials --input=/home/node/.n8n/credentials.json
-```
-
-<Nota>
-Se espera que la base de datos esté vacía antes de la importación, esto se puede forzar con el --truncateTables parámetro.
-</Nota>
-
-**Importar instancia completa:**
+Las credenciales van cifradas, y otro n8n con otra clave no puede leerlas. Para llevarlas allí, añade `--decrypted`.
 
 <Warning>
-Solo funciona si el tipo de base de datos de exportación coincide con el tipo de base de datos de destino. Zylon n8n utiliza PostgreSQL.
+Con `--decrypted`, el archivo tiene tus contraseñas a la vista. Bórralo en cuanto lo hayas importado, aquí y en todos los sitios donde lo hayas copiado.
 </Warning>
 
+Para sacar un archivo, ejecuta esto **en el servidor**:
 
 ```bash
-n8n import:entities --inputDir ./outputs --truncateTables true
+sudo k0s kubectl exec -n zylon deployment/zylon-n8n -- cat /home/node/.n8n/workflows.json > workflows.json
 ```
 
-### Transferir archivos desde tu máquina local
-
-Si necesitas importar workflows, credenciales u otros archivos ubicados en tu máquina local, primero debes transferirlos al pod de n8n:
-
-#### 1. Obtener el ID del volumen persistente
+Y para la carpeta con todo:
 
 ```bash
-# Obtener el ID del Persistent Volume de n8n
-N8N_PV_ID=$(kubectl get pvc zylon-n8n-data -o jsonpath='{.spec.volumeName}' -n zylon)
-
-# Construir la ruta del directorio
-N8N_PV_DIR="/var/zylon/data/$N8N_PV_ID"
-
-# Ver el resultado
-echo $N8N_PV_DIR
+sudo k0s kubectl exec -n zylon deployment/zylon-n8n -- tar -C /home/node/.n8n -cf - outputs > outputs.tar
 ```
 
-#### 2. Copiar archivos al volumen
+### Importar
+
+Primero lleva el archivo dentro. Cópialo al servidor, por ejemplo con `scp`, y ejecuta esto **en el servidor**, en la carpeta del archivo:
 
 ```bash
-# Copiar archivo desde tu máquina local
-sudo cp /ruta/local/workflows.json $N8N_PV_DIR/
+sudo k0s kubectl exec -i -n zylon deployment/zylon-n8n -- sh -c 'cat > /home/node/.n8n/workflows.json' < workflows.json
 ```
 
-#### 3. Acceder al pod y verificar el archivo
+Y para la carpeta con todo:
 
 ```bash
-kubectl exec -it deployment/zylon-n8n -n zylon -- /bin/sh
-# Dentro del pod, verifica que el archivo esté disponible
-ls /home/node/.n8n/
+sudo k0s kubectl exec -i -n zylon deployment/zylon-n8n -- tar -C /home/node/.n8n -xf - < outputs.tar
 ```
 
-### Notas Importantes
+Después, dentro de n8n:
+
+| Qué | Comando, dentro de n8n |
+|---|---|
+| Flujos | `n8n import:workflow --input=/home/node/.n8n/workflows.json` |
+| Credenciales | `n8n import:credentials --input=/home/node/.n8n/credentials.json` |
+| Todo | `n8n import:entities --inputDir=/home/node/.n8n/outputs --truncateTables true` |
 
 <Warning>
-Las entidades exportadas conservan sus IDs originales, por lo que importarlas sobrescribirá las entidades existentes con el mismo ID.
+- Lo que importas conserva su ID, y sustituye a lo que aquí tenga el mismo.
+- Importarlo todo **borra antes todo lo que tiene este n8n**. Solo funciona si el otro n8n también usa PostgreSQL.
 </Warning>
-
-<Warning>
-Los archivos de exportación deben ubicarse en un directorio accesible dentro del pod, típicamente `/home/node/.n8n/`.
-</Warning>
-

@@ -44,43 +44,41 @@ You type this address when you install Zylon. To change it later, open **Network
 
 ### Subdomains
 
-Some Zylon features are served from their own subdomain of your Zylon domain:
+Some features have their own name under the domain of Zylon:
 
 | Subdomain | Used by |
 |---|---|
 | `n8n.zylon.company.com` | [n8n](/en/v2.0/operator-manual/configuration/n8n) |
 | `sandbox-exec.zylon.company.com` | [Sandbox app links](/en/v2.0/operator-manual/configuration/features/feat-code-execution#sandbox-app-links) from code execution |
 
-For each feature you use, create a DNS record for its subdomain that points to the same machine as your Zylon domain. A wildcard record such as `*.zylon.company.com` covers all of them.
+Create a DNS record for each one that you use, to the same address as Zylon. **Network › Address & certificate** shows the ones that you need. A wildcard record covers them all:
 
-```bash
-# DNS configuration for the subdomains, using the IP directly
-n8n.zylon.company.com. 1800 IN A 32.41.12.123
-sandbox-exec.zylon.company.com. 1800 IN A 32.41.12.123
+```text
+*.zylon.company.com. 1800 IN A 192.0.2.10
 ```
+
+Create it before you turn the feature on. Let's Encrypt needs it to give the certificate.
 
 #### SSL certificates for subdomains
 
-<Warning>
-This section is only necessary if you are not using Let's Encrypt certificates
-</Warning>
+With Let's Encrypt, there is nothing to do.
 
-With Let's Encrypt, the certificates for the subdomains are issued automatically. With manual SSL certificates, each subdomain needs its own Kubernetes secret, with a certificate that covers the subdomain, either by name or with a wildcard such as `*.zylon.company.com`. Prepare the `tls.crt` and `tls.key` files in the same way as for your Zylon domain.
+With your own certificate, Zylon uses the same one for its address and for the subdomains. It has to cover all of them, for example with `zylon.company.com` and `*.zylon.company.com`. If yours doesn't, get one that does and replace it:
 
-- **n8n:** follow [n8n SSL certificates configuration](/en/v2.0/operator-manual/configuration/n8n#ssl-certificates-configuration-optional).
-- **Sandbox app links:** create the `zylon-tls-sandbox-exec` secret in the `opensandbox` namespace, not in `zylon`. Do this after Zylon is installed and after running `sudo zylon-cli sync` for any pending configuration changes. You don't need to sync again afterwards: the sandbox ingress picks up the secret within a few seconds.
+<Tabs>
+<Tab title="Console">
+
+Open **Network › Address & certificate**. Under **Certificate**, with **Your own**, choose the new file, and its private key if it is in another file. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-# Remove a previous sandbox SSL secret, if there is one
-sudo k0s kubectl delete secret zylon-tls-sandbox-exec -n opensandbox --ignore-not-found
-
-# Create the sandbox SSL secret
-sudo k0s kubectl create secret tls zylon-tls-sandbox-exec --key tls.key --cert tls.crt -n opensandbox
-
-# Verify the secret was created correctly
-sudo k0s kubectl describe secret zylon-tls-sandbox-exec -n opensandbox
+zylonctl networking set --certificate zylon.pem --private-key zylon.key
+zylonctl sync
 ```
 
-<Tip>
-Certificate renewal must be done manually: run the same commands with the updated certificate files. If a sandbox app link shows a certificate warning after a `zylon-cli sync` or an upgrade, check that the secret still exists and create it again if it doesn't.
-</Tip>
+</Tab>
+</Tabs>
+
+Do the same to renew it, before it expires.

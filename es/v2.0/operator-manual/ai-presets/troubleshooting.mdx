@@ -1,129 +1,65 @@
 ---
 title: "Solución de Problemas"
-description: "Diagnostica y resuelve problemas con presets de IA y configuraciones personalizadas"
+description: "Cuando los modelos de IA no arrancan, o el chat no responde."
 ---
 
-## Problemas Comunes
+## Los modelos no arrancan
 
-### El Motor Falla al Iniciar con Error de Memoria
+Después de un cambio, tardan unos minutos en cargarse. Si el chat sigue sin responder, mira qué falla:
 
-**Soluciones:**
+<Tabs>
+<Tab title="Consola">
 
-1. **Verifica tu memoria GPU real**
-   ```bash
-   nvidia-smi
-   ```
+Abre **Zylon › AI models**. Su primera línea dice si falta un modelo, y **GPU memory** dice si alguno no cabe. En **Overview** están los problemas de los drivers y de los servidores.
 
-2. **Prueba el siguiente preset inferior**
-   ```yaml
-   # Si estás usando baseline-32g, prueba baseline-48g en su lugar
-   ai:
-     preset: "baseline-48g"
-   ```
-
-3. **Elimina capacidades opcionales para reducir el uso de memoria**
-   ```yaml
-   # Elimina capacidades
-   ai:
-     preset: "baseline-48g"  # En lugar de "baseline-48g,capabilities.multilingual"
-   ```
-
-4. **Verifica otras aplicaciones usando memoria GPU**
-
-5. **Reinicia la máquina**
-
-### Rendimiento Pobre o Respuestas Lentas
-
-**Soluciones:**
-
-1. **Asegúrate de estar usando el preset correcto para tu hardware**
-
-2. **Considera disminuir a un preset de nivel inferior**
-
-3. **Comunícate con los ingenieros de Zylon para entender qué está pasando**
-
-### Pod en Estado Fallido o CrashLoopBackOff
-
-Si los pods de Triton o inferencia están atascados en un estado fallido:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-# Reinicia el despliegue
-kubectl rollout restart deploy/zylon-triton -n zylon
+zylonctl status drivers models workloads
+zylonctl logs models
+zylonctl logs models --previous
 ```
 
-Esto fuerza a Kubernetes a recrear los pods con un estado fresco.
+`--previous` muestra lo que dijeron los modelos antes de reiniciarse la última vez. Si se reinician una y otra vez, el error está ahí.
 
----
+</Tab>
+</Tabs>
 
-## Problemas Avanzados
+| Qué ves | Qué hacer |
+|---|---|
+| Falta un modelo | `zylonctl models download`, y después `zylonctl restart models assistant` |
+| `CUDA out of memory`, o un modelo que no cabe | Elige un [preset](/es/v2.0/operator-manual/ai-presets/presets) más pequeño, o baja la [ventana de contexto](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo) |
+| No hay GPU, o falla su driver | `zylonctl drivers status`, y [drivers de NVIDIA](/es/v2.0/operator-manual/troubleshooting/nvidia-drivers) |
+| Hay más GPU elegidas de las que tiene el servidor | Baja [GPUs to use](/es/v2.0/operator-manual/ai-presets/configuration#varias-gpu) |
+| `Shared memory allocation failed` | Da más [memoria compartida](/es/v2.0/operator-manual/ai-presets/configuration#memoria-compartida) a los modelos |
+| `Unknown prompt_style` en `zylonctl logs assistant` | Elige uno de los estilos que la consola muestra en **Prompt style** |
+| Triton no conoce un modelo tuyo | Es más nuevo de lo que admite esta versión de Zylon. Usa uno que venga de un modelo de **Runs as** |
 
-Problemas específicos de configuraciones de modelos personalizados y configuraciones multi-modelo.
+## Otro programa usa la GPU
 
-### Fallos de Inicio
+Las GPU tienen que ser solo para Zylon. Ejecuta esto en el servidor para ver qué programas las usan:
 
-#### El Servidor de Inferencia Triton Falla al Iniciar
+```bash
+nvidia-smi
+```
 
-**Soluciones:**
+Los de Zylon son `tritonserver` y `VLLM::EngineCore`. Detén los demás.
 
-1. **Verifica los logs de Triton para identificar qué modelo específico está causando el fallo**
-   ```bash
-   kubectl logs deploy/zylon-triton -n zylon --tail=200
-   ```
+## Los modelos se han quedado bloqueados
 
-2. **Verifica la asignación de memoria para el modelo problemático** - ajusta `gpuMemoryUtilization` si es necesario
+Reinícialos. Nadie puede usar el chat durante unos minutos.
 
-3. **Si has reducido demasiado la asignación de memoria, reduce el parámetro `contextWindow` para ese modelo**
+```bash
+zylonctl restart models assistant
+```
 
-4. **Usa `nvidia-smi` para verificar el uso y disponibilidad real de memoria GPU**
-   ```bash
-   nvidia-smi
-   ```
+## Volver atrás
 
-#### Versión de Modelo No Soportada
+Si dejó de funcionar después de cambiar los modelos, vuelve a elegir el [preset](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otro-preset) sugerido y aplícalo.
 
-**Síntoma**: Triton falla al cargar un modelo aunque la familia del modelo esté soportada.
+## Las respuestas son lentas
 
-**Causa**: VLLM (el backend de inferencia) puede no soportar la versión específica de tu modelo aún. Por ejemplo:
-- Mistral Small 3 (2501) está soportado
-- Mistral Small 3 (2509) podría no estar soportado aún
+Mira [Rendimiento de inferencia de IA](/es/v2.0/operator-manual/troubleshooting/ai).
 
-**Soluciones:**
-
-1. **Verifica la versión del modelo soportada** en la documentación
-
-2. **Prueba una versión anterior** de la misma familia de modelo si está disponible
-
-3. **Verifica las notas de lanzamiento de Zylon** para versiones de modelos soportadas
-
-4. **Contacta a los ingenieros de Zylon** para confirmar la compatibilidad del modelo
-
-### Errores de Memoria
-
-#### El Motor Falla al Iniciar con Error "Out of Memory"
-
-**Soluciones:**
-
-1. **Verifica que el total de `gpuMemoryUtilization` no exceda 0.95**
-   ```yaml
-   # Calcula el total en todos los modelos
-   ai:
-     config:
-       models:
-         - id: llm
-           gpuMemoryUtilization: 0.60
-         - id: llmvision
-           gpuMemoryUtilization: 0.25
-         - id: embed
-           gpuMemoryUtilization: 0.10
-   # Total: 0.95 ✓
-   ```
-
-2. **Reduce la asignación para uno o más modelos basado en los logs de fallo**
-   ```bash
-   kubectl logs deploy/zylon-triton -n zylon
-   ```
-
-3. **Verifica la memoria GPU real con `nvidia-smi`** durante el inicio
-   ```bash
-   watch -n 1 nvidia-smi
-   ```
+Si nada de esto ayuda, [envía un archivo al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file).

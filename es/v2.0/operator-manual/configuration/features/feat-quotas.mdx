@@ -1,38 +1,28 @@
 ---
 title: "Cuotas y límites de uso"
-description: "Habilita la gestión de cuotas en Backoffice (Beta) y configura límites de solicitudes y tokens."
+description: "Limita cuántas solicitudes y tokens puede usar cada cuenta o gateway (Beta)."
 ---
 
 import BetaFeature from "/snippets/v2.0/es/beta-feature.mdx";
 
 <BetaFeature />
 
-Habilita la gestión de cuotas en Backoffice para configurar límites de solicitudes y tokens para cuentas y gateways, consultar el consumo y restablecer las cuotas.
+Con esto encendido, Backoffice tiene una página para limitar las solicitudes y los tokens de cuentas y gateways. Por defecto está apagado.
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave | Predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `features.quotas.enabled` | `false` | `true`, `false` | Habilita la gestión de cuotas y límites de uso en Backoffice. Requiere un backend compatible con cuotas. |
+Abre **Configuration › Workspace & tools** y enciende **Quotas and rate limits**. Después pulsa **Apply changes**.
 
-### Ejemplo
+</Tab>
+<Tab title="Terminal">
 
-Añade lo siguiente a tu archivo de configuración de Zylon:
-
-```yaml
-features:
-  quotas:
-    enabled: true
+```bash
+zylonctl config set features.quotas.enabled=true
+zylonctl sync
 ```
 
-Ejecuta `sudo zylon-cli sync` después de cambiar la configuración.
+</Tab>
+</Tabs>
 
-Cuando está habilitada, la gestión de cuotas está disponible en **Backoffice > Plataforma > Cuotas**. Cuando está deshabilitada, la opción de navegación se oculta y no se puede acceder directamente a las páginas de cuotas.
-
-### Gestionar cuotas
-
-Sigue la [guía de cuotas para Operadores](/es/v2.0/operator-manual/backoffice/quotas) para crear límites, elegir qué ocurre al alcanzarlos, asignar cuotas a cuentas o gateways y consultar o restablecer el consumo.
-
-<Note>
-  El ajuste habilita la interfaz de gestión. Define los límites y asigna la cuota en Backoffice; habilitar el ajuste por sí solo no define una política de cuotas.
-</Note>
+Esto solo muestra la página: todavía no limita nada. Crea los límites en **Backoffice > Plataforma > Cuotas**, como explica la [guía de cuotas](/es/v2.0/operator-manual/backoffice/quotas).

@@ -5,160 +5,149 @@ description: "Let the assistant run code and work with files in isolated sandbox
 
 <Note>**Feature in Beta**</Note>
 
-Code execution lets the assistant run bash commands and create, edit, and present files inside an isolated sandbox. Each chat thread (or API `container`) gets its own sandbox, created on demand by the bundled OpenSandbox service on the same Kubernetes cluster.
+The assistant can run code and make files, such as a spreadsheet or a chart. It does it in a sandbox: a small, isolated place on your server, one for each chat. People use it when they work with Skills or ask for a file.
 
-Users see it in the Workspace when they work with Skills or generate files. Developers can use it through the API; see [Code Execution tool](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
+It is **on by default**. To turn it off:
 
-Code execution is **enabled by default in standard Zylon 1.59 deployments**. Operators can control its availability in Workspace chat with the setting below.
+<Tabs>
+<Tab title="Console">
 
-### Configuration
+Open **Configuration › Workspace & tools** and turn off **Code execution**. Then press **Apply changes**.
 
-| Key | Default | Values | Description |
-|-----|---------|--------|-------------|
-| `features.codeExecution.enabled` | `true` | `true \| false` | Allow code-execution tools in Workspace chat; see [When disabled](#when-disabled) for API limitations |
-| `features.codeExecution.timeout` | `60` | seconds | Default timeout for each command run in the sandbox |
-| `external.opensandbox.sessionTTLSeconds` | `600` | seconds | How long an idle sandbox is kept running before it's shut down. Files are kept; the next request starts a new sandbox with the same files. |
+</Tab>
+<Tab title="Terminal">
 
-### Example
-
-```yaml
-features:
-    codeExecution:
-        enabled: true
-        timeout: 60
+```bash
+zylonctl config set features.code_execution.enabled=false
+zylonctl sync
 ```
 
-To disable code-execution tools in Workspace chat:
-
-```yaml
-features:
-    codeExecution:
-        enabled: false
-```
+</Tab>
+</Tabs>
 
 ### When disabled
 
-After setting `features.codeExecution.enabled: false`, run `sudo zylon-cli sync` to apply the change. Workspace chat removes code-execution tools before sending requests to the model, including when a Skill would otherwise add them. Ordinary chat and other available tools continue to work; Skill steps that require running code cannot execute through that chat flow.
+Chats go on without it. The steps of a Skill that run code don't work.
 
 <Warning>
-In Zylon 1.59, this flag **does not globally disable code execution through the ZylonGPT API** or remove the OpenSandbox service. The GPT provider is configured separately and defaults to OpenSandbox. Treat this flag as a Workspace control; API code execution can remain available.
+This turns it off **in the chats of Workspace, not in the API**: a program that uses Zylon's API can still run code. See the [Code Execution tool](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
 </Warning>
 
-### How it works
+### Time limits
 
-- **One sandbox per thread.** Each sandbox is a pod in the `opensandbox-runtimes` namespace, created when the assistant first runs code in a thread and shut down after `sessionTTLSeconds` of inactivity.
-- **Persistent files.** Uploads, outputs, and workspace files are stored in the `sessions` bucket of the platform object storage, so they survive sandbox restarts and platform upgrades.
-- **Pre-pulled images.** The sandbox images are pulled during installation and upgrade, so no registry access is needed when a sandbox starts. This also works in airgapped installations.
+They are on the same page, under **Code execution**.
+
+| Setting | In the terminal | Default |
+|---|---|---|
+| Time limit for a command (seconds) | `features.code_execution.timeout` | `60` |
+| Idle sandbox lifetime (seconds) | `external.opensandbox.session_ttl_seconds` | `600` |
+
+An idle sandbox stops after that time. Its files are kept: the next message starts a new sandbox with them.
+
+### CPU and memory limits
+
+By default, a sandbox can use all the CPU and memory it finds. With many users, set limits so that sandboxes don't slow down the rest of Zylon.
+
+<Tabs>
+<Tab title="Console">
+
+Under **Code execution**, turn on **Limit each sandbox** and **Limit all sandboxes together**. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set opensandbox.runtime.limit_range.enabled=true opensandbox.runtime.resource_quota.enabled=true
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+- **Each sandbox:** 1 CPU core and 512 MiB of memory, unless it sets limits of its own.
+- **All together:** 50 sandboxes, 20 CPU cores and 40 GiB of memory.
+
+Turn on both. With only the limit for all, sandboxes without limits of their own can't start.
 
 ### Network access
 
-Sandboxes have no internet access. By default, a code execution sandbox can only reach:
+The code in a sandbox has no internet access. It can only reach Zylon's API, with the permissions of the person who asked.
 
-- DNS.
-- The Zylon API, so code in the sandbox can call the model with the permissions of the user who sent the request.
+It can also reach services in the same cluster, such as a database, if you allow them:
 
-To let sandboxes reach other services inside the cluster, such as an internal database or API, add them to `external.opensandbox.codeExecution.internal.services`. Each entry selects pods by their labels: `namespaceSelector` takes the namespace's labels and `podSelector` the pods' labels. List the labels directly, without `matchLabels` (Zylon adds it), and give each selector at least one label: an empty one would let sandboxes reach every pod in the cluster.
+<Tabs>
+<Tab title="Console">
 
-```yaml
-external:
-    opensandbox:
-        codeExecution:
-            internal:
-                services:
-                    - namespaceSelector:
-                          kubernetes.io/metadata.name: analytics
-                      podSelector:
-                          app: postgres
+Under **Code execution**, find **Cluster services that sandboxes may reach** and press **Add a service**. Type its **Namespace** and its **Pod labels**, such as `app=postgres`. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set 'external.opensandbox.code_execution.internal.services=[{"namespace_selector":{"kubernetes.io/metadata.name":"analytics"},"pod_selector":{"app":"postgres"}}]'
+zylonctl sync
 ```
+
+This replaces the whole list. Write all the services in it. In PowerShell, which can change the quotes, use the console instead.
+
+</Tab>
+</Tabs>
 
 <Warning>
-Code in the sandbox is written by the AI model. Only allow services that you're comfortable exposing to any user who can chat with the assistant.
+The AI model writes the code. Allow only what every person who can chat may reach.
 </Warning>
-
-### Resources
-
-By default, sandboxes don't have CPU or memory limits. To cap the total resources sandboxes can use, enable the quota and limit range for the sandbox namespace:
-
-```yaml
-opensandbox:
-    runtime:
-        resourceQuota:
-            enabled: true    # Total for all sandboxes: 50 pods, 20 CPU, 40Gi memory (limits)
-        limitRange:
-            enabled: true    # Per sandbox: 1 CPU, 512Mi memory by default
-```
-
-### Sandbox images
-
-| Key | Default |
-|-----|---------|
-| `external.opensandbox.codeExecution.image.repository` | `zylon-sandbox-templates/code-execution` |
-| `external.opensandbox.codeExecution.image.tag` | `1.1.0` |
-
-The image includes Python 3 with common data libraries (pandas, numpy, matplotlib, openpyxl, python-docx, pypdf, and others) and command-line tools such as `unzip`, `rg`, and `sqlite3`.
 
 ### Sandbox app links
 
-When the assistant starts a web app or HTTP server inside the sandbox, such as a dashboard or an interactive chart, it can share a link to it in the chat. These links are served from a dedicated subdomain of your Zylon domain:
+The assistant can start a small web app in its sandbox, such as a dashboard, and share a link to it in the chat. This is off by default.
 
-```
-https://sandbox-exec.<your_zylon_domain>/<sandbox-id>/<port>/
-```
+<Tabs>
+<Tab title="Console">
 
-The link opens directly in the user's browser, so the subdomain needs a DNS record and, with manual certificates, its own SSL certificate. See [Subdomains](/en/v2.0/operator-manual/configuration/network/ports-and-dns#subdomains).
+Under **Code execution**, turn on **Links to apps in a sandbox**. Then press **Apply changes**.
 
-A link works only while its sandbox is running. When the sandbox shuts down after `sessionTTLSeconds` of inactivity, the app stops and the link no longer opens; the user's next message starts a new sandbox, and the assistant shares a new link if it starts the app again. Browser traffic to the link doesn't count as activity.
+</Tab>
+<Tab title="Terminal">
 
-Sandbox app links are turned off by default.
-
-#### Enable sandbox app links
-
-Add the following to `/etc/zylon/zylon-conf.yaml` and run `sudo zylon-cli sync`:
-
-```yaml
-features:
-    codeExecution:
-        tools:
-            presentServer: true
+```bash
+zylonctl config set features.code_execution.tools.present_server=true
+zylonctl sync
 ```
 
-Then make sure the subdomain is set up: a DNS record and, with manual certificates, the sandbox SSL secret, created after the sync. See [Subdomains](/en/v2.0/operator-manual/configuration/network/ports-and-dns#subdomains).
+</Tab>
+</Tabs>
 
-#### Disable sandbox app links
+The links open at `sandbox-exec` in front of Zylon's address, such as `https://sandbox-exec.zylon.example.com`. That name needs:
 
-To stop the assistant from sharing links to apps running in the sandbox, set `presentServer` back to `false` (the default) and run `sudo zylon-cli sync`. The assistant can still run code and present files.
+- **A DNS record** that points to the server. **Network › Address & certificate** lists the records to create.
+- **A certificate.** With Let's Encrypt, there is nothing to do. Your own certificate has to cover this name too, for example with a wildcard such as `*.zylon.example.com`.
 
-```yaml
-features:
-    codeExecution:
-        tools:
-            presentServer: false
-```
+A link works while its sandbox runs. After the idle time the app stops, even if somebody has it open, and the link no longer works. Ask the assistant to start it again.
 
-<Note>
-This setting only controls whether the assistant shares links. The `sandbox-exec` ingress is part of the sandbox gateway and stays deployed.
-</Note>
+### What a sandbox has
+
+Python 3 with common libraries for data and documents (pandas, numpy, matplotlib, openpyxl, python-docx, pypdf and others), and tools such as `unzip`, `rg` and `sqlite3`. Everything is brought at the installation, so it also works without internet.
 
 ### Troubleshooting
 
-Check the sandboxes that are running:
+**Code doesn't run in chats.** Check that **Code execution** is on and applied, and look at the sandboxes:
+
+<Tabs>
+<Tab title="Console">
+
+Open **Troubleshoot › Kubernetes dashboard › Workloads** and choose the namespace `opensandbox-runtimes`: it has the sandboxes that run now. The service that starts them is in the namespace `opensandbox`. Open **Logs** in the menu of its pod.
+
+</Tab>
+<Tab title="Terminal">
+
+`zylonctl logs` doesn't have the sandboxes. Run these on the server:
 
 ```bash
-sudo kubectl get pods -n opensandbox-runtimes
+sudo k0s kubectl get pods -n opensandbox-runtimes
+sudo k0s kubectl logs -n opensandbox -l app.kubernetes.io/name=opensandbox-server --tail=200
 ```
 
-Check the OpenSandbox server logs:
+</Tab>
+</Tabs>
 
-```bash
-sudo kubectl logs -n opensandbox deploy/opensandbox-server --tail=200
-```
-
-If code execution is unavailable in Workspace chat, check `features.codeExecution.enabled` and run `sudo zylon-cli sync` after changing it.
-
-If a sandbox app link doesn't load or shows a certificate warning, check the [DNS record](/en/v2.0/operator-manual/configuration/network/ports-and-dns#subdomains) for `sandbox-exec.<your_zylon_domain>` and, with manual certificates, the [`zylon-tls-sandbox-exec` secret](/en/v2.0/operator-manual/configuration/network/ports-and-dns#ssl-certificates-for-subdomains) in the `opensandbox` namespace. To see the host and the secret the sandbox ingress expects, run the following and check the `TLS` line (`zylon-tls-sandbox-exec terminates sandbox-exec.<your_zylon_domain>`):
-
-```bash
-sudo kubectl describe ingress opensandbox-ingress-gateway -n opensandbox
-```
-
-The error `code_execution provider is not configured.` means the GPT code-execution provider is missing. Check the GPT provider configuration and OpenSandbox service; this error is not the expected result of disabling the Workspace flag alone.
+**A link doesn't open, or the browser warns about the certificate.** Check the DNS record and the certificate of the `sandbox-exec` name on **Network › Address & certificate**.

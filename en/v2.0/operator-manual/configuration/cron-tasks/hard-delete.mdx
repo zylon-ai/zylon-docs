@@ -1,122 +1,87 @@
 ---
 title: "Hard delete"
-description: "Configure the retention policy used by the workspace cleanup task"
+description: "Delete for good what people already deleted, and old logs, after the days you choose."
 ---
 
-The hard delete task permanently removes items after they have first been deleted in Zylon or marked inactive.
+When people delete a chat, a file, a project or an organization, Zylon keeps it for some time. This task deletes it for good. It can also delete old logs. It is off until you turn it on.
 
-When chats, projects, files, or organizations are deleted in Zylon, they remain recoverable until the retention window expires. This cleanup configuration lets each organization align Zylon's permanent deletion behavior with its own data retention policy.
+<Warning>
+**What it deletes can't be recovered.** An organization goes with everything in it: its projects, chats and files.
 
-## Default configuration
+It also deletes the organizations that are only inactive, once the days have passed.
+</Warning>
 
-Scheduled cleanup is disabled by default. The Helm defaults configure a daily `03:00 UTC` schedule and a `14`-day Workspace retention threshold, used after cleanup is enabled. Helm sets `timezone: "UTC"`; if the backend runtime timezone setting is omitted outside Helm, the server machine's timezone is used.
+<Tabs>
+<Tab title="Console">
 
-Stored log cleanup uses the same cleanup scheduler. It is disabled by default; when enabled, the default stored log retention threshold is `180` days.
+1. Open **Configuration › Automation & retention** and, under **Data cleanup**, turn on **Scheduled data cleanup**.
+2. Choose when it runs, with **Schedule** and **Timezone**.
+3. Choose the days in **Days to keep deleted chats, projects and files**.
+4. To delete old logs too, turn on **Delete old logs** and choose the **Days to keep logs**.
+5. Press **Apply changes** in the bar at the bottom.
 
-```yaml
-zylonBackend:
-  scheduler:
-    cleanup:
-      enabled: false
-      cron: "0 3 * * *"
-      timezone: "UTC"
-      minimumIntervalMinutes: 1440
-      workspace:
-        enabled: true
-      deleteAfterDays: 14
-      logging:
-        enabled: false
-        deleteAfterDays: 180
+</Tab>
+<Tab title="Terminal">
+
+This keeps what people delete for a year, and the logs for 180 days:
+
+```bash
+zylonctl config set zylon_backend.scheduler.cleanup.enabled=true zylon_backend.scheduler.cleanup.timezone=Europe/Madrid
+zylonctl config set zylon_backend.scheduler.cleanup.delete_after_days=365
+zylonctl config set zylon_backend.scheduler.cleanup.logging.enabled=true zylon_backend.scheduler.cleanup.logging.delete_after_days=180
+zylonctl sync
 ```
 
-## Configuration example
+</Tab>
+</Tabs>
 
-Edit `/etc/zylon/zylon-conf.yaml`, then apply the change with `sudo zylon-cli sync`.
+## The settings
 
-Use a retention window that matches your company's policy. Many organizations require a value much higher than the default.
+| In the console | In the terminal, after `zylon_backend.scheduler.cleanup.` | As it comes |
+|---|---|---|
+| Scheduled data cleanup | `enabled` | Off |
+| Schedule | `cron` | `0 3 * * *`, every day at 03:00 |
+| Timezone | `timezone` | `UTC` |
+| Shortest time between runs (minutes) | `minimum_interval_minutes` | `1440`, a day |
+| Delete chats, projects and files for good | `workspace.enabled` | On |
+| Days to keep deleted chats, projects and files | `delete_after_days` | `14` |
+| Delete old logs | `logging.enabled` | Off |
+| Days to keep logs | `logging.delete_after_days` | `180` |
 
-```yaml
-zylonBackend:
-  scheduler:
-    cleanup:
-      enabled: true
-      cron: "0 3 * * *"
-      timezone: "Europe/Madrid"
-      workspace:
-        enabled: true
-      deleteAfterDays: 365
-      logging:
-        enabled: true
-        deleteAfterDays: 180
-```
+<Warning>
+Never write `0` days. It doesn't mean "keep forever": the next run deletes for good all that people have deleted until then and the inactive organizations or, in the days of the logs, all the logs. To keep something, turn off its own switch.
+</Warning>
 
-`enabled` turns scheduled cleanup checks on or off. `cron` determines how often the system checks inactive items and stored logs, `timezone` optionally defines which timezone is used to interpret the cron expression, and `workspace.enabled` turns hard delete cleanup for workspace data on or off. `deleteAfterDays` is the number of days that must pass before an inactive item or a previously deleted item is permanently removed by the cron execution. `logging.enabled` turns stored log cleanup on or off, and `logging.deleteAfterDays` deletes stored log records older than that threshold. Helm supplies `UTC` by default; if the backend runtime timezone setting is omitted outside Helm, the server machine's timezone is used.
+Many companies have to keep data for much longer than 14 days. Look at your retention policy before you turn it on.
 
-<Tip>
-  We suggest setting an [IANA timezone](#timezone-values) that matches your company's timezone.
-</Tip>
+To delete only the logs, see [Delete old logs](/en/v2.0/operator-manual/configuration/features/log-delivery-storage#configure-cleanup-for-stored-logs-only).
 
-## Accepted values
+## Cron values
 
-### Cron values
-
-Cleanup uses the same 5-part cron format as sync:
+A schedule has five parts, each a number or `*`:
 
 ```text
 minute hour day-of-month month day-of-week
 ```
 
-Use values in these ranges:
+| Schedule | It runs |
+|---|---|
+| `0 3 * * *` | Every day at 03:00 |
+| `15 4 * * 0` | Every Sunday at 04:15 |
+| `0 2 1 * *` | The first day of each month at 02:00 |
 
-| Field | Accepted values |
-| --- | --- |
-| Minute | `0-59` or `*` |
-| Hour | `0-23` or `*` |
-| Day of month | `1-31` or `*` |
-| Month | `1-12` or `*` |
-| Day of week | `0-6` or `*` |
+The day of the week goes from `0`, Sunday, to `6`, Saturday. To run it more than once a day, lower the shortest time between runs too. If you don't, it doesn't run at all.
 
-Examples:
+The timezone is a name such as `Europe/Madrid`, `America/New_York` or `UTC`. Here is the [list of names](https://datetime.app/iana-timezones).
 
-- `0 3 * * *` runs every day at 03:00
-- `15 4 * * 0` runs every Sunday at 04:15
+## Recover something before it is deleted
 
-### Timezone values
+Until its days have passed, it isn't lost. [Ask Zylon's support](/en/v2.0/customer-support-manual/zendesk-client-manual) for help, as soon as you can.
 
-`zylonBackend.scheduler.cleanup.timezone` defaults to `UTC` in Helm. If the backend runtime setting is omitted outside Helm, the cleanup cron runs in the server machine's timezone. The cron must also satisfy `minimumIntervalMinutes`, which defaults to `1440` in Helm; a more frequent cron is rejected unless this value is reduced.
+## If something can't be deleted
 
-When you set `zylonBackend.scheduler.cleanup.timezone`, use a valid IANA timezone identifier. Common examples include:
+The task goes on with the rest and tries it again the next time. What happened is in the logs:
 
-- `UTC`
-- `Europe/Madrid`
-- `America/New_York`
-- `America/Los_Angeles`
-- `Asia/Tokyo`
-- `Pacific/Auckland`
-- `Africa/Johannesburg`
-
-For a practical list of IANA timezone identifiers, see [IANA Time Zones](https://datetime.app/iana-timezones).
-
-### Retention values
-
-For `zylonBackend.scheduler.cleanup.deleteAfterDays`, use a positive whole number of days such as `14`, `30`, `90`, or `365`, according to your retention policy.
-
-For `zylonBackend.scheduler.cleanup.logging.deleteAfterDays`, use a positive whole number of days. The default is `180` days, which is approximately six months.
-
-<Warning>
-  Use positive retention windows according to your company's policy. For stored logs, `logging.deleteAfterDays: 0` does not disable deletion: it makes existing logs eligible for cleanup. To disable log cleanup, set `logging.enabled: false`. For log retention without Workspace hard deletion, follow [Log-only cleanup](/en/v2.0/operator-manual/configuration/features/log-delivery-storage#configure-cleanup-for-stored-logs-only).
-</Warning>
-
-## Access before hard delete
-
-Before the retention window expires, deleted data is not yet permanently removed. During that time, an operator can use the CLI migration and restore flow to recover organizations, projects, chats, or files.
-
-If you need help performing that recovery, you can also contact [Customer support](/en/v2.0/customer-support-manual/zendesk-client-manual).
-
-## Execution and failure handling
-
-The cleanup task runs on the cron schedule and checks whether inactive items and previously deleted items have passed the `deleteAfterDays` retention window. When they have, the system flags them for hard delete and removes them from Zylon.
-
-A cleanup run may permanently delete chats, files, projects, and organizations, together with associated cascaded data.
-
-Per-item failures are logged. The task continues with other items, and the next scheduled run retries remaining items.
+```bash
+zylonctl logs backend
+```

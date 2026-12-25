@@ -1,123 +1,148 @@
 ---
 title: "Configuration Options"
-description: "Configure enhanced capabilities, multi-GPU setups, and shared memory for optimal performance"
+description: "Documents in other languages, several GPUs, models on another server and shared memory."
 ---
 
-## Enhanced Capabilities
+[Choosing a preset](/en/v2.0/operator-manual/ai-presets/getting-started) is enough for most instances. This page is for the rest.
 
-Zylon supports additional capabilities that can be combined with any base or alternative preset. These capabilities extend the functionality but are **not enabled by default**.
+## Documents in other languages
 
-### Available Capabilities
+Two things change: the model that searches by meaning, and the languages of the search by words. A new installation asks for your languages and sets both.
 
-| Capability     | Description                                   | Example Use Cases                                       | Models                         |
-|----------------|-----------------------------------------------|---------------------------------------------------------|--------------------------------|
-| `multilingual` | Enhanced support for languages beyond English | International documents, non-English content processing | intfloat/multilingual-e5-large |
+<Warning>
+Do it before people add documents. With another search model, the documents that are already there have to be read again.
+</Warning>
 
-### Adding Capabilities
+<Tabs>
+<Tab title="Console">
 
-Capabilities are added to presets using a comma-separated format: `<base_preset>,<capability1>,<capability2>`
+<Steps>
+  <Step title="The search model">
+    On **Zylon › AI models**, press **Change models** and turn on **Multilingual**. If it isn't there, choose a **Preset** first. Then download the model with the button at the top.
+  </Step>
+  <Step title="The languages">
+    Add them in **Configuration › Search & documents › Search languages**.
+  </Step>
+  <Step title="Apply both">
+    Press **Apply changes** in the bar at the bottom.
+  </Step>
+</Steps>
 
-**Examples:**
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-# Base preset with multilingual capability
-ai:
-  preset: "baseline-48g,capabilities.multilingual"
+In a new installation:
 
-# Alternative preset with multilingual capability
-ai:
-  preset: "alternatives.baseline-48g-context,capabilities.multilingual"
-
-# Multiple capabilities (if more become available)
-ai:
-  preset: "baseline-48g,capabilities.multilingual,capabilities.feature2"
+```bash
+zylonctl setup --host zylon.example.com --languages en,es
 ```
 
-<Tip>
-Capabilities can be stacked with any preset type including base, alternative, and experimental presets.
-</Tip>
+Later, the terminal only changes the search by words. The model is changed in the console.
 
-## Multi-GPU Configuration
-
-If your system has multiple GPUs, you can combine their memory capacity to use higher-tier presets. Select the preset based on **total combined VRAM** across all GPUs.
-
-### Configuration Steps
-
-1. **Calculate total VRAM**: Add up the memory of all GPUs
-2. **Select appropriate preset**: Choose preset for the total memory
-3. **Configure GPU count**: Set the `gpuCount` parameter
-
-**Configuration Example:**
-
-```yaml
-ai:
-  preset: "baseline-48g"
-  gpuCount: 2  # Using 2 GPUs with 24GB each (48GB total)
+```bash
+zylonctl config set languages.keyword_search=en,es
+zylonctl sync
 ```
 
-### Multi-GPU Configuration Examples
+</Tab>
+</Tabs>
 
-| Hardware Setup | Individual GPU Memory | Total VRAM | Recommended Preset | Configuration |
-|----------------|----------------------|------------|-------------------|---------------|
-| 2x RTX 4090    | 24GB each            | 48GB       | `baseline-48g`    | `gpuCount: 2`  |
-| 2x L4          | 24GB each            | 48GB       | `baseline-48g`    | `gpuCount: 2`  |
-| 4x RTX 4090    | 24GB each            | 96GB       | `baseline-96g`    | `gpuCount: 4`  |
-| 2x RTX A6000   | 48GB each            | 96GB       | `baseline-96g`    | `gpuCount: 2`  |
+The search model becomes `intfloat/multilingual-e5-large`. See [all the languages of the search by words](/en/v2.0/operator-manual/configuration/search).
 
-### Multi-GPU Best Practices
+## Several GPUs
 
-- Ensure all GPUs are the same model for optimal performance
-- Verify adequate PCIe bandwidth between GPUs
-- Monitor GPU utilization to ensure balanced load
-- Consider NVLink connections for better inter-GPU communication when available
+zylonctl adds up the memory of the GPUs of a server and uses all of them. Two GPUs of 48 GB count as 96 GB.
 
-**Complete Multi-GPU Example:**
+- Use the same GPU model in a server. The smallest one sets the limit for all.
+- If several servers have GPUs, the models have to fit in any of them. The one with the least memory decides which preset fits.
 
-```yaml
-ai:
-  preset: "baseline-96g,capabilities.multilingual"
-  gpuCount: 4  # 4x RTX 4090 (24GB each = 96GB total)
+To leave some GPUs free, change the number:
+
+<Tabs>
+<Tab title="Console">
+
+On **Zylon › AI models**, press **Change models** and set **GPUs to use**. Look at **GPU memory** under the models, and press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
+
+It is only in the console. To see the GPUs of each server:
+
+```bash
+zylonctl drivers status
 ```
 
-## Shared Memory Configuration
+</Tab>
+</Tabs>
 
-The Triton Inference Server uses shared memory to enable zero-copy data transfer between Zylon services and the inference engine. This eliminates serialization overhead and significantly improves inference throughput and reduces latency for high-volume workloads.
+## Models on another server
 
-### Default Allocation
+If your servers have no NVIDIA GPU, Zylon can use a Triton inference server on another machine. You install and look after that server. It has to run the models of **Zylon › AI models**, with the same names.
 
-By default, the inference server allocates **2GB of RAM** for shared memory. This is sufficient for most text-based inference workloads.
+<Tabs>
+<Tab title="Console">
 
-### When to Increase Shared Memory
+<Steps>
+  <Step title="Say where it is">
+    Under **Inference server**, on **Zylon › AI models**, turn off **Run the models in this cluster** and type the **Server address**, without `https://` or a port.
+  </Step>
+  <Step title="Check the rest">
+    Change the ports, **Encrypt the connection (TLS)** and the **API key** only if your server needs it.
+  </Step>
+  <Step title="Apply it">
+    Press **Apply changes** in the bar at the bottom.
+  </Step>
+</Steps>
 
-You may encounter `Shared memory allocation failed` errors in these scenarios:
+</Tab>
+<Tab title="Terminal">
 
-- **Large request queues**: Processing high volumes of concurrent requests where queued input exceeds available shared memory
-- **Image-based models**: Vision workloads requiring multiple megabytes per image where batches of high-resolution images quickly exhaust the default allocation
-- **Large document processing**: Handling very large documents or multiple documents simultaneously
+```bash
+zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=triton.example.com
+zylonctl sync
+```
 
-### Configuration
+If the server asks for a key, add it before `zylonctl sync`. The command asks for its value:
 
-To increase the shared memory limit, update your Zylon configuration file:
+```bash
+zylonctl config set ai.inference_server.api_key=-
+```
+
+</Tab>
+</Tabs>
+
+<Note>
+zylonctl doesn't check that the other server answers or has the models. Send a message in the chat to try it.
+</Note>
+
+## Shared memory
+
+The models get their requests through a piece of the server's RAM. Give them more only if their log says `Shared memory allocation failed`. It happens with many requests at once, many images or very large documents.
+
+Write the new limit in a file, `shared-memory.yaml`:
 
 ```yaml
 triton:
   sharedMemory:
-    limit: "4Gi"  # Increase from default 2Gi
+    limit: "4Gi"
 ```
 
-### Recommended Shared Memory by Use Case
+<Tabs>
+<Tab title="Console">
 
-| Use Case                    | Recommended Limit | Reason                                    |
-|-----------------------------|-------------------|-------------------------------------------|
-| Text-only inference         | 2Gi (default)     | Sufficient for most text workloads        |
-| Low-volume vision tasks     | 4Gi               | Handles occasional image processing       |
-| High-volume vision tasks    | 8Gi               | Supports batch image processing           |
-| Mixed heavy workloads       | 8-16Gi            | Accommodates concurrent text and vision   |
+On **Configuration › Advanced**, press **Add values file** and paste it. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add shared-memory --file shared-memory.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
 
 <Warning>
-**Important considerations when increasing shared memory:**
-- Allocating excessive shared memory can cause pods to be OOMKilled
-- Be conservative with increases—start with small increments (e.g., 2Gi → 4Gi)
-- Monitor actual usage with Kubernetes metrics before further increases
-- Shared memory is reserved from system RAM, reducing available memory for other processes
+This memory comes out of the server's RAM. Go up little by little: 4, 8 and at most 16 GB. With too much, other parts of Zylon run out of memory and stop.
 </Warning>

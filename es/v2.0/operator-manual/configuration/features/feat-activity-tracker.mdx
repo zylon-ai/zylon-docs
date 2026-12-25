@@ -1,30 +1,37 @@
 ---
 title: "Explorador de actividad"
-description: "Activa el explorador de actividad en Backoffice y el acceso directo desde el chat de Workspace."
+description: "Mira las solicitudes de chat una a una en Backoffice."
 ---
 
-Usa el [Explorador de actividad](/es/v2.0/operator-manual/backoffice/activity-tracker) para investigar solicitudes de chat concretas. Los usuarios con el rol **Operator** o **Super Admin** pueden acceder a la página y a sus accesos directos cuando están activados tanto el registro de actividad como el de auditoría.
+El [Explorador de actividad](/es/v2.0/operator-manual/backoffice/activity-tracker) muestra cada solicitud de chat, para averiguar por qué una respuesta fue lenta o incorrecta. Pueden abrirlo los usuarios con el rol **Operator** o **Super Admin**. Por defecto está apagado.
 
-### Configuración
+Necesita el [texto de los chats en los logs](/es/v2.0/operator-manual/configuration/features/feat-audit) y los [logs guardados en Zylon](/es/v2.0/operator-manual/configuration/features/log-delivery-storage). Las dos cosas están encendidas si no las apagaste.
 
-| Clave | Valor predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `features.activityRegistry.enabled` | `false` | `true`, `false` | Añade `activity-registry` a `VITE_APP_FEATURES` en Backoffice y Workspace. |
+<Warning>
+Quien tenga acceso puede leer preguntas y respuestas. Antes de encenderlo, comprueba quién tiene esos roles y cuánto tiempo se guardan los logs.
+</Warning>
 
-El chart genera automáticamente la lista de funciones. La clave anterior habilita la página, el botón **Ver solicitudes** de los informes de uso y el enlace desde el chat de Workspace.
+<Tabs>
+<Tab title="Consola">
 
-### Ejemplo
+Abre **Configuration › Audit & metrics**. En **Audit log**, enciende **Activity explorer**, y comprueba que **Record chat content** y **Store logs in Zylon** estén encendidos. Después pulsa **Apply changes**.
 
-Añade este bloque a `/etc/zylon/zylon-conf.yaml` en una instalación con el [registro de auditoría](/es/v2.0/operator-manual/configuration/features/feat-audit) y el [almacenamiento interno de registros](/es/v2.0/operator-manual/configuration/features/log-delivery-storage) activados.
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-features:
-  activityRegistry:
-    enabled: true
+```bash
+zylonctl config set features.activity_registry.enabled=true features.audit.enabled=true logging.storage.enabled=true
+zylonctl sync
 ```
 
-Ejecuta `sudo zylon-cli sync` y abre **Backoffice > Plataforma > Explorador de actividad**. Si no aparece la página, comprueba tu rol y el valor de `features.audit.enabled`. Si se abre sin resultados, revisa el intervalo de fechas, `logging.storage.enabled` y la política de conservación de registros.
+</Tab>
+</Tabs>
 
-<Note>
-  Los detalles pueden incluir mensajes y respuestas. Revisa los permisos y la política de conservación antes de activar esta vista. Desactivar el registro de actividad oculta la página y sus accesos directos. La captura de auditoría y el almacenamiento conservan su propia configuración.
-</Note>
+Después abre **Backoffice > Plataforma > Explorador de actividad**. Los informes de uso también tienen **Ver solicitudes**, y cada respuesta en Workspace, un enlace a su solicitud.
+
+## Si falta algo
+
+- **No está la página.** Comprueba tu rol, y que se guarde el texto de los chats.
+- **La página está vacía.** Comprueba las fechas, que los logs se guarden en Zylon, y cuánto tiempo se guardan.
+
+Al apagarlo desaparecen la página y sus enlaces. Los logs se siguen registrando y guardando.

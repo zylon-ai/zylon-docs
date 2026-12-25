@@ -1,47 +1,35 @@
 ---
 title: "Omnisearch"
-description: "Configure Omnisearch languages and query length."
+description: "Choose the languages of the search, and how long a search can be."
 ---
 
-Omnisearch combines keyword and semantic search across projects, chats, artifacts, and artifact content.
+Omnisearch finds projects, chats, documents and what the documents say. It searches in two ways: by the words, and by the meaning.
 
-## Configuration
+## Search by words
 
-```yaml
-languages:
-  keywordSearch: ["en", "es", "de"]
+Choose every language that your projects, chats and documents use. That way a word is also found in its other forms, such as its plural.
 
-omnisearch:
-  maxQueryCharacters: 80
+<Tabs>
+<Tab title="Console">
+
+Open **Configuration › Search & documents** and choose them in **Search languages**. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set languages.keyword_search=en,es,de
+zylonctl sync
 ```
 
-| Key | Default | Values | Description |
-| --- | --- | --- | --- |
-| `languages.keywordSearch` | `["en"]` | List of supported language codes | Selects the PostgreSQL text-search dictionaries used to index and rank keyword matches. |
-| `omnisearch.maxQueryCharacters` | `80` | Integer greater than or equal to `3` | Sets the maximum length accepted for a search query after leading and trailing whitespace is removed. |
+This replaces the whole list. Write all the languages in it.
 
-After changing the configuration, run `sudo zylon-cli sync`.
+</Tab>
+</Tabs>
 
-## How language configuration works
+At least one is needed.
 
-`languages.keywordSearch` affects keyword search only. For every configured language, Zylon builds and queries a language-specific PostgreSQL full-text index. Configure every language used by your projects, chats, and documents so stemming and keyword ranking use the appropriate dictionaries.
-
-Semantic artifact-content search follows a separate path: it sends the query to PrivateGPT and uses the enabled embedding model. Therefore, semantic language coverage depends on that embedding model, not on `languages.keywordSearch` or the multimodal chat model.
-
-For multilingual semantic retrieval, enable the multilingual capability for your selected AI preset:
-
-```yaml
-ai:
-  preset: "baseline-48g,capabilities.multilingual"
-```
-
-This capability selects the `multilingual-e5-large` embedding model. See [AI preset capabilities](/en/v2.0/operator-manual/ai-presets/configuration).
-
-<Warning>
-  Do not leave `languages.keywordSearch` empty. Omnisearch rejects requests when no keyword-search language is configured. Unsupported language codes also cause an error.
-</Warning>
-
-### Supported keyword-search languages
+<Accordion title="Languages and their codes">
 
 | Language | Code | Language | Code |
 | --- | --- | --- | --- |
@@ -60,12 +48,36 @@ This capability selects the `multilingual-e5-large` embedding model. See [AI pre
 | Swedish | `sv` | Tamil | `ta` |
 | Turkish | `tr` | Yiddish | `yi` |
 
-Language codes are case-insensitive. Duplicate entries are removed.
+</Accordion>
 
-## Query-length behavior
+## Search by meaning
 
-Search queries must contain at least three characters. `omnisearch.maxQueryCharacters` changes the upper limit enforced by the backend, the Workspace API, and the Workspace search field.
+This search uses an AI model, not the list above. If your documents aren't only in English, it needs the model for many languages. A new installation asks for your languages and chooses it by itself.
 
-<Note>
-  Keep the default value of `80` unless your users need longer queries. The same configured limit applies to both API requests and the Workspace search field.
-</Note>
+This is changed only in the console. Open **Zylon › AI models** and press **Change models**. The switch is **Multilingual**, under **Capabilities**. Download the model there if it is missing, and apply the changes.
+
+<Warning>
+Choose it before people add documents. With another model for the search, Zylon has to read every document again.
+</Warning>
+
+## Longest search
+
+A search has from 3 to 80 characters. To allow longer ones:
+
+<Tabs>
+<Tab title="Console">
+
+Change **Configuration › Search & documents › Longest search (characters)** and press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set omnisearch.max_query_characters=120
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+The limit is the same in Workspace and in the API.

@@ -1,38 +1,28 @@
 ---
 title: "Quotas and rate limits"
-description: "Enable quota management in Backoffice (Beta) and configure request and token limits."
+description: "Limit how many requests and tokens each account or gateway can use (Beta)."
 ---
 
 import BetaFeature from "/snippets/v2.0/en/beta-feature.mdx";
 
 <BetaFeature />
 
-Enable quota management in Backoffice to configure request and token limits for accounts and gateways, inspect usage, and reset quotas.
+With this on, Backoffice has a page to limit the requests and the tokens of accounts and gateways. It is off by default.
 
-### Configuration
+<Tabs>
+<Tab title="Console">
 
-| Key | Default | Values | Description |
-| --- | --- | --- | --- |
-| `features.quotas.enabled` | `false` | `true`, `false` | Enables quota and rate limit management in Backoffice. Requires a backend with quota support. |
+Open **Configuration › Workspace & tools** and turn on **Quotas and rate limits**. Then press **Apply changes**.
 
-### Example
+</Tab>
+<Tab title="Terminal">
 
-Add the following to your Zylon configuration file:
-
-```yaml
-features:
-  quotas:
-    enabled: true
+```bash
+zylonctl config set features.quotas.enabled=true
+zylonctl sync
 ```
 
-Run `sudo zylon-cli sync` after changing the configuration.
+</Tab>
+</Tabs>
 
-When enabled, quota management is available under **Backoffice > Platform > Quotas**. When disabled, the navigation item is hidden and direct visits to quota pages are unavailable.
-
-### Manage quotas
-
-Follow the [Quotas operator guide](/en/v2.0/operator-manual/backoffice/quotas) to create limits, choose what happens when a limit is reached, attach quotas to accounts or gateways, and monitor or reset usage.
-
-<Note>
-  The feature flag enables the management interface. Set the limits and attach the quota in Backoffice; enabling the flag alone does not define a quota policy.
-</Note>
+This only shows the page: nothing is limited yet. Create the limits in **Backoffice > Platform > Quotas**, as the [Quotas guide](/en/v2.0/operator-manual/backoffice/quotas) explains.

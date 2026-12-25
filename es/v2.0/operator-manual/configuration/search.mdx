@@ -1,47 +1,35 @@
 ---
 title: "Omnisearch"
-description: "Configura los idiomas y la longitud de consulta de Omnisearch."
+description: "Elige los idiomas de la búsqueda, y cuánto puede medir una búsqueda."
 ---
 
-Omnisearch combina búsqueda por palabras clave y búsqueda semántica en proyectos, chats, artefactos y contenido de artefactos.
+Omnisearch encuentra proyectos, chats, documentos y lo que dicen los documentos. Busca de dos formas: por las palabras y por el significado.
 
-## Configuración
+## Buscar por palabras
 
-```yaml
-languages:
-  keywordSearch: ["en", "es", "de"]
+Elige todos los idiomas que usan tus proyectos, chats y documentos. Así una palabra se encuentra también en sus otras formas, como el plural.
 
-omnisearch:
-  maxQueryCharacters: 80
+<Tabs>
+<Tab title="Consola">
+
+Abre **Configuration › Search & documents** y elígelos en **Search languages**. Después pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set languages.keyword_search=en,es,de
+zylonctl sync
 ```
 
-| Clave | Valor predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `languages.keywordSearch` | `["en"]` | Lista de códigos de idioma compatibles | Selecciona los diccionarios de búsqueda de texto de PostgreSQL usados para indexar y ordenar las coincidencias por palabras clave. |
-| `omnisearch.maxQueryCharacters` | `80` | Entero mayor o igual que `3` | Establece la longitud máxima admitida para una consulta después de eliminar los espacios iniciales y finales. |
+Esto cambia la lista entera: escribe en ella todos los idiomas.
 
-Después de cambiar la configuración, ejecuta `sudo zylon-cli sync`.
+</Tab>
+</Tabs>
 
-## Cómo funciona la configuración de idiomas
+Hace falta al menos uno.
 
-`languages.keywordSearch` solo afecta a la búsqueda por palabras clave. Para cada idioma configurado, Zylon crea y consulta un índice de texto completo de PostgreSQL específico del idioma. Configura todos los idiomas usados en tus proyectos, chats y documentos para que la lematización y el ranking por palabras clave utilicen los diccionarios adecuados.
-
-La búsqueda semántica en el contenido de artefactos sigue una ruta distinta: envía la consulta a PrivateGPT y usa el modelo de embeddings habilitado. Por tanto, la cobertura semántica de idiomas depende de ese modelo de embeddings, no de `languages.keywordSearch` ni del modelo de chat multimodal.
-
-Para la recuperación semántica multilingüe, habilita la capacidad multilingüe en el preset de IA seleccionado:
-
-```yaml
-ai:
-  preset: "baseline-48g,capabilities.multilingual"
-```
-
-Esta capacidad selecciona el modelo de embeddings `multilingual-e5-large`. Consulta [capacidades de los presets de IA](/es/v2.0/operator-manual/ai-presets/configuration).
-
-<Warning>
-  No dejes `languages.keywordSearch` vacío. Omnisearch rechaza las solicitudes cuando no hay ningún idioma de búsqueda por palabras clave configurado. Los códigos de idioma no compatibles también provocan un error.
-</Warning>
-
-### Idiomas compatibles con la búsqueda por palabras clave
+<Accordion title="Los idiomas y sus códigos">
 
 | Idioma | Código | Idioma | Código |
 | --- | --- | --- | --- |
@@ -60,12 +48,36 @@ Esta capacidad selecciona el modelo de embeddings `multilingual-e5-large`. Consu
 | Sueco | `sv` | Tamil | `ta` |
 | Turco | `tr` | Yidis | `yi` |
 
-Los códigos de idioma no distinguen mayúsculas de minúsculas. Las entradas duplicadas se eliminan.
+</Accordion>
 
-## Comportamiento de la longitud de consulta
+## Buscar por significado
 
-Las consultas deben contener al menos tres caracteres. `omnisearch.maxQueryCharacters` cambia el límite superior aplicado por el backend, la API de Workspace y el campo de búsqueda de Workspace.
+Esta búsqueda usa un modelo de IA, no la lista de arriba. Si tus documentos no están solo en inglés, necesita el modelo para muchos idiomas. Una instalación nueva pregunta tus idiomas y lo elige sola.
 
-<Note>
-  Mantén el valor predeterminado de `80` salvo que los usuarios necesiten consultas más largas. El mismo límite configurado se aplica a las solicitudes de API y al campo de búsqueda de Workspace.
-</Note>
+Esto solo se cambia en la consola. Abre **Zylon › AI models** y pulsa **Change models**. El interruptor es **Multilingual**, en **Capabilities**. Descarga ahí mismo el modelo si falta, y aplica los cambios.
+
+<Warning>
+Elígelo antes de que la gente añada documentos. Con otro modelo de búsqueda, Zylon tiene que volver a leer todos los documentos.
+</Warning>
+
+## La búsqueda más larga
+
+Una búsqueda tiene entre 3 y 80 caracteres. Para permitir búsquedas más largas:
+
+<Tabs>
+<Tab title="Consola">
+
+Cambia **Configuration › Search & documents › Longest search (characters)** y pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set omnisearch.max_query_characters=120
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+El límite es el mismo en Workspace y en la API.

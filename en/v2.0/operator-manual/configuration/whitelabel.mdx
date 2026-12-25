@@ -1,21 +1,30 @@
 ---
 title: "Whitelabel"
+description: "Give the assistant a name of your company."
 ---
 
-### Whitelabel Zylon Agent
+People see the assistant as **Zylon**. You can give it another name.
 
-Zylon has whitelabel support, so you can now customize the AI assistant name to match your company branding.
+<Tabs>
+<Tab title="Console">
 
-By default, the assistant’s name is set to **Zylon**. To change it, simply update the `assistantName` field in your configuration file with your preferred name.
+Open **Configuration › Workspace & tools** and type it in **Assistant name**. Then press **Apply changes**.
 
-**Naming Guidelines**
+</Tab>
+<Tab title="Terminal">
 
-- Keep your agent’s name under 20 characters.
-- Avoid using mixed casing (e.g., “MyAIAssistant”).
-- Do not include unusual symbols, special characters, or excessive punctuation (for example, “\$uper_Bot\!”).
-
+```bash
+zylonctl config set assistant_name=Daisy
+zylonctl sync
 ```
-assistantName: "Daisy"
-```
 
-![Screenshot 2025-09-05 at 11.05.15.png](/images/Screenshot2025-09-05at11.05.15.png)
+</Tab>
+</Tabs>
+
+A good name:
+
+- has fewer than 20 characters
+- doesn't mix capitals inside a word, as in "MyAIAssistant"
+- has no symbols, as in "\$uper_Bot\!"
+
+![A new chat that says "Ask anything to Daisy"](/images/Screenshot2025-09-05at11.05.15.png)

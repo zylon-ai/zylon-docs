@@ -1,39 +1,43 @@
 ---
 title: "Registro de Auditoría"
-description: "Configure la captura de contenido de chat del gateway, el almacenamiento interno y la entrega externa."
+description: "Elige si los logs guardan el texto de los chats."
 ---
 
-`features.audit.enabled` controla si los logs de chat del gateway capturan mensajes de solicitud y contenido de respuesta. Está habilitado por defecto. Los eventos de Workspace, Backoffice y seguridad siguen emitiéndose cuando este flag está deshabilitado.
+Los logs de los chats guardan las preguntas y las respuestas. Por defecto está encendido. Apágalo si ese texto no debe estar en los logs.
 
-La captura de contenido de chat, el almacenamiento interno y la entrega externa son ajustes independientes. El almacenamiento está habilitado por defecto; la entrega por syslog y HTTP está deshabilitada por defecto.
+<Tabs>
+<Tab title="Consola">
 
-### Configuración
+Abre **Configuration › Audit & metrics**. En **Audit log**, cambia **Record chat content**. Después pulsa **Apply changes**.
 
-| Clave | Predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `features.audit.enabled` | `true` | `true`, `false` | Captura mensajes de solicitud y contenido de respuesta en logs de chat del gateway. |
-| `logging.storage.enabled` | `true` | `true`, `false` | Persiste logs estructurados internamente para recuperarlos después. |
-| `logging.delivery.syslog.enabled` | `false` | `true`, `false` | Envía logs nuevos a un colector syslog. |
-| `logging.delivery.http.enabled` | `false` | `true`, `false` | Envía logs nuevos a un colector HTTP. |
+</Tab>
+<Tab title="Terminal">
 
-### Ejemplo
-
-Este ejemplo habilita la captura de contenido de chat del gateway y el almacenamiento interno:
-
-```yaml
-features:
-  audit:
-    enabled: true
-
-logging:
-  storage:
-    enabled: true
+```bash
+zylonctl config set features.audit.enabled=false
+zylonctl sync
 ```
 
-Para instalaciones gestionadas con la CLI, combina estos ajustes con `/etc/zylon/zylon-conf.yaml` y ejecuta `sudo zylon-cli sync`.
+</Tab>
+</Tabs>
 
-<Note>
-El contenido de chat capturado puede aparecer en logs almacenados y registros entregados externamente. Configura `features.audit.enabled: false` para omitir mensajes de solicitud y contenido de respuesta del chat del gateway. Este flag no aplica una redacción general a todos los campos de cada evento. El parámetro `include` de la API de Backoffice solo controla la recuperación; no filtra los registros entregados externamente.
-</Note>
+Apagado, los eventos de Workspace, de Backoffice y de seguridad se siguen registrando, y el [Explorador de actividad](/es/v2.0/operator-manual/configuration/features/feat-activity-tracker) no se puede abrir.
 
-Para conectar un SIEM, sigue [Enviar logs a tu SIEM](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#enviar-logs-a-tu-siem). Para programar el borrado de logs almacenados, consulta [Limpieza solo de logs](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#configurar-limpieza-solo-de-logs). Habilitar solo el ejemplo anterior no reenvía logs externamente ni activa la limpieza.
+<Warning>
+Mientras está encendido, el texto de los chats está en los logs que guarda Zylon y también en los que envía a tus colectores. Al apagarlo solo desaparece el texto de los chats, no todos los datos personales de los demás eventos.
+</Warning>
+
+## A dónde van los logs
+
+Son otros ajustes de la misma página:
+
+| Ajuste | En el terminal | Por defecto |
+|---|---|---|
+| Store logs in Zylon (guardarlos en Zylon) | `logging.storage.enabled` | encendido |
+| Send logs to syslog (enviarlos por syslog) | `logging.delivery.syslog.enabled` | apagado |
+| Send logs over HTTP (enviarlos por HTTP) | `logging.delivery.http.enabled` | apagado |
+
+- [Enviar los logs a tu SIEM](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#enviar-logs-a-tu-siem)
+- [Borrar los logs antiguos de forma automática](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#configurar-limpieza-solo-de-logs)
+
+Para leer los logs guardados desde un programa, usa la [API de Backoffice](/es/v2.0/developer-manual/build-with-zylon/backoffice-api/overview). Su parámetro `include` solo elige qué devuelve esa solicitud, no qué reciben tus colectores.

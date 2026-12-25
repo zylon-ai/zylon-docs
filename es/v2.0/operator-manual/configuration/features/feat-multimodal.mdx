@@ -1,25 +1,26 @@
 ---
 title: "Capacidades Multimodales"
+description: "Lee las imágenes que se añaden a los chats."
 ---
 
-<Info>
-    **Disponible desde la versión 1.51**
-</Info>
-<Note>**Esta característica requiere que tu modelo actual tenga capacidades de imagen**</Note>
 <Note>**Característica en Alpha**</Note>
 
-Extrae y analiza contenido de imágenes si las capacidades del modelo lo soportan.
+La gente puede añadir una imagen a un chat, y el asistente la lee. Está encendido por defecto, y solo funciona si el [modelo de IA](/es/v2.0/operator-manual/ai-presets/presets) sabe leer imágenes. Para apagarlo:
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave      | Por Defecto | Valores          | Descripción                      |
-| -------- | ------- | --------------- | -------------------------------- |
-| `enabled`| `true`  | `true \| false` | Habilita capacidades multimodales para procesamiento de imágenes  |
+Abre **Configuration › Search & documents** y apaga **Images in chat**. Después pulsa **Apply changes**.
 
-### Ejemplo
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-features:
-    multimodal:
-        enabled: true
+```bash
+zylonctl config set features.multimodal.enabled=false
+zylonctl sync
 ```
+
+</Tab>
+</Tabs>
+
+Para las imágenes que hay dentro de los documentos, mira [Procesamiento de Archivos con Visión](/es/v2.0/operator-manual/configuration/features/feat-file-vision).

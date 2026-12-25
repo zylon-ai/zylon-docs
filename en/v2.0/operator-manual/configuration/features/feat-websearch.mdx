@@ -1,86 +1,49 @@
 ---
 title: "Web Search"
+description: "Let the assistant search the internet with Brave Search."
 ---
 
-<Info>
-**Available from version 1.51**
-</Info>
 <Note>**Feature in Alpha**</Note>
 
-Enable web search capabilities in chats powered by Brave Search.
-
-### Configuration
-
-| Key      | Default | Values          | Description                           |
-| -------- | ------- | --------------- | ------------------------------------- |
-| `enabled`| `false` | `true \| false` | Enable web search capabilities in chats |
-
-### Requirements
+The assistant can search the internet to answer. The searches go to Brave Search, with a key of yours. It is off by default.
 
 <Warning>
-**Web Extract Required**: This feature requires [Web Extract](/en/v2.0/operator-manual/configuration/features/feat-webextract) to be enabled.
+What the assistant searches for leaves your network and goes to Brave Search.
 </Warning>
 
-<Warning>
-**Brave Search API Required**: You need a valid Brave Search API key to use this feature.
-</Warning>
+## 1. Get a Brave Search key
 
-### How to Obtain a Brave Search API Key
+1. Create an account at [brave.com/search/api](https://brave.com/search/api/) and subscribe to a plan for web search. Look at how many requests per second it allows.
+2. In the [keys page](https://api-dashboard.search.brave.com/app/keys) of its dashboard, add an API key for that plan and copy it.
 
-1. **Visit the Brave Search API website**
-   - Navigate to [brave.com/search/api](https://brave.com/search/api/)
-   - Click on "Get Started" or "Sign Up"
+## 2. Turn it on
 
-2. **Create an account or sign in**
-   - Register with your email or sign in if you already have an account
-   - Access the API dashboard at [api-dashboard.search.brave.com](https://api-dashboard.search.brave.com/app/keys)
+<Tabs>
+<Tab title="Console">
 
-3. **Subscribe to a plan**
-   - Go to the **Subscriptions** tab in the left menu
-   - Choose a "Data for Search" plan based on your needs:
+Open **Configuration › Workspace & tools**:
 
-4. **Generate your API key**
-   - Navigate to **API Keys** in the left menu
-   - Click **"Add API Key"**
-   - Name your key (e.g., "Zylon Web Search Integration")
-   - Select the subscription plan to associate with the key
-   - Copy and save your API key securely
+1. Turn on **Read web pages**. Web search doesn't work without it.
+2. Turn on **Web search**.
+3. Paste the key in **Brave Search API key**.
+4. In **Requests per second**, type what your plan allows.
 
-### Brave API Configuration
+Then press **Apply changes**.
 
-Web Search requires a Brave Search API provider configuration with the following parameters:
+</Tab>
+<Tab title="Terminal">
 
-| Parameter   | Type    | Required | Description                                                  |
-| ----------- | ------- | -------- | ------------------------------------------------------------ |
-| `apiKey`    | string  | Yes      | Your Brave Search API subscription token                     |
-| `rateLimit` | number  | Yes      | Requests per second based on your subscription tier          |
+`external.brave.rate_limit` is how many requests per second your plan allows, `1` by default. Write yours instead of the `20` of this example.
 
-
-### Rate Limit Tiers
-
-Based on your Brave Search API subscription tier:
-
-- **Free AI**: `1.0` (1 query/second, up to 2,000 queries/month)
-- **Base AI**: `20.0` (up to 20 queries/second, up to 20M queries/month)
-- **Pro AI**: `50.0` (up to 50 queries/second, unlimited queries/month)
-- **Enterprise**: Custom rate limits
-
-### Example Configuration
-```yaml
-features:
-    webExtract:
-        enabled: true
-    webSearch:
-        enabled: true
-external:
-    brave:
-        apiKey: YOUR_BRAVE_API_KEY_HERE
-        rateLimit: 1.0
+```bash
+zylonctl config set features.web_extract.enabled=true features.web_search.enabled=true external.brave.rate_limit=20
+zylonctl config set external.brave.api_key=-
+zylonctl sync
 ```
 
-### Getting Started
+The second command asks for the key.
 
-1. Sign up for a Brave Search API key at [brave.com/search/api](https://brave.com/search/api/)
-2. Configure the `apiKey` and `rateLimit` according to your subscription tier
-3. Enable both `webExtract` and `webSearch` features
-4. The Web Search functionality will be available in your chats
+</Tab>
+</Tabs>
+
+The assistant can then search the internet in chats.

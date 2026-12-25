@@ -1,28 +1,40 @@
 ---
 title: "Personalización del espacio de trabajo"
+description: "El archivo más grande que se puede subir, y las instrucciones de proyecto más largas."
 ---
 
-Configura los límites de Workspace para las subidas de archivos y las instrucciones personalizadas de proyecto.
+Dos límites para quienes usan Workspace:
 
-Los usuarios pueden personalizar las instrucciones del proyecto desde el cuadro de configuración del proyecto, como se explica en [Añadir instrucciones personalizadas](/es/v2.0/user-manual/adding-custom-instructions). Estas instrucciones se aplican a nivel de proyecto e influyen en cómo responde Zylon en los chats.
+| Ajuste | En el terminal | Por defecto |
+|---|---|---|
+| Largest upload (el archivo más grande, en MiB) | `features.max_artifact_size_mb` | `250` |
+| Longest project instructions (las instrucciones más largas, en caracteres) | `features.max_instructions_length` | `4000` |
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-Estas claves de `values.yaml` de Helm controlan el límite de subida y la longitud máxima de las instrucciones.
+- **Configuration › Search & documents › Largest upload (MiB)**
+- **Configuration › Workspace & tools › Longest project instructions (characters)**
 
-```yaml
-features:
-  maxArtifactSizeMB: "250"
-  maxInstructionsLength: 4000
+Cámbialos y pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.max_artifact_size_mb=400 features.max_instructions_length=6000
+zylonctl sync
 ```
 
-Aplica los valores mediante el proceso habitual de despliegue o actualización de Helm.
+</Tab>
+</Tabs>
 
-### Detalles de configuración
+## Qué cuenta el límite de subida
 
-| Clave | Valor predeterminado | Valores | Descripción |
-| --- | --- | --- | --- |
-| `maxArtifactSizeMB` | `"250"` | Entero positivo, como cadena de texto | Límite en MiB por archivo de la base de conocimiento, por archivo de un hilo o para la suma de los adjuntos de un mismo mensaje de chat. |
-| `maxInstructionsLength` | `4000` | Entero positivo | Longitud máxima de instrucciones aceptada tanto por la UI de Workspace como por la API |
+Es el límite de un archivo en una base de conocimiento o en un chat, y también el de todos los archivos de un mensaje juntos. Con 250 MiB, un archivo de 150 MiB y otro de 120 MiB no caben en el mismo mensaje: envíalos en dos.
 
-Por ejemplo, con el límite predeterminado de 250 MiB, un adjunto de 150 MiB y otro de 120 MiB superan el límite de un mensaje. Envíalos en mensajes separados. Cuando la subida supera el límite, la API devuelve HTTP 413 (`FileTooLarge`).
+Si la subida es más grande, la API responde con HTTP 413 (`FileTooLarge`).
+
+## Qué son las instrucciones
+
+Cada proyecto puede tener [sus propias instrucciones](/es/v2.0/user-manual/adding-custom-instructions), que el asistente sigue en todos sus chats. El límite es el mismo en Workspace y en la API.

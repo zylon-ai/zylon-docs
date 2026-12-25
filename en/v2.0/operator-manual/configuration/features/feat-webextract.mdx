@@ -1,32 +1,58 @@
 ---
 title: "Web Extract"
+description: "Let the assistant read web pages."
 ---
 
 <Note>**Feature in Alpha**</Note>
 
-When given an URL, the AI has capabilities to extract and parse content.
+When somebody writes a web address in a chat, the assistant opens the page and reads it. It is off by default. [Web Search](/en/v2.0/operator-manual/configuration/features/feat-websearch) needs it.
 
-### Configuration
+<Tabs>
+<Tab title="Console">
 
-| Key      | Default | Values          | Description                              |
-| -------- | ------- | --------------- | ---------------------------------------- |
-| `enabled`| `false` | `true \| false` | Enable web page extraction and parsing |
-| `timeout` | `15` | Positive integer | Timeout in seconds for each web page fetch |
-| `poolSize` | `5` | Positive integer | Number of browser instances to keep in the pool |
-| `poolIdleTimeout` | `300` | Positive integer | Seconds before an idle browser instance is terminated |
+Open **Configuration › Workspace & tools** and turn on **Read web pages**. Then press **Apply changes**.
 
-### Example
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.web_extract.enabled=true
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## If pages take too long to open
+
+These three values have no setting in zylonctl. Change them only if you need to:
+
+| Value | Default | What it is |
+|---|---|---|
+| `timeout` | `12` | Seconds to wait for a page |
+| `poolSize` | `15` | Browsers ready to open pages |
+| `poolIdleTimeout` | `100` | Seconds until an idle browser closes |
+
+Write only the ones you change, in a file such as `web-pages.yaml`:
 
 ```yaml
 features:
-    webExtract:
-        enabled: true
-        timeout: 15
-        poolSize: 5
-        poolIdleTimeout: 300
+  webExtract:
+    timeout: 30
 ```
 
+<Tabs>
+<Tab title="Console">
 
-### Usage
+Open **Configuration › Advanced**. Under **Values files**, press **Add values file** and write it there. Then press **Apply changes**.
 
-When enabled, this feature allows Zylon to extract and parse content from web pages, enabling content analysis and data extraction capabilities.
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add web-pages --file web-pages.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

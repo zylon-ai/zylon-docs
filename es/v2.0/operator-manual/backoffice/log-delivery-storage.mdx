@@ -1,167 +1,175 @@
 ---
 title: "Logging, evidencia y entrega a SIEM"
-description: "Guia de gobernanza para logging, preservacion de evidencia, auditabilidad, trazabilidad y entrega a SIEM en Zylon."
+description: "Guía de gobernanza de los logs de Zylon: conservación de evidencia, auditabilidad, trazabilidad y entrega a SIEM."
 icon: list
 ---
 
 ## Resumen
 
-Zylon registra eventos estructurados de auditoria, seguridad, aplicacion y ciclo de vida de chats de IA cuando el almacenamiento o la entrega de logs estan habilitados. Los operadores pueden usar estos logs para investigar que ocurrio, quien lo inicio, que se solicito, que se respondio y que herramientas o rutas de datos observables se usaron.
+Zylon registra eventos estructurados de auditoría, seguridad, aplicación y ciclo de vida de los chats de IA cuando el almacenamiento o la entrega de logs están encendidos. Con estos logs puedes investigar qué ocurrió, quién lo inició, qué se pidió, qué se respondió y qué herramientas o rutas de datos observables se usaron.
 
 Zylon puede:
 
-- Almacenar logs estructurados internamente cuando `logging.storage.enabled` esta habilitado.
-- Enviar logs a SIEMs y colectores mediante syslog, incluidos RFC 5424 JSON y CEF.
-- Enviar logs JSON estructurados a destinos HTTP.
-- Permitir que usuarios autorizados de Backoffice recuperen logs almacenados manualmente.
+- Almacenar logs estructurados dentro de Zylon.
+- Enviar logs a SIEM y colectores en formatos syslog, como RFC 5424 con JSON y CEF.
+- Enviar logs en JSON estructurado a destinos HTTP, como servicios de ingesta en la nube y colectores tuyos.
+- Dejar que las personas autorizadas de Backoffice recuperen los logs almacenados.
 
-**El comportamiento predeterminado de almacenamiento de logs conserva los logs almacenados dentro del despliegue Zylon del cliente salvo que se configure entrega externa de logs.** Los operadores deben confirmar por separado la configuracion especifica del despliegue para observabilidad, telemetria y crash reporting.
+**Por defecto, los logs almacenados se quedan dentro de tu instalación de Zylon, salvo que configures la entrega externa.** Confirma aparte los ajustes de observabilidad, telemetría e informes de errores de tu instalación.
 
-Para conectar tu SIEM, sigue [Enviar logs a tu SIEM](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#enviar-logs-a-tu-siem). La guía cubre el colector, archivo de configuración, comando para aplicar cambios y primer evento de prueba. Esta página cubre evidencia, gobernanza y retención.
+Para conectar tu SIEM, sigue [Enviar logs a tu SIEM](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#enviar-logs-a-tu-siem). Tiene los pasos, hasta el primer log en tu SIEM. Esta página trata de evidencia, gobernanza y retención.
 
-La captura de contenido de chat del gateway, el almacenamiento interno y la entrega externa son controles independientes. La captura de contenido y el almacenamiento están habilitados por defecto; syslog y HTTP deben habilitarse explícitamente. Los eventos de Workspace, Backoffice y seguridad se emiten independientemente del flag de contenido de chat. La API de Backoffice es una alternativa para recuperar logs almacenados; no es necesaria para configurar la entrega push.
+La captura del texto de los chats, el almacenamiento interno y la entrega externa son controles distintos. La captura y el almacenamiento vienen encendidos; la entrega por syslog y HTTP hay que encenderla. Los eventos de Workspace, Backoffice y seguridad se registran aunque la captura del texto de los chats esté apagada. La API de Backoffice es otra forma de leer los logs almacenados; no hace falta para configurar la entrega.
 
 <Note>
-La entrega externa es asincrona. Con `failurePolicy=drop`, la entrega evita bloquear el camino critico cuando las colas estan bajo presion.
+La entrega no frena a Zylon: si tu colector no da abasto, se pierden logs para el colector en lugar de hacer esperar a las personas. Deja encendido el almacenamiento interno, para que sigan estando en Zylon.
 </Note>
 
 ## Antes de configurar la entrega
 
-- Confirme que logs deben almacenarse en Zylon y que logs deben entregarse a sistemas controlados por el cliente.
-- Confirme el host y puerto del colector syslog, o la URL del colector HTTP, desde la red del despliegue Zylon.
-- Seleccione syslog `rfc5424_json`, syslog `cef` o HTTP `canonical_json` segun el input del colector.
-- Decida si se requiere verificacion de certificados TLS y prepare una ruta CA confiable si hace falta.
-- Decida la retencion en el almacenamiento interno de Zylon y en sistemas externos.
-- Revise filtros de accion y organizacion para no excluir eventos de auditoria requeridos.
-- Confirme que los nodos de Zylon usan una fuente horaria confiable como NTP. La correlacion forense depende de relojes sincronizados y revision en UTC.
+- Confirma qué logs hay que almacenar en Zylon y cuáles hay que entregar a tus sistemas.
+- Decide la retención en el almacenamiento interno de Zylon y en los otros sistemas.
+- Revisa los filtros de acciones y organizaciones, para no dejar fuera eventos de auditoría necesarios.
+- Confirma que todos los nodos de Zylon usan una fuente de hora fiable, como NTP. Las horas de los logs sirven más en una investigación si los relojes están sincronizados y se revisan en UTC.
 
-## Que registra Zylon
+## Qué registra Zylon
 
-Zylon almacena un sobre de log compartido y datos estructurados especificos del evento. Los campos exactos dependen de la familia de evento y de los ajustes de logging habilitados.
+Zylon almacena una estructura común para todos los logs y datos propios de cada evento. Los campos exactos dependen del tipo de evento y de los ajustes de logging que estén encendidos.
 
-| Categoria | Ejemplos de campos almacenados | Por que importa |
+| Categoría | Ejemplos de campos | Por qué importa |
 | --- | --- | --- |
-| Contexto de actor | Identificadores de usuario, cuenta, token y tipo de actor | Ayuda a determinar quien o que inicio una accion. |
-| Contexto de organizacion y proyecto | Identificadores de organizacion, gateway y proyecto | Ayuda a acotar la investigacion a un workspace, gateway o proyecto. |
-| Contexto de chat de IA | Metadatos de request, respuesta, tokens, latencia y uso de herramientas cuando auditoria los captura | Ayuda a reconstruir el ciclo de vida observable del chat. |
-| Eventos de seguridad y auditoria | Fallos de autenticacion, tokens invalidos o expirados, creacion de cuentas, login, reset de password, creacion o borrado de tokens API, recuperacion de logs | Soporta revision de seguridad y monitoreo de acceso. |
-| Tiempo y resultado | Inicio, fin, error, resultado y severidad | Ayuda a correlacionar eventos e identificar fallos. |
-| Metadatos de entrega | Esquema externo, severity, outcome, actor y entorno para syslog | Ayuda a clasificar eventos en SIEM y colectores. |
+| Contexto del actor | Identificadores de usuario, cuenta, token y tipo de actor | Ayuda a saber quién o qué inició una acción. |
+| Contexto de organización y proyecto | Identificadores de organización, gateway y proyecto | Ayuda a limitar la investigación a un workspace, gateway o proyecto. |
+| Contexto del chat de IA | Metadatos de petición, respuesta, tokens, latencia y uso de herramientas, cuando la auditoría los captura | Ayuda a reconstruir el ciclo de vida observable del chat. |
+| Acciones visibles para el agente | Herramientas, acciones de integraciones, de artefactos, de chats y de proyectos | Ayuda a entender qué usó el agente o el flujo visible para la persona. |
+| Eventos de seguridad y auditoría | Fallos de autenticación, tokens inválidos o caducados, cabeceras de autenticación mal formadas, creación de cuentas, inicio de sesión, restablecimiento o cambio de contraseña, creación o borrado de tokens de API, recuperación de logs | Apoya la revisión de seguridad y el control de accesos. |
+| Hora y resultado | Hora de inicio, hora de fin, error, resultado y severidad | Ayuda a relacionar eventos y a encontrar fallos o actividad de riesgo. |
+| Metadatos de entrega | Esquema de entrega externa, severidad, resultado, actor, y entorno en los registros syslog | Ayuda a tu SIEM y a tus colectores a clasificar los eventos. |
 
 <Warning>
-Las claves sensibles se enmascaran antes de almacenar los datos de entrada de las solicitudes. Los valores enmascarados se guardan como `***`: los logs de Zylon no conservan un hash, un token ni sus últimos cuatro caracteres. La información de usuario de las URI contenidas en valores de texto también se oculta antes del almacenamiento.
+Las claves sensibles se enmascaran antes de almacenar los datos de las peticiones. Los valores enmascarados se guardan como `***`: los logs de Zylon no conservan un hash, un token ni sus últimos cuatro caracteres. También se oculta, antes de almacenarla, la información de usuario de las URI que haya en valores de texto.
 </Warning>
 
-<Accordion title="Claves de request enmascaradas">
-Zylon enmascara estos nombres exactos de clave de request antes de almacenar: `password`, `new_password`, `current_password`, `secret`, `api_key`, `apikey`, `private_key`, `privatekey`, `token`, `id_token`, `access_token`, `refresh_token`, `session_token`, `bearer_token`, `client_secret`, `secret_key`, `credentials`, `connection_string`, `cookie`, `set_cookie` y `authorization`.
+<Accordion title="Claves de petición enmascaradas">
+Zylon enmascara estos nombres exactos de clave antes de almacenar: `password`, `new_password`, `current_password`, `secret`, `api_key`, `apikey`, `private_key`, `privatekey`, `token`, `id_token`, `access_token`, `refresh_token`, `session_token`, `bearer_token`, `client_secret`, `secret_key`, `credentials`, `connection_string`, `cookie`, `set_cookie` y `authorization`.
 
-Zylon tambien enmascara claves que terminan en `_token`, `_password`, `_secret`, `_credential`, `_credentials`, `_connection_string` o `_cookie`.
+Zylon también enmascara las claves que terminan en `_token`, `_password`, `_secret`, `_credential`, `_credentials`, `_connection_string` o `_cookie`.
 </Accordion>
 
 ## Confianza e integridad
 
-Los logs almacenados deben tratarse como registros operativos con una superficie de recuperacion Backoffice de solo lectura:
+Trata los logs almacenados como registros de auditoría que Backoffice solo permite leer:
 
-- El acceso documentado a logs de Backoffice es solo para recuperacion.
-- La recuperacion de logs mediante Backoffice tambien queda registrada, para que los operadores puedan revisar quien accedio a registros de plataforma o gateway.
-- No hay flujo documentado de UI o API de Backoffice para que un operador modifique o borre un registro individual.
-- La ruta documentada de borrado de logs almacenados es la limpieza de retencion configurada.
-- La limpieza esta deshabilitada por defecto. Cuando se habilita, el umbral predeterminado es `180` dias.
+- El acceso documentado a los logs desde Backoffice es solo para recuperarlos.
+- La recuperación de logs desde Backoffice también queda registrada, para que puedas revisar quién accedió a los registros de plataforma o de gateway.
+- No hay ninguna forma documentada, en la interfaz ni en la API de Backoffice, de modificar o borrar un registro suelto.
+- La forma documentada de borrar logs almacenados es la limpieza por retención.
+- La limpieza viene apagada. Cuando se enciende, los logs se guardan `180` días por defecto.
 
-Zylon no documenta una cadena criptografica de hashes, una cadena de firmas o un almacenamiento interno de logs con evidencia anti-manipulacion. Para mayor evidencia anti-manipulacion, entregue logs a un SIEM o archivo append-only controlado por el cliente, restrinja acceso de administradores de base de datos, conserve backups y monitorice auditoria de Kubernetes/base de datos. El acceso directo a base de datos por administradores de infraestructura queda fuera del modelo de permisos de Backoffice.
+Zylon no documenta una cadena criptográfica de hashes, una cadena de firmas ni un almacenamiento interno de logs a prueba de manipulaciones. Si necesitas más garantías, entrega los logs a un SIEM tuyo o a un archivo en el que solo se pueda añadir, limita el acceso de los administradores de la base de datos, conserva copias de seguridad y vigila la auditoría de Kubernetes y de la base de datos. El acceso directo a la base de datos por parte de los administradores de la infraestructura queda fuera de los permisos de Backoffice: contrólalo con los medios de tu plataforma.
 
-### Administracion del sistema de logging
+### Administración del sistema de logging
 
-El almacenamiento, retencion y entrega de logs son configuracion del despliegue. Cambios como deshabilitar almacenamiento, reducir retencion o cambiar destinos de entrega deben capturarse en change management, historial GitOps, auditoria Kubernetes o logs de infraestructura del cliente.
+El almacenamiento, la retención y la entrega por syslog y HTTP son ajustes de la instalación. Cambios como apagar el almacenamiento, reducir la retención o cambiar los destinos deben quedar anotados en tu sistema de gestión de cambios, tu historial GitOps, la auditoría de Kubernetes o los logs de auditoría de tu infraestructura.
 
-## Auditabilidad de IA
+## Auditabilidad de la IA
 
-Zylon proporciona auditabilidad del ciclo de vida observable del chat y de acciones visibles para el agente. Los logs pueden ayudar a reconstruir:
+Zylon permite auditar el ciclo de vida observable de los chats y las acciones visibles para el agente. Los logs pueden ayudar a reconstruir:
 
-- quien inicio un chat;
-- que organizacion, gateway o proyecto participo;
-- que metadatos de request se almacenaron;
-- que respuesta se almaceno cuando auditoria la capturo;
-- que herramientas fueron visibles en el payload de respuesta;
-- que acciones, integraciones, archivos, chats y proyectos se usaron.
-
-<Note>
-Zylon registra entradas, salidas, acciones, herramientas, rutas de datos, actores y eventos de sistema observables. No expone razonamiento interno privado o propietario salvo que ese razonamiento se haya emitido y almacenado explicitamente como parte de la respuesta.
-</Note>
-
-## Logging y trazabilidad para EU AI Act
-
-El logging de Zylon puede apoyar flujos de trazabilidad y record-keeping para EU AI Act, segun la configuracion y el despliegue. Debe tratarse como una fuente tecnica de evidencia dentro de un programa mas amplio de gobierno, monitoreo y retencion.
-
-| Tema relacionado | Como ayuda Zylon | Responsabilidad del cliente |
-| --- | --- | --- |
-| Logging automatico | Zylon registra eventos configurados de auditoria, seguridad, aplicacion y ciclo de vida de chats. | Habilitar almacenamiento o entrega para los eventos requeridos y confirmar cobertura. |
-| Trazabilidad | Los logs ayudan a reconstruir actores, timestamps, prompts o datos de request, respuestas, herramientas y contexto de organizacion/proyecto. | Mantener controles de acceso y decidir que campos se conservan. |
-| Monitoreo | Los logs pueden revisarse mediante recuperacion de logs en Backoffice o entregarse a SIEM/syslog/HTTP. La actividad de recuperacion de logs tambien queda registrada para revision posterior. | Configurar monitoreo, alertas, revisiones y escalado. |
-| Investigacion | Los logs soportan revision de incidentes en usuarios, tokens, workspace, seguridad y ciclo de vida de IA. | Correlacionar logs de Zylon con infraestructura, identidad, red y SIEM del cliente. |
-| Retencion | Zylon puede limpiar logs almacenados tras una ventana configurada. El predeterminado de aplicacion es `180` dias cuando la limpieza de logs esta habilitada. | Mantener retencion alineada con requisitos legales, de seguridad y operativos. |
+- quién inició un chat;
+- qué organización, gateway o proyecto participó;
+- qué metadatos de la petición se almacenaron;
+- qué respuesta se almacenó, cuando la auditoría la capturó;
+- qué herramientas eran visibles en la respuesta;
+- qué acciones, integraciones, archivos, chats y proyectos se usaron.
 
 <Note>
-Esta documentacion no es asesoramiento legal. Los clientes son responsables de determinar si su despliegue esta sujeto al EU AI Act u otras leyes, que rol ocupan y que controles de logging, monitoreo y retencion requieren.
+Zylon registra entradas, salidas, acciones, herramientas, rutas de datos, actores y eventos de sistema observables. No muestra el razonamiento interno, privado o propietario, salvo que se haya emitido y almacenado explícitamente como parte de la respuesta.
 </Note>
 
-## Mapeo de evidencia de control
+## Logging y trazabilidad para el Reglamento de IA de la UE
 
-Esta tabla ayuda en procurement y mapeo de evidencia de control; no es una declaracion de certificacion ni una afirmacion de cumplimiento. La aplicabilidad final depende del despliegue, politicas, procedimientos, monitoreo, retencion y caso de uso del cliente.
+Los logs de Zylon pueden apoyar la trazabilidad y la conservación de registros que pide el Reglamento de IA de la UE (EU AI Act), según la configuración y la instalación. Trátalos como una fuente técnica de evidencia dentro de un programa más amplio de gobernanza, monitorización y retención.
 
-| Marco o regla | Expectativa de logging | Zylon soporta |
+Páginas oficiales del servicio de ayuda del Reglamento (en inglés):
+
+- [Artículo 12: conservación de registros](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-12)
+- [Artículo 19: logs generados automáticamente](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-19)
+- [Artículo 26: obligaciones de quienes despliegan sistemas de IA de alto riesgo](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26)
+
+| Tema | Cómo ayudan los logs de Zylon | Tu responsabilidad |
 | --- | --- | --- |
-| ISO/IEC 27001:2022 A.8.15 | Registrar eventos relevantes de actividad de usuario, excepciones, fallos y seguridad. | Logs estructurados de workspace, seguridad, backoffice, gateway y ciclo de vida de IA. |
-| ISO/IEC 27001:2022 A.8.16 | Monitorizar actividades y logs para detectar comportamiento anomalo e incidentes. | Entrega syslog y HTTP para SIEM, alertas y monitoreo del cliente. |
-| SOC 2 CC7.2 | Monitorizar componentes y detectar anomalias que puedan indicar actividad maliciosa. | Eventos de seguridad/auth, tokens, cuentas y uso de gateway. |
-| DORA Articulo 17 | Registrar, clasificar y gestionar incidentes TIC. | Inputs para reconstruccion de incidentes: actor, organizacion, proyecto, request, respuesta, tiempo y resultado. |
-| NIS2 | Apoyar deteccion, respuesta y preservacion de evidencia. | Entrega y retencion controladas por el cliente para operaciones de seguridad y reporting. |
-| GDPR Articulo 30 | Mantener registros de actividades de tratamiento. | Los logs pueden ayudar a identificar actores, sistemas y contexto; el cliente mantiene responsabilidad del registro. |
-| GDPR Articulo 32 | Proteger confidencialidad, integridad, disponibilidad y resiliencia. | Control de acceso, masking, retencion, TLS y forwarding a SIEM apoyan controles de seguridad. |
-| GDPR Articulo 33 | Notificar brechas de datos personales cuando aplique. | Logs apoyan timeline de investigacion, sistemas afectados y recopilacion de evidencia. |
+| Registro automático de eventos | Zylon registra los eventos configurados de auditoría, seguridad, aplicación y ciclo de vida de los chats de IA. | Encender el almacenamiento o la entrega de los eventos necesarios y confirmar que cubren tu caso de uso. |
+| Trazabilidad | Los logs ayudan a reconstruir actores, horas, preguntas o datos de la petición si se almacenan, respuestas si se incluyen, herramientas, gateway, organización y proyecto. | Mantener los controles de acceso, conservar los ID de correlación de los otros sistemas y decidir qué campos hay que guardar. |
+| Monitorización | Los logs se pueden revisar recuperándolos desde Backoffice o entregarse a colectores SIEM, syslog o HTTP. La recuperación de logs también queda registrada. | Configurar la monitorización, las alertas, las revisiones y el escalado. |
+| Investigación | Los logs apoyan la revisión y la reconstrucción de incidentes en eventos de usuarios, tokens, workspace, seguridad y ciclo de vida de la IA. | Conservar y relacionar los logs de Zylon con los de tu infraestructura, identidad, red y SIEM. |
+| Retención | Zylon puede borrar los logs almacenados después de los días que configures. Son `180` por defecto cuando se enciende la limpieza de logs. | Alinear la retención con los requisitos legales, de seguridad y operativos, y confirmar aparte la de tus colectores. |
 
-## Almacenamiento y retencion de logs
+<Note>
+Esta documentación no es asesoramiento legal. Eres responsable de determinar si tu instalación está sujeta al Reglamento de IA de la UE o a otras leyes, qué papel tienes y qué controles de logging, monitorización y retención hacen falta.
+</Note>
 
-Cuando el almacenamiento esta habilitado, Zylon persiste logs estructurados internamente. Cuando esta deshabilitado, los logs nuevos no se persisten internamente.
+## Relación con controles
 
-Zylon puede limpiar logs almacenados tras una ventana configurada. La limpieza de logs almacenados esta deshabilitada por defecto. El valor predeterminado de retencion es `180` dias cuando la limpieza de logs esta habilitada.
+Esta tabla ayuda en las compras y en la evidencia de controles; no es una certificación ni una declaración de cumplimiento. Lo que se aplique al final depende de tu instalación, políticas, procedimientos, monitorización, retención y caso de uso.
 
-Para el borrado interno programado, sigue [Limpieza solo de logs](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#configurar-limpieza-solo-de-logs). Ambos flags de limpieza deben estar habilitados. Cada ejecución correcta borra definitivamente los registros vencidos y sus detalles asociados en todas las organizaciones, según su momento de persistencia en la base de datos. Los filtros de entrega externa no restringen esta limpieza. Deshabilitar el almacenamiento detiene la persistencia nueva sin borrar registros existentes.
-
-Los colectores externos mantienen sus propias políticas de retención fuera de Zylon; borrar un log interno no borra sus copias en un SIEM o data lake.
-
-| Ubicacion | Quien controla la retencion | Notas |
+| Marco o norma | Qué espera de los logs | Qué aporta Zylon |
 | --- | --- | --- |
-| Almacenamiento interno de Zylon | Operador y configuracion de limpieza | El almacenamiento esta habilitado por defecto. La limpieza de logs usa `180` dias por defecto cuando se habilita. |
-| SIEM o colector syslog del cliente | Cliente | Controlado por input, indice, archivo y politica de borrado del colector. |
-| Colector HTTP o data lake del cliente | Cliente | Controlado por ingesta, transformacion y almacenamiento downstream. |
+| ISO/IEC 27001:2022 A.8.15 | Registrar los eventos relevantes de actividad de usuarios, excepciones, fallos y seguridad de la información. | Logs estructurados de Workspace, seguridad, Backoffice, gateway y ciclo de vida de la IA, almacenados dentro o entregados fuera. |
+| ISO/IEC 27001:2022 A.8.16 | Vigilar actividades y logs para detectar comportamientos anómalos e incidentes. | La entrega por syslog y HTTP alimenta tu SIEM, tus alertas y tu monitorización. |
+| SOC 2 CC7.2 | Vigilar los componentes y detectar anomalías que puedan indicar actividad maliciosa. | Los eventos de seguridad y autenticación, de tokens, de cuentas y de uso del gateway pueden alimentar la detección y la investigación. |
+| DORA, artículo 17 | Registrar, clasificar y gestionar los incidentes de TIC. | Datos para reconstruir incidentes: actor, organización, proyecto, petición, respuesta, hora y resultado, cuando están configurados. |
+| NIS2 | Apoyar la detección, la respuesta y la conservación de evidencia. | La entrega y la retención que controlas conservan los logs para tus operaciones de seguridad y tus informes. |
+| RGPD, artículo 30 | Mantener un registro de las actividades de tratamiento. | Los logs ayudan a identificar actores, sistemas y contexto, pero el registro de actividades sigue siendo responsabilidad tuya. |
+| RGPD, artículo 32 | Proteger la confidencialidad, la integridad, la disponibilidad y la resiliencia. | El control de acceso, el enmascarado, la retención, la entrega con TLS y el envío a SIEM apoyan los controles de seguridad del tratamiento. |
+| RGPD, artículo 33 | Notificar a la autoridad de control las violaciones de datos personales que lo requieran. | Los logs apoyan la cronología de la investigación, los sistemas afectados y la recogida de evidencia. |
 
-### Derecho de supresion y retencion
+## Almacenamiento y retención de logs
 
-Los logs de auditoria y seguridad pueden contener identificadores de usuario, cuenta, organizacion, IP, prompts, respuestas u otro contexto que puede ser dato personal segun el despliegue. Una solicitud de borrado de usuario no implica necesariamente borrado inmediato de todo registro historico de auditoria; muchos entornos regulados retienen logs de seguridad durante un periodo definido para preservar evidencia de fraude, abuso e incidentes.
+Con el almacenamiento encendido, Zylon guarda los logs estructurados. Con él apagado, los logs nuevos no se guardan dentro de Zylon.
 
-Configure retencion, filtros de entrega externa y retencion downstream segun base legal y politica de minimizacion. Si su politica exige pseudonimizacion o borrado anticipado de campos vinculados a usuarios, implemente esa obligacion en el colector/SIEM controlado por el cliente o valide el comportamiento de producto de la version desplegada.
+Zylon puede borrar los logs almacenados después de los días que configures. Esta limpieza viene apagada. Cuando se enciende, son `180` días por defecto, y se borran los registros más antiguos.
 
-## Tiempo y marcadores de esquema
+Para programarla, sigue [Configurar limpieza solo de logs](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#configurar-limpieza-solo-de-logs). Cada ejecución correcta borra para siempre los registros vencidos y sus detalles en todas las organizaciones, según cuándo se guardaron en la base de datos. Los filtros de la entrega externa no limitan esta limpieza. Apagar el almacenamiento hace que no se guarden logs nuevos, sin borrar los que ya están.
 
-Los registros exponen timestamps ISO como `start_timestamp` y `end_timestamp`. Use UTC para investigaciones entre sistemas y mantenga todos los nodos de Zylon sincronizados con NTP o fuente horaria equivalente.
+Los colectores externos tienen su propia retención, fuera de Zylon: borrar un log interno no borra sus copias en un SIEM o data lake.
 
-Los payloads entregados incluyen marcadores de esquema como `zylon.rfc5424_json.v1` y `zylon.canonical_json.v1`. Estos marcadores permiten que los parsers SIEM enruten e identifiquen formas de payload. No imponen por si mismos una politica de deprecacion o migracion; valide la compatibilidad de parsers al actualizar.
-
-## Formas de consumir logs
-
-| Metodo | Uso | Documentacion |
+| Dónde están | Quién controla la retención | Notas |
 | --- | --- | --- |
-| Backoffice UI | Revision interactiva de uso por operadores. | [Backoffice de Plataforma](/es/v2.0/operator-manual/backoffice/platform-backoffice) |
-| Syslog | Un SIEM o colector syslog debe recibir eventos. | [Configuracion de entrega y almacenamiento de logs](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#entrega-por-syslog) |
-| HTTP | Un gateway de ingesta o pipeline personalizado debe recibir JSON estructurado. | [Configuracion de entrega y almacenamiento de logs](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#entrega-por-http) |
+| Almacenamiento interno de Zylon | Quien opera la instalación, con la configuración de la limpieza | El almacenamiento viene encendido. La limpieza de logs usa `180` días por defecto cuando se enciende. |
+| Tu SIEM o colector syslog | Tú | Depende de la entrada, el índice, el archivo y la política de borrado del colector. |
+| Tu colector HTTP o data lake | Tú | Depende de tu política de ingesta, transformación y almacenamiento. |
 
-## Recomendaciones operativas
+<Note>
+Confirma la retención de los otros sistemas aparte de la de Zylon. Zylon no puede garantizar la retención en los sistemas SIEM, syslog, HTTP o data lake que gestionas tú.
+</Note>
 
-- Mantenga el almacenamiento interno habilitado salvo aprobacion de seguridad, legal y operaciones.
-- Entregue logs a un SIEM o colector controlado por el cliente cuando se requiera monitoreo o retencion independiente.
-- Prefiera TLS para syslog cuando el colector lo soporte.
-- Habilite verificacion de certificados en produccion cuando exista una ruta de confianza.
-- Use filtros con cuidado para no excluir eventos necesarios para investigacion.
-- Confirme retencion downstream por separado de la retencion interna de Zylon.
-- Pruebe recuperacion y entrega despues de cambiar configuracion de logging.
+### Derecho de supresión y retención
+
+Los logs de auditoría y seguridad pueden tener identificadores de usuario, cuenta y organización, direcciones IP, preguntas, respuestas u otro contexto que puede ser un dato personal según la instalación. Borrar a una persona no implica borrar al momento todos los registros históricos de auditoría: muchos entornos regulados guardan los logs de seguridad durante un periodo definido, para conservar evidencia de fraude, abuso e incidentes.
+
+Configura la retención de los logs almacenados, los filtros de la entrega externa y la retención de tus colectores según tu base legal y tu política de minimización de datos. Si tu política exige seudonimizar o borrar antes los campos ligados a personas, hazlo en tu colector o SIEM, o comprueba cómo se comporta la versión que tienes instalada antes de elegir una retención larga.
+
+## Hora y marcadores de esquema
+
+Los registros de Backoffice tienen horas ISO, como `start_timestamp` y `end_timestamp`. Usa UTC en las investigaciones entre sistemas y mantén todos los nodos de Zylon sincronizados con NTP o una fuente de hora equivalente.
+
+Los logs entregados llevan marcadores de esquema, como `zylon.rfc5424_json.v1` y `zylon.canonical_json.v1`. Con ellos, los parsers de tu SIEM saben qué forma tiene cada uno. No implican por sí solos una política de cambios: comprueba la compatibilidad de tus parsers al actualizar.
+
+## Formas de leer los logs
+
+| Forma | Cuándo usarla | Documentación |
+| --- | --- | --- |
+| Interfaz de Backoffice | Quienes operan Zylon quieren revisar el uso de forma interactiva. Muestra los datos del endpoint `/usage`. | [Backoffice de Plataforma](/es/v2.0/operator-manual/backoffice/platform-backoffice) |
+| API de Backoffice: Logging | Personas autorizadas necesitan recuperar logs, exportarlos con scripts o integrarlos. | [Logging](/en/v2.0/developer-manual/build-with-zylon/backoffice-api/logging) (en inglés) |
+| Entrega por syslog | Tu SIEM o colector syslog debe recibir los eventos. | [Entrega por syslog](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#entrega-por-syslog) |
+| Entrega por HTTP | Tu servicio de ingesta o un proceso propio debe recibir JSON estructurado. | [Entrega por HTTP](/es/v2.0/operator-manual/configuration/features/log-delivery-storage#entrega-por-http) |
+
+## Recomendaciones
+
+- Deja encendido el almacenamiento interno, salvo que seguridad, legal y operaciones aprueben apagarlo.
+- Entrega los logs a un SIEM o colector tuyo cuando haga falta monitorización a largo plazo o una retención independiente.
+- Usa TLS en syslog si el colector lo admite, y verifica su certificado.
+- Usa los filtros con cuidado, para no dejar fuera eventos necesarios en una investigación.
+- Confirma la retención de los otros sistemas aparte de la de Zylon.
+- Prueba la recuperación y la entrega después de cambiar la configuración de los logs.

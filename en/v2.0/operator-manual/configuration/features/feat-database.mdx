@@ -1,20 +1,26 @@
 ---
 title: "Database Tool Connector"
+description: "Show the database connector in chats."
 ---
 
 <Note>**Feature in Alpha**</Note>
 
-Show database connector tool in chats.
+With this on, people can query a database from a chat. It is off by default.
 
-### Configuration
+<Tabs>
+<Tab title="Console">
 
-| Key      | Default | Values          | Description                               |
-| -------- | ------- | --------------- | ----------------------------------------- |
-| `enabled`| `false` | `true \| false` | Show database connector tool in chats     |
+Open **Configuration › Workspace & tools** and turn on **Database connector**. Then press **Apply changes**.
 
-### Example
-```yaml
-features:
-    database:
-        enabled: false
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.database.enabled=true
+zylonctl sync
 ```
+
+</Tab>
+</Tabs>
+
+If the database is in your own network, also [let Zylon reach it](/en/v2.0/operator-manual/configuration/network/private-databases). Zylon can't connect to it until you do.

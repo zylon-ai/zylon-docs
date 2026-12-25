@@ -1,96 +1,74 @@
 ---
 title: "Primeros Pasos"
-description: "Aprende los fundamentos de los presets de IA y cómo configurarlos para tu hardware"
+description: "Los modelos de IA que usa Zylon, y cómo elegir otros."
 ---
 
-## Resumen
+Un preset es un conjunto de modelos de IA pensado para una GPU: uno que responde y otro que busca en los documentos. Una instalación nueva encuentra tus GPU y elige el preset que les va bien. La mayoría de las instancias nunca necesitan otro.
 
-El motor de inferencia de IA de Zylon es el componente central que ejecuta modelos de inteligencia artificial en tu hardware. Para asegurar un rendimiento óptimo y prevenir fallos de inicio, debes configurar el sistema con el preset correcto basado en la memoria de GPU (Unidad de Procesamiento de Gráficos) disponible.
+## Ver qué modelos tienes
 
-### ¿Qué son los Presets de IA?
+<Tabs>
+<Tab title="Consola">
 
-Los presets de IA son configuraciones predefinidas que optimizan los modelos de IA y la asignación de memoria para tu configuración de hardware específica. Cada preset está cuidadosamente ajustado para:
+Abre **Zylon › AI models**. Muestra el preset, sus modelos y si están en todos los servidores. En **On each node** están las GPU de cada servidor y su espacio libre en disco.
 
-- Cargar el tamaño de modelo de IA apropiado para tu memoria GPU/RAM
-- Asignar memoria eficientemente para prevenir fallos
-- Equilibrar el rendimiento con los recursos disponibles
-- Habilitar capacidades específicas cuando sea necesario
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl models status
+```
+
+</Tab>
+</Tabs>
+
+## Elegir otro preset
 
 <Warning>
-Seleccionar un preset incorrecto impedirá que el motor de inferencia se inicie. El sistema no detecta automáticamente la capacidad de tu GPU, por lo que se requiere configuración manual.
+Los modelos se reinician cuando aplicas el cambio. Nadie puede usar el chat durante unos minutos.
 </Warning>
 
-## Entendiendo los Requisitos de Memoria GPU
+<Tabs>
+<Tab title="Consola">
 
-Tu GPU (Unidad de Procesamiento de Gráficos) tiene una cantidad específica de VRAM (Memoria de Acceso Aleatorio de Video) que determina qué modelos de IA pueden ejecutarse efectivamente. Los modelos de IA requieren memoria sustancial para operar, y los modelos más grandes con mejores capacidades necesitan más VRAM.
+<Steps>
+  <Step title="Elígelo">
+    En **Zylon › AI models**, pulsa **Change models** y elige otro **Preset**. El que mejor va a tus GPU dice "suggested". [Qué tiene cada preset](/es/v2.0/operator-manual/ai-presets/presets).
+  </Step>
+  <Step title="Mira la memoria">
+    **GPU memory**, debajo de los modelos, dice si caben en tus GPU.
+  </Step>
+  <Step title="Descarga los modelos">
+    El botón de arriba dice cuánto hay que descargar. Púlsalo y espera a que termine. Zylon sigue funcionando.
+  </Step>
+  <Step title="Aplícalo">
+    Pulsa **Apply changes** en la barra de abajo.
+  </Step>
+</Steps>
 
-### Cómo Verificar tu Memoria GPU
+</Tab>
+<Tab title="Terminal">
 
-Puedes verificar tu memoria GPU usando:
-
-- **Línea de comandos**: Ejecuta el comando `nvidia-smi`
-- **Documentación de hardware**: Consulta las especificaciones del fabricante de tu GPU
-
-La salida de `nvidia-smi` mostrará tu modelo de GPU y la capacidad total de memoria.
-
-## Guía de Inicio Rápido
-
-### Paso 1: Identifica tu Memoria GPU
-
-Ejecuta el siguiente comando para verificar tu memoria GPU disponible:
-
-```bash
-nvidia-smi
-```
-
-Busca la columna "Memory" para encontrar tu VRAM total.
-
-### Paso 2: Selecciona el Preset Apropiado
-
-Basado en tu memoria GPU, elige el preset correspondiente:
-
-| Memoria GPU | Preset a Usar  | Ejemplo de Hardware          |
-|------------|----------------|---------------------------|
-| 32GB       | `baseline-32g` | RTX 5090                  |
-| 48GB       | `baseline-48g` | RTX A6000, A40, L40       |
-| 96GB       | `baseline-96g` | A100 80GB, H100           |
-
-<Tip>
-Siempre selecciona un preset que coincida o sea menor que tu VRAM disponible.
-</Tip>
-
-### Paso 3: Configura tu Sistema
-
-Edita tu archivo de configuración de Zylon en `/etc/config/zylon-config.yaml`:
-
-```yaml
-ai:
-  preset: "baseline-48g"  # Reemplaza con tu preset seleccionado
-```
-
-### Paso 4: Aplica la Configuración
-
-Después de modificar el archivo de configuración, reinicia los servicios de Zylon para aplicar los cambios:
+Un preset solo se puede elegir en la consola. Si lo dejaste allí con "Save for later", descarga sus modelos y aplícalo con:
 
 ```bash
-# Reinicio de despliegue de Triton
-kubectl rollout restart deploy/zylon-triton
+zylonctl models download
+zylonctl sync
 ```
 
-### Paso 5: Verifica la Instalación
+</Tab>
+</Tabs>
 
-Verifica que el motor de inferencia se inició exitosamente:
+Si una descarga se corta, vuelve a empezarla: sigue donde se quedó.
 
-```bash
-# Verifica los logs para carga exitosa del modelo
- kubectl logs deploy/zylon-triton -n zylon --tail=100
-```
+## Sin internet
 
-Busca mensajes de log que indiquen inicialización exitosa del modelo.
+zylonctl no elige los modelos de una instancia sin internet. Instala los que trae la versión de Zylon, sean cuales sean tus GPU, y solo buscan en inglés.
 
-## ¿Qué sigue?
+Para usar otros, elige primero la versión y después los modelos en la consola. Pulsa el botón de descarga de arriba: dice qué archivos faltan. Tráelos con `zylonctl fetch`, como en la [instalación sin internet](/es/v2.0/operator-manual/installation/airgap).
 
-- Explora [presets disponibles](/es/v2.0/operator-manual/ai-presets/presets) para encontrar configuraciones especializadas
-- Aprende sobre [opciones de configuración](/es/v2.0/operator-manual/ai-presets/configuration) para multi-GPU y capacidades
-- Sumérgete en [personalización avanzada](/es/v2.0/operator-manual/ai-presets/advanced-customization) para modelos personalizados
-- Soluciona problemas comunes en la [guía de solución de problemas](/es/v2.0/operator-manual/ai-presets/troubleshooting)
+## Siguientes pasos
+
+- [Usar documentos en otros idiomas, varias GPU u otro servidor de inferencia](/es/v2.0/operator-manual/ai-presets/configuration)
+- [Usar tus propios modelos](/es/v2.0/operator-manual/ai-presets/advanced-customization)
+- [Resolver un problema con los modelos](/es/v2.0/operator-manual/ai-presets/troubleshooting)

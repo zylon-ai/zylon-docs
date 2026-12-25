@@ -1,103 +1,113 @@
 ---
 title: "Proxy"
+description: "Send Zylon's web requests through the proxy of your company."
 ---
 
-<Tip>
-Proxy support is available starting from Zylon 1.48 and CLI version 1.23
-</Tip>
+For networks where only a proxy reaches the internet. Zylon sends its web requests through it, for example those of web search.
 
-If your Zylon installation is running in a LAN network that requires a proxy for internet access,
-follow these steps to configure the proxy settings.
+<Warning>
+**The proxy is only for Zylon itself.** The server doesn't use it to download Kubernetes, the drivers or new versions of Zylon. If the server can't download them directly, [install it as a server without internet](/en/v2.0/operator-manual/installation/airgap).
+</Warning>
 
-<Steps>
-  <Step title="Determine your proxy type">
-    There are two types of proxies:
+## Does your proxy open HTTPS traffic?
 
-    **SSL Inspection Proxy:**
-    - Intercepts and inspects HTTPS traffic
-    - Decrypts traffic using its own SSL certificate, then re-encrypts it
-    - Allows deep packet inspection and content filtering
+Some proxies open HTTPS traffic to inspect it, and then Zylon has to trust the certificate of the proxy. To find out, run this on the server, with the address of your proxy:
 
-    **Transparent Proxy:**
-    - Forwards HTTPS traffic without inspecting it
-    - Does not modify SSL/TLS certificates
-    - Acts as a simple pass-through for encrypted connections
+```bash
+curl -vk -x http://192.0.2.20:3128 https://example.com 2>&1 | grep -i "issuer"
+```
 
-    To determine which type you have, run the following command, replacing `your-proxy-address:port` with your proxy details:
-    ```bash
-    curl -x your-proxy-address:port -v https://example.com 2>&1 | grep -A 5 "Server certificate" | grep "issuer:"
-    ```
+- It shows a public authority, such as DigiCert or Let's Encrypt: the proxy **doesn't inspect** traffic.
+- It shows your company or the proxy: the proxy **inspects** traffic. Ask your network administrator for its CA certificate, in a PEM file.
+- It shows nothing: the server doesn't get out through the proxy. Check its address, its port and whether it asks for a user.
 
-    Look at the output:
+## Set it up
 
-    - If you get an **SSL error**, you have an **SSL inspection proxy**
-    - If the command succeeds, check the `issuer` field:
-      - If the issuer is a public certificate authority (DigiCert, Let's Encrypt, etc.), 
-        you have a **transparent proxy**
-      - If the issuer is your organization's internal CA or proxy server name, 
-        you have an **SSL inspection proxy**
-  </Step>
+<Tabs>
+<Tab title="Console">
 
-  <Step title="Configure the proxy settings">
-    Edit `/etc/zylon/zylon-conf.yaml` based on your proxy type:
+1. Open **Network › Outbound access › Outbound proxy** and turn on **Send Zylon's web requests through a proxy**.
+2. Fill in **Proxy for HTTP** and **Proxy for HTTPS**, such as `http://192.0.2.20:3128`. Most proxies use the same address for both.
+3. Fill in **User name** and **Password** only if the proxy asks for them.
+4. Only if the proxy inspects traffic, give its certificate under **Proxy's CA certificate**.
+5. Press **Apply changes** in the bar at the bottom.
 
-    <Tabs>
-      <Tab title="SSL Inspection Proxy">
-        ```yaml
-        proxy:
-          enabled: true
-          httpProxy: "http://your-proxy-address:port"
-          httpsProxy: "http://your-proxy-address:port"
-          noProxy: "your,no,proxy,exceptions"
-          crt: |-
-            -----BEGIN CERTIFICATE-----
-            MIIDoTCCAomgAwIBAgIGEAHcBPNvMA0GCSqGSIb3DQEBCwUAMCgxEjAQBgNVBAMM
-            ...
-            ipRF9TO2AlABfLmTR7uN8o0Opc92
-            -----END CERTIFICATE-----
-        ```
+</Tab>
+<Tab title="Terminal">
 
-        <Tip>
-        To obtain your proxy CA certificate, you can try running:
-        ```bash
-        echo | openssl s_client -showcerts -connect your-proxy-address:port 2>/dev/null | openssl x509
-        ```
+```bash
+zylonctl networking set --http-proxy http://192.0.2.20:3128 --https-proxy http://192.0.2.20:3128
+zylonctl sync
+```
 
-        Note that this may not work with all proxy providers. If it fails, contact your network administrator 
-        for the CA certificate.
-        </Tip>
-      </Tab>
+If the proxy asks for a user, add `--proxy-username zylon`: the command asks for the password.
 
-      <Tab title="Transparent Proxy">
-        ```yaml
-        proxy:
-          enabled: true
-          httpProxy: "http://your-proxy-address:port"
-          httpsProxy: "http://your-proxy-address:port"
-          noProxy: "your,no,proxy,exceptions"
-        ```
-        <Danger>
-        Do not set the `crt` field for transparent proxies. If you require SSL inspection capabilities, you must reconfigure your proxy infrastructure for SSL inspection and then follow the instructions in the <b>SSL Inspection Proxy</b> tab above.
-        </Danger>
-      </Tab>
-    </Tabs>
-  </Step>
+Only if the proxy inspects traffic, give its certificate too:
 
-  <Step title="Apply the configuration">
-    Run the sync command to apply the changes:
-    ```bash
-    sudo zylon-cli sync
-    ```
-  </Step>
+```bash
+zylonctl networking set --proxy-certificate proxy-ca.pem
+zylonctl sync
+```
 
-  <Step title="Restart services (optional, if your cluster was already running)">
-    If the cluster was running before applying the proxy settings, restart the k0s controller and 
-    recreate the Zylon pods:
-    ```bash
-    sudo systemctl daemon-reload
-    sudo systemctl restart k0scontroller
-    # Wait a few seconds until the cluster starts again
-    kubectl delete pods -n zylon --all
-    ```
-  </Step>
-</Steps>
+</Tab>
+</Tabs>
+
+<Warning>
+**Zylon restarts when you apply it**, and can't be used for some minutes.
+
+Write the proxy as an IPv4 address with its port. With a name, Zylon may not reach it.
+</Warning>
+
+<Note>
+In a Kubernetes cluster of your own, this needs Kyverno. Install it from **Cluster › Cluster services**.
+</Note>
+
+## Addresses that don't go through the proxy
+
+What is in the cluster and in private networks (`10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`) never goes through the proxy. To add others:
+
+<Tabs>
+<Tab title="Console">
+
+On the same page, write them in **Contact directly**, separated by commas. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking set --no-proxy-hosts reports.example.com,.corp.example.com
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+Zylon also needs permission to connect to them: direct internet access, or an [allowed address](/en/v2.0/operator-manual/configuration/network/private-databases).
+
+## Allow the internet only through the proxy
+
+The proxy doesn't block the direct way out. To close it, [turn direct internet off](/en/v2.0/operator-manual/configuration/network/network-restrictions).
+
+## Check it
+
+In the console, **Test connection** at the end of the same page opens a website from inside Zylon and says what stops it. The request also has to appear in the logs of the proxy.
+
+If your network's DNS doesn't know the names of the internet, this test fails even when the proxy works. Then look only at the logs of the proxy.
+
+## Stop using it
+
+<Tabs>
+<Tab title="Console">
+
+Turn off **Send Zylon's web requests through a proxy** and press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking set --disable-proxy
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

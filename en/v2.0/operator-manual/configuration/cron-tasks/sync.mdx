@@ -1,26 +1,11 @@
 ---
 title: "Sync"
-description: "Configure the scheduled integration sync task"
+description: "Keep the content of your integrations up to date, every day by itself."
 ---
 
-The sync task keeps integration-backed knowledge base content up to date by checking connected external sources and updating the synced content in Zylon when source content is added, changed, or removed.
+This task looks at the sources that you connected, such as [SharePoint](/en/v2.0/operator-manual/knowledge-base/sharepoint), [Confluence](/en/v2.0/operator-manual/knowledge-base/confluence), [File System](/en/v2.0/operator-manual/knowledge-base/file-system) or [Claromentis](/en/v2.0/operator-manual/knowledge-base/claromentis). It brings what is new or changed to Zylon, and removes what is no longer there. It is off until you turn it on.
 
-Use this task when you want content from [SharePoint](/en/v2.0/operator-manual/knowledge-base/sharepoint), [Confluence](/en/v2.0/operator-manual/knowledge-base/confluence), [File System](/en/v2.0/operator-manual/knowledge-base/file-system), [Claromentis](/en/v2.0/operator-manual/knowledge-base/claromentis), or other supported integrations to stay fresh without manual resyncs.
-
-## Default configuration
-
-By default, scheduled integration sync is disabled. When enabled, the default schedule is daily at `01:00`. If `timezone` is not set, Zylon uses the server machine's default timezone.
-
-```yaml
-integration:
-  sync:
-    enabled: false
-    cron: "0 1 * * *"
-```
-
-## Configuration example
-
-Edit `/etc/zylon/zylon-conf.yaml`, then apply the change with `sudo zylon-cli sync`.
+It has no switch of its own, so it goes in a values file:
 
 ```yaml
 integration:
@@ -30,55 +15,56 @@ integration:
     timezone: "Europe/Madrid"
 ```
 
-`enabled` turns the scheduled sync on or off. `cron` defines when it runs, and `timezone` optionally defines which timezone is used to interpret that cron expression. If `timezone` is omitted, the server machine's default timezone is used.
+<Tabs>
+<Tab title="Console">
 
-<Tip>
-  We suggest setting an [IANA timezone](#timezone-values) that matches your company's timezone.
-</Tip>
+1. Open **Configuration › Advanced** and, under **Values files**, press **Add values file**.
+2. Give it a name, such as `integration-sync`, and paste the text.
+3. Press **Apply changes** in the bar at the bottom.
 
-## Accepted cron and timezone values
+</Tab>
+<Tab title="Terminal">
 
-### Cron values
+Save the text as `integration-sync.yaml`:
 
-Cron schedules use a 5-part format:
+```bash
+zylonctl config advanced add integration-sync --file integration-sync.yaml
+zylonctl sync
+```
+
+To change it later, edit the file:
+
+```bash
+zylonctl config advanced update integration-sync --file integration-sync.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## When it runs
+
+`cron` has five parts, each a number or `*`:
 
 ```text
 minute hour day-of-month month day-of-week
 ```
 
-Use values in these ranges:
+| Schedule | It runs |
+|---|---|
+| `0 1 * * *` | Every day at 01:00 |
+| `30 2 * * 1` | Every Monday at 02:30 |
 
-| Field | Accepted values |
-| --- | --- |
-| Minute | `0-59` or `*` |
-| Hour | `0-23` or `*` |
-| Day of month | `1-31` or `*` |
-| Month | `1-12` or `*` |
-| Day of week | `0-6` or `*` |
+The day of the week goes from `0`, Sunday, to `6`, Saturday. Choose an hour when few people work.
 
-Examples:
+`timezone` is a name such as `Europe/Madrid`, `America/New_York` or `UTC`. Here is the [list of names](https://datetime.app/iana-timezones).
 
-- `0 3 * * *` runs every day at 03:00
-- `30 2 * * 1` runs every Monday at 02:30
+It can run once a day at most. To run it more often, add `minimumIntervalMinutes` under `sync` with the minutes between two runs, such as `60`. If you don't, it doesn't run at all.
 
-### Timezone values
+## If something can't be synced
 
-`integration.sync.timezone` is optional. If it is not set, the sync cron runs in the server machine's default timezone.
+The task goes on with the rest and tries it again the next time. What happened is in the logs:
 
-When you set `integration.sync.timezone`, use a valid IANA timezone identifier. Common examples include:
-
-- `UTC`
-- `Europe/Madrid`
-- `America/New_York`
-- `America/Los_Angeles`
-- `Asia/Tokyo`
-- `Pacific/Auckland`
-- `Africa/Johannesburg`
-
-For a practical list of IANA timezone identifiers, see [IANA Time Zones](https://datetime.app/iana-timezones).
-
-## Execution and failure handling
-
-A scheduled sync run checks active integration content and may call external APIs, download content, create or remove synced knowledge base content, trigger ingestion, and emit sync completion messages.
-
-If one sync target fails, the error is logged and the task continues with other targets. The next scheduled run tries again.
+```bash
+zylonctl logs backend
+```

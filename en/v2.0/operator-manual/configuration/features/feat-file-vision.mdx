@@ -1,47 +1,33 @@
 ---
 title: "Vision File Processing"
+description: "Read the charts and images inside files, not only their text."
 ---
 
-<Info>
-**Available from version 1.56**
-</Info>
 <Note>**Feature in Alpha**</Note>
-<Note>**This feature requires a model with vision capabilities. See [AI Presets](/en/v2.0/operator-manual/ai-presets/presets).**</Note>
 
-Enable vision-based file processing for documents and slides.
+Zylon reads only the text of a file by default. With this on, it also reads its charts, diagrams and images. Turn it on if your documents say important things in pictures.
 
-### Modes
-
-| Mode   | Description |
-| ------ | ----------- |
-| `none` | Disables vision processing. Files are processed using text extraction only. |
-| `lite` | Combines text and visual extraction to improve understanding of structure, images, charts, and diagrams. Designed to balance quality and efficiency. |
-
-### Configuration
-
-| Key                             | Default | Values           | Description                                       |
-| ------------------------------- | ------- | ---------------- | ------------------------------------------------- |
-| `features.transformation.pptx.vision.mode`    | `none`  | `none \| lite` | Controls vision processing mode for PPTX files (`.pptx`).   |
-| `features.transformation.docling.vision.mode` | `none`  | `none \| lite` | Controls vision processing mode for Docling-processed files (`.pdf`, `.docx`, `.xlsx`). |
-
-### Recommendations
-
-- Use `lite` when documents include important charts, diagrams, or images.
-- Use `lite` for PPTX files when slide structure and chart interpretation matter.
+It needs a [model with vision](/en/v2.0/operator-manual/ai-presets/presets).
 
 <Warning>
-Enabling `lite` increases resource consumption and document processing time.
+Processing a file takes longer and uses more of the server.
 </Warning>
 
-### Example
+<Tabs>
+<Tab title="Console">
 
-```yaml
-features:
-    transformation:
-        pptx:
-            vision:
-                mode: lite
-        docling:
-            vision:
-                mode: lite
+Open **Configuration › Search & documents**. Under **Document processing**, choose **Read text, charts and images** in **Charts and images in PDF, Word and Excel**, in **Charts and images in PowerPoint**, or in both. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.transformation.docling.vision.mode=lite
+zylonctl config set features.transformation.pptx.vision.mode=lite
+zylonctl sync
 ```
+
+The first one is for PDF, Word and Excel, the second one for PowerPoint. `lite` reads text, charts and images. `none` reads only the text.
+
+</Tab>
+</Tabs>

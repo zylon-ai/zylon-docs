@@ -1,33 +1,23 @@
 ---
 title: "Dashboard externo de Grafana"
+description: "Nuestro panel de los modelos de IA y la GPU, en un Grafana tuyo."
 ---
 
-Esta página es para equipos que usan su propia instancia de Grafana.
+Si ya tienes un Grafana, puedes importar en él nuestro panel de los modelos de IA. Muestra si funcionan bien, cuánto tardan en responder y qué los frena.
 
-Zylon proporciona un dashboard de referencia para métricas de plataforma de Triton y vLLM, pero importarlo es una tarea separada en Grafana. No es necesario para activar la observabilidad en Zylon.
-
-Úsalo cuando quieras un dashboard externo de Grafana para:
-
-- salud del servicio
-- rendimiento y errores
-- análisis de latencia
-- cuellos de botella del scheduler y de GPU
+<Note>
+El Grafana que instala zylonctl, en **Troubleshoot › Grafana**, ya lo tiene. Para ese no necesitas esta página.
+</Note>
 
 ## Qué necesitas antes
 
-Antes de que este dashboard sea útil, necesitas:
-
-- métricas de plataforma activadas en Zylon
-- un backend de métricas compatible con Prometheus que ya contenga métricas de Zylon
-- una instancia de Grafana con un datasource de Prometheus conectado a ese backend
-
-Consulta [Métricas de plataforma](/es/v2.0/operator-manual/configuration/observability/platform-metrics) y [Destinos de métricas](/es/v2.0/operator-manual/configuration/observability/destinations).
+- Las [métricas de plataforma](/es/v2.0/operator-manual/configuration/observability/platform-metrics) activadas en Zylon
+- Un Prometheus, o algo que funcione igual, que [reciba las métricas de Zylon](/es/v2.0/operator-manual/configuration/observability/destinations)
+- Ese Prometheus como fuente de datos en tu Grafana
 
 ## Importar el dashboard
 
-Descarga [grafana-dashboard.json](https://raw.githubusercontent.com/zylon-ai/zylon-docs/main/snippets/grafana-dashboard.json) e impórtalo en tu instancia de Grafana mediante **Dashboards → Nuevo → Importar**.
-
-Para el flujo de importación en Grafana, consulta la [documentación de importación de dashboards de Grafana](https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/import-dashboards/).
+Descarga [grafana-dashboard.json](https://raw.githubusercontent.com/zylon-ai/zylon-docs/main/snippets/grafana-dashboard.json). En Grafana, elige **Dashboards > New > Import** y dale el fichero. Mira la [guía de Grafana](https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/import-dashboards/).
 
 ## Qué muestra el dashboard
 

@@ -1,72 +1,80 @@
 ---
 title: "All Features"
+description: "What you can turn on and off in Zylon."
 ---
 
-Zylon supports feature toggling, allowing you to enable or disable certain features on demand. Most of these settings are managed through the `features` field in your configuration file, while some user-facing capabilities have their own dedicated configuration keys.
+Each feature is a setting of zylonctl. In the console, they are in three pages:
 
-Each feature can define its own set of keys to control behavior.
+- **Configuration › Workspace & tools**: the tools of the chats, signing in again, and quotas.
+- **Configuration › Search & documents**: the search, the files and the images.
+- **Configuration › Audit & metrics**: the logs, Activity explorer and the metrics.
 
-```yaml
-features:
-  activityRegistry:
-    enabled: false
-  audit:
-    enabled: true
-  database:
-    enabled: true
-  mcp:
-    enabled: true
-  quotas:
-    enabled: false
-  systemMonitor:
-    enabled: false
-  webExtract:
-    enabled: false
-  webSearch:
-    enabled: false
-  multimodal:
-    enabled: false
+In the terminal, `zylonctl config fields` finds a setting by words, and says its value now and its default:
+
+```bash
+zylonctl config fields web search
 ```
 
-<Tip>
- Remember to run `sudo zylon-cli sync` after updating the configuration file for the changes to take place.
-</Tip>
+A change works after you apply it: see [how to change a setting](/en/v2.0/operator-manual/configuration/overview#change-a-setting).
+
+## Tools in chats
+
+<CardGroup cols={2}>
+  <Card title="Web Search" icon="globe" href="/en/v2.0/operator-manual/configuration/features/feat-websearch">
+    <Badge color="orange" size="xs">Alpha</Badge> Let the assistant search the internet
+  </Card>
+  <Card title="Web Extract" icon="file-code" href="/en/v2.0/operator-manual/configuration/features/feat-webextract">
+    <Badge color="orange" size="xs">Alpha</Badge> Let the assistant read web pages
+  </Card>
+  <Card title="Code Execution" icon="terminal" href="/en/v2.0/operator-manual/configuration/features/feat-code-execution">
+    <Badge color="orange" size="xs">Beta</Badge> Let the assistant run code and make files
+  </Card>
+  <Card title="Database tool connector" icon="database" href="/en/v2.0/operator-manual/configuration/features/feat-database">
+    <Badge color="orange" size="xs">Alpha</Badge> Show the database connector in chats
+  </Card>
+  <Card title="MCP tool connector" icon="plug" href="/en/v2.0/operator-manual/configuration/features/feat-mcp">
+    <Badge color="orange" size="xs">Alpha</Badge> Show the MCP connector in chats
+  </Card>
+</CardGroup>
+
+## Files and images
+
+<CardGroup cols={2}>
+  <Card title="Multimodality Capabilities" icon="image" href="/en/v2.0/operator-manual/configuration/features/feat-multimodal">
+    <Badge color="orange" size="xs">Alpha</Badge> Read the images that people add to chats
+  </Card>
+  <Card title="Vision file processing" icon="image" href="/en/v2.0/operator-manual/configuration/features/feat-file-vision">
+    <Badge color="orange" size="xs">Alpha</Badge> Read the charts and images inside files
+  </Card>
+  <Card title="Workspace customization" icon="chalkboard-user" href="/en/v2.0/operator-manual/configuration/features/feat-project-custom-instructions">
+    The largest upload, and the longest project instructions
+  </Card>
+</CardGroup>
+
+## Sign-in and limits
+
+<CardGroup cols={2}>
+  <Card title="Authentication Freshness" icon="user-lock" href="/en/v2.0/operator-manual/configuration/features/authentication-freshness">
+    Ask people to sign in again before a sensitive action
+  </Card>
+  <Card title="Quotas and rate limits" icon="gauge" href="/en/v2.0/operator-manual/configuration/features/feat-quotas">
+    <Badge color="orange" size="xs">Beta</Badge> Limits of requests and tokens
+  </Card>
+</CardGroup>
+
+## Logs and metrics
 
 <CardGroup cols={2}>
   <Card title="Audit log" icon="list" href="/en/v2.0/operator-manual/configuration/features/feat-audit">
-    Configure gateway chat request-message and response capture
+    Whether the logs keep the text of chats
   </Card>
   <Card title="Activity Tracker" icon="magnifying-glass-chart" href="/en/v2.0/operator-manual/configuration/features/feat-activity-tracker">
-    Enable request inspection in Backoffice and the shortcut from Workspace chat.
+    Look at single chat requests in Backoffice
   </Card>
   <Card title="Log Delivery and Storage" icon="truck" href="/en/v2.0/operator-manual/configuration/features/log-delivery-storage">
-    Configure internal log storage, syslog delivery, and HTTP delivery.
-  </Card>
-  <Card title="Workspace customization" icon="chalkboard-user" href="/en/v2.0/operator-manual/configuration/features/feat-project-custom-instructions">
-    Configure document size limits and project instruction limits.
-  </Card>
-  <Card title="Web Extract" icon="file-code" href="/en/v2.0/operator-manual/configuration/features/feat-webextract">
-    Extract and parse content from web pages.
-  </Card>
-  <Card title="Database tool connector" icon="database" href="/en/v2.0/operator-manual/configuration/features/feat-database">
-    <Badge color="orange" size="xs">Alpha</Badge> Show database connector tool in chats.
-  </Card>
-  <Card title="MCP tool connector" icon="plug" href="/en/v2.0/operator-manual/configuration/features/feat-mcp">
-    <Badge color="orange" size="xs">Alpha</Badge> Show MCP connector tool in chats.
-  </Card>
-  <Card title="Quotas and rate limits" icon="gauge" href="/en/v2.0/operator-manual/configuration/features/feat-quotas">
-    <Badge color="orange" size="xs">Beta</Badge> Configure request and token limits for accounts and gateways.
+    Keep the logs, and send them to your collector
   </Card>
   <Card title="System Monitor" icon="gauge-high" href="/en/v2.0/operator-manual/configuration/features/feat-system-monitor">
-    Show live host-resource and model-serving metrics in Backoffice.
-  </Card>
-  <Card title="Vision file processing" icon="image" href="/en/v2.0/operator-manual/configuration/features/feat-file-vision">
-    <Badge color="orange" size="xs">Alpha</Badge> Configure vision processing for PPTX and Docling files.
-  </Card>
-  <Card title="Web Search" icon="globe" href="/en/v2.0/operator-manual/configuration/features/feat-websearch">
-    <Badge color="orange" size="xs">Alpha</Badge> Enable web search capabilities in chats.
-  </Card>
-  <Card title="Multimodality Capabilities" icon="globe" href="/en/v2.0/operator-manual/configuration/features/feat-multimodal">
-    <Badge color="orange" size="xs">Alpha</Badge> Enable image support in chats.
+    Live metrics of the server and the models in Backoffice
   </Card>
 </CardGroup>

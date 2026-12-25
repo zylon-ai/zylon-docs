@@ -1,39 +1,62 @@
 ---
 title: "Restricciones de red"
-description: "Configura el acceso de los servicios de Zylon a Internet de forma directa, mediante un proxy o sin acceso."
+description: "Elige si los servicios de Zylon salen a internet directamente, por un proxy o de ninguna manera."
 ---
 
-Zylon 1.59 activa por defecto las políticas de red de Kubernetes. Estas limitan las conexiones entre servicios y bloquean el acceso directo a redes privadas salvo que una regla lo permita. El complemento de red del clúster debe aplicar las políticas NetworkPolicy de Kubernetes.
+Los servicios de Zylon solo hacen las conexiones que necesitan. Pueden usar internet, y nada de tu propia red hasta que [lo permitas](/es/v2.0/operator-manual/configuration/network/private-databases).
 
-## Elegir cómo acceden los servicios a Internet
+Dos interruptores deciden cómo salen a internet:
 
-Configura estas opciones en `/etc/zylon/zylon-conf.yaml`. Se aplican a los servicios que tienen permiso para realizar solicitudes salientes.
+| Quieres | Allow direct internet access | Send Zylon's web requests through a proxy |
+|---|---|---|
+| Internet directo, como viene | Encendido | Apagado |
+| Solo por un proxy | Apagado | Encendido |
+| Un proxy y también acceso directo | Encendido | Encendido |
+| Sin internet | Apagado | Apagado |
 
-| Acceso | `networkPolicy.internetEnabled` | `proxy.enabled` |
-| --- | --- | --- |
-| Acceso directo a Internet (por defecto) | `true` | `false` |
-| Proxy con acceso directo permitido | `true` | `true` |
-| Acceso a Internet solo a través del proxy | `false` | `true` |
-| Sin acceso general a Internet | `false` | `false` |
+Las direcciones de tu red que hayas permitido siguen funcionando en los cuatro casos.
 
-Las reglas de [acceso a la red privada](/es/v2.0/operator-manual/configuration/network/private-databases) autorizadas explícitamente siguen disponibles en los cuatro casos.
+## Cerrar el internet directo
 
-## Exigir el uso del proxy para acceder a Internet
+Si Zylon tiene que salir por un proxy, [configúralo](/es/v2.0/operator-manual/configuration/network/proxy) antes.
 
-Sustituye la dirección y el puerto del ejemplo por la dirección IPv4 y el puerto TCP de tu proxy. El nombre de host por sí solo no permite crear una excepción de red para un proxy privado.
+<Tabs>
+<Tab title="Consola">
 
-```yaml
-proxy:
-  enabled: true
-  httpProxy: "http://10.0.100.167:3128"
-  httpsProxy: "http://10.0.100.167:3128"
-networkPolicy:
-  enabled: true
-  internetEnabled: false
+Abre **Network › Outbound access › Connections** y apaga **Allow direct internet access**. Después pulsa **Apply changes** en la barra de abajo.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking set --internet-enabled false
+zylonctl sync
 ```
 
-Consulta [Proxy](/es/v2.0/operator-manual/configuration/network/proxy) para configurar la inspección TLS. Si un servicio usa una CA privada, consulta [Certificados de CA de confianza](/es/v2.0/operator-manual/configuration/network/trusted-cas).
+</Tab>
+</Tabs>
 
-## Verificar el acceso
+Tampoco se llega ya a una base de datos o a un servidor MCP públicos. Permite su dirección como si estuviera en tu propia red.
 
-Ejecuta `sudo zylon-cli sync`. Genera una solicitud desde una integración que use Internet y comprueba que aparece en los registros del proxy. Si se agota el tiempo de espera, revisa la IP y el puerto del proxy y comprueba que `proxy.noProxy` no excluya el destino.
+## Comprobarlo
+
+<Tabs>
+<Tab title="Consola">
+
+En la misma página, **Test connection** abre un sitio web desde dentro de Zylon y dice qué lo impide. **What each service can connect to** muestra lo que está permitido.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking show
+```
+
+</Tab>
+</Tabs>
+
+<Note>
+Estas reglas son para los servicios de Zylon. Para cortar internet en todo el servidor, mira [Airgap tu servidor](/es/v2.0/operator-manual/instance-hardening/airgap-your-server).
+
+Si Zylon está en un clúster de Kubernetes tuyo, su plugin de red tiene que aplicar las políticas de red. Si no lo hace, estas reglas no tienen efecto.
+</Note>

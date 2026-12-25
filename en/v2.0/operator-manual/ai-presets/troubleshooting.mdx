@@ -1,129 +1,65 @@
 ---
 title: "Troubleshooting"
-description: "Diagnose and resolve issues with AI presets and custom configurations"
+description: "When the AI models don't start, or the chat doesn't answer."
 ---
 
-## Common Issues
+## The models don't start
 
-### Engine Fails to Start with Memory Error
+After a change, they need some minutes to load. If the chat still doesn't answer, look at what is wrong:
 
-**Solutions:**
+<Tabs>
+<Tab title="Console">
 
-1. **Verify your actual GPU memory**
-   ```bash
-   nvidia-smi
-   ```
+Open **Zylon › AI models**. Its first line says if a model is missing, and **GPU memory** says if one doesn't fit. **Overview** has the problems of the drivers and the servers.
 
-2. **Try the next lower preset**
-   ```yaml
-   # If using baseline-32g, try baseline-48g instead
-   ai:
-     preset: "baseline-48g"
-   ```
-
-3. **Remove optional capabilities to reduce memory usage**
-   ```yaml
-   # Remove capabilities
-   ai:
-     preset: "baseline-48g"  # Instead of "baseline-48g,capabilities.multilingual"
-   ```
-
-4. **Check for other applications using GPU memory**
-
-5. **Reboot the machine**
-
-### Poor Performance or Slow Responses
-
-**Solutions:**
-
-1. **Ensure you're using the correct preset for your hardware**
-
-2. **Consider decreasing to a lower-tier preset**
-
-3. **Communicate with Zylon engineers to understand what is happening**
-
-### Pod in Failed or CrashLoopBackOff State
-
-If the Triton or inference pods are stuck in a failed state:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-# Restart the deployment
-kubectl rollout restart deploy/zylon-triton -n zylon
+zylonctl status drivers models workloads
+zylonctl logs models
+zylonctl logs models --previous
 ```
 
-This forces Kubernetes to recreate the pods with a fresh state.
+`--previous` shows what the models said before they last restarted, which is where the error is if they keep restarting.
 
----
+</Tab>
+</Tabs>
 
-## Advanced Issues
+| What you see | What to do |
+|---|---|
+| A model is missing | `zylonctl models download`, and then `zylonctl restart models assistant` |
+| `CUDA out of memory`, or a model that doesn't fit | Choose a smaller [preset](/en/v2.0/operator-manual/ai-presets/presets), or lower the [context window](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs) |
+| There is no GPU, or its driver fails | `zylonctl drivers status`, and [NVIDIA drivers](/en/v2.0/operator-manual/troubleshooting/nvidia-drivers) |
+| More GPUs are chosen than the server has | Lower [GPUs to use](/en/v2.0/operator-manual/ai-presets/configuration#several-gpus) |
+| `Shared memory allocation failed` | Give the models more [shared memory](/en/v2.0/operator-manual/ai-presets/configuration#shared-memory) |
+| `Unknown prompt_style` in `zylonctl logs assistant` | Choose one of the styles that the console lists under **Prompt style** |
+| Triton doesn't know a model of your own | It is newer than this version of Zylon supports. Use one that comes from a model in **Runs as** |
 
-Issues specific to custom model configurations and multi-model setups.
+## Something else uses the GPU
 
-### Startup Failures
+The GPUs have to be only for Zylon. Run this on the server to see which programs use them:
 
-#### Triton Inference Server Fails to Start
+```bash
+nvidia-smi
+```
 
-**Solutions:**
+The ones of Zylon are `tritonserver` and `VLLM::EngineCore`. Stop the others.
 
-1. **Check the Triton logs to identify which specific model is causing the failure**
-   ```bash
-   kubectl logs deploy/zylon-triton -n zylon --tail=200
-   ```
+## The models are stuck
 
-2. **Verify memory allocation for the problematic model** - adjust `gpuMemoryUtilization` if needed
+Restart them. Nobody can chat for a few minutes.
 
-3. **If you've reduced memory allocation too much, reduce the `contextWindow` parameter for that model**
+```bash
+zylonctl restart models assistant
+```
 
-4. **Use `nvidia-smi` to check actual GPU memory usage and availability**
-   ```bash
-   nvidia-smi
-   ```
+## Go back
 
-#### Unsupported Model Version
+If it stopped working after you changed the models, choose the suggested [preset](/en/v2.0/operator-manual/ai-presets/getting-started#choose-another-preset) again and apply it.
 
-**Symptom**: Triton fails to load a model even though the model family is supported.
+## Answers are slow
 
-**Cause**: VLLM (the inference backend) may not support the specific version of your model yet. For example:
-- Mistral Small 3 (2501) is supported
-- Mistral Small 3 (2509) might not be supported yet
+See [AI inference performance](/en/v2.0/operator-manual/troubleshooting/ai).
 
-**Solutions:**
-
-1. **Check the supported model version** in the documentation
-
-2. **Try an earlier version** of the same model family if available
-
-3. **Check Zylon release notes** for supported model versions
-
-4. **Contact Zylon engineers** to confirm model compatibility
-
-### Memory Errors
-
-#### Engine Fails to Start with "Out of Memory" Error
-
-**Solutions:**
-
-1. **Verify total `gpuMemoryUtilization` does not exceed 0.95**
-   ```yaml
-   # Calculate total across all models
-   ai:
-     config:
-       models:
-         - id: llm
-           gpuMemoryUtilization: 0.60
-         - id: llmvision
-           gpuMemoryUtilization: 0.25
-         - id: embed
-           gpuMemoryUtilization: 0.10
-   # Total: 0.95 ✓
-   ```
-
-2. **Reduce allocation for one or more models based on the crash logs**
-   ```bash
-   kubectl logs deploy/zylon-triton -n zylon
-   ```
-
-3. **Check actual GPU memory with `nvidia-smi`** during startup
-   ```bash
-   watch -n 1 nvidia-smi
-   ```
+If none of this helps, [send a file to Zylon support](/en/v2.0/operator-manual/troubleshooting/logs-and-support-file).

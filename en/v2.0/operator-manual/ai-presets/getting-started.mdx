@@ -1,96 +1,74 @@
 ---
 title: "Getting Started"
-description: "Learn the fundamentals of AI presets and how to configure them for your hardware"
+description: "The AI models that Zylon runs, and how to choose others."
 ---
 
-## Overview
+A preset is a set of AI models sized for a GPU: one that answers, and one that searches the documents. A new installation finds your GPUs and chooses the preset that fits them. Most instances never need another one.
 
-The Zylon AI inferencing engine is the core component that runs artificial intelligence models on your hardware. To ensure optimal performance and prevent startup failures, you must configure the system with the correct preset based on your available GPU (Graphics Processing Unit) memory.
+## See which models you have
 
-### What are AI Presets?
+<Tabs>
+<Tab title="Console">
 
-AI presets are pre-configured settings that optimize the AI models and memory allocation for your specific hardware setup. Each preset is carefully tuned to:
+Open **Zylon › AI models**. It shows the preset, its models and whether they are on every server. **On each node** has the GPUs of each server and its free disk space.
 
-- Load the appropriate AI model size for your GPU/RAM memory
-- Allocate memory efficiently to prevent crashes
-- Balance performance with available resources
-- Enable specific capabilities when needed
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl models status
+```
+
+</Tab>
+</Tabs>
+
+## Choose another preset
 
 <Warning>
-Selecting an incorrect preset will prevent the inference engine from starting. The system does not automatically detect your GPU capacity, so manual configuration is required.
+The models restart when you apply the change. Nobody can chat for a few minutes.
 </Warning>
 
-## Understanding GPU Memory Requirements
+<Tabs>
+<Tab title="Console">
 
-Your GPU (Graphics Processing Unit) has a specific amount of VRAM (Video Random Access Memory) that determines which AI models can run effectively. AI models require substantial memory to operate, and larger models with better capabilities need more VRAM.
+<Steps>
+  <Step title="Choose it">
+    On **Zylon › AI models**, press **Change models** and choose another **Preset**. The one that fits your GPUs best says "suggested". [What each preset has](/en/v2.0/operator-manual/ai-presets/presets).
+  </Step>
+  <Step title="Look at the memory">
+    **GPU memory**, under the models, says whether they fit in your GPUs.
+  </Step>
+  <Step title="Download the models">
+    The button at the top says how much there is to download. Press it and wait until it ends. Zylon keeps working.
+  </Step>
+  <Step title="Apply it">
+    Press **Apply changes** in the bar at the bottom.
+  </Step>
+</Steps>
 
-### How to Check Your GPU Memory
+</Tab>
+<Tab title="Terminal">
 
-You can verify your GPU memory using:
-
-- **Command line**: Run `nvidia-smi` command
-- **Hardware documentation**: Refer to your GPU manufacturer specifications
-
-The output of `nvidia-smi` will show your GPU model and total memory capacity.
-
-## Quick Start Guide
-
-### Step 1: Identify Your GPU Memory
-
-Run the following command to check your available GPU memory:
-
-```bash
-nvidia-smi
-```
-
-Look for the "Memory" column to find your total VRAM.
-
-### Step 2: Select the Appropriate Preset
-
-Based on your GPU memory, choose the matching preset:
-
-| GPU Memory | Preset to Use  | Example Hardware          |
-|------------|----------------|---------------------------|
-| 32GB       | `baseline-32g` | RTX 5090                  |
-| 48GB       | `baseline-48g` | RTX A6000, A40, L40       |
-| 96GB       | `baseline-96g` | A100 80GB, H100           |
-
-<Tip>
-Always select a preset that matches or is lower than your available VRAM.
-</Tip>
-
-### Step 3: Configure Your System
-
-Edit your Zylon configuration file at `/etc/config/zylon-config.yaml`:
-
-```yaml
-ai:
-  preset: "baseline-48g"  # Replace with your selected preset
-```
-
-### Step 4: Apply Configuration
-
-After modifying the configuration file, restart the Zylon services to apply changes:
+A preset can only be chosen in the console. If you left it there with "Save for later", download its models and apply it with:
 
 ```bash
-# Rollout restart of Triton
-kubectl rollout restart deploy/zylon-triton
+zylonctl models download
+zylonctl sync
 ```
 
-### Step 5: Verify Installation
+</Tab>
+</Tabs>
 
-Check that the inference engine started successfully:
+If a download is cut off, start it again: it goes on from there.
 
-```bash
-# Check logs for successful model loading
- kubectl logs deploy/zylon-triton -n zylon --tail=100
-```
+## Without internet
 
-Look for log messages indicating successful model initialization.
+zylonctl doesn't choose the models of an instance without internet. It installs the default ones of the Zylon version, whatever your GPUs are, and they search only in English.
 
-## What's Next?
+To use others, choose the version first, and then the models in the console. Press the download button at the top: it says which files are missing. Bring them with `zylonctl fetch`, as in the [installation without internet](/en/v2.0/operator-manual/installation/airgap).
 
-- Explore [available presets](/en/v2.0/operator-manual/ai-presets/presets) to find specialized configurations
-- Learn about [configuration options](/en/v2.0/operator-manual/ai-presets/configuration) for multi-GPU and capabilities
-- Dive into [advanced customization](/en/v2.0/operator-manual/ai-presets/advanced-customization) for custom models
-- Troubleshoot common issues in the [troubleshooting guide](/en/v2.0/operator-manual/ai-presets/troubleshooting)
+## Next steps
+
+- [Use documents in other languages, several GPUs or another inference server](/en/v2.0/operator-manual/ai-presets/configuration)
+- [Use your own models](/en/v2.0/operator-manual/ai-presets/advanced-customization)
+- [Solve a problem with the models](/en/v2.0/operator-manual/ai-presets/troubleshooting)

@@ -1,20 +1,26 @@
 ---
 title: "Conector de Herramienta de Base de Datos"
+description: "Muestra el conector de bases de datos en los chats."
 ---
 
 <Note>**Característica en Alpha**</Note>
 
-Muestra la herramienta conectora de base de datos en los chats.
+Con esto encendido, la gente puede consultar una base de datos desde un chat. Por defecto está apagado.
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave      | Por Defecto | Valores          | Descripción                               |
-| -------- | ------- | --------------- | ----------------------------------------- |
-| `enabled`| `false` | `true \| false` | Muestra la herramienta conectora de base de datos en los chats     |
+Abre **Configuration › Workspace & tools** y enciende **Database connector**. Después pulsa **Apply changes**.
 
-### Ejemplo
-```yaml
-features:
-    database:
-        enabled: false
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.database.enabled=true
+zylonctl sync
 ```
+
+</Tab>
+</Tabs>
+
+Si la base de datos está en tu propia red, [deja también que Zylon llegue a ella](/es/v2.0/operator-manual/configuration/network/private-databases). Hasta entonces no puede conectarse.

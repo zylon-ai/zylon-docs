@@ -1,153 +1,75 @@
 ---
 title: "AI Presets Reference"
-description: "Complete reference of available AI presets including base, alternative, experimental, and deprecated configurations"
+description: "Which models each preset has, and the GPU memory it needs."
 ---
 
-Set the AI preset in your Zylon configuration file using the `ai.preset` property.
+These are the presets under **Zylon › AI models**, with the names that the console shows. To change yours, see [Choose another preset](/en/v2.0/operator-manual/ai-presets/getting-started#choose-another-preset).
 
-## Base Presets
+The GPU memory is that of all the GPUs of a server together. zylonctl chooses the largest base preset that fits.
 
-Base presets provide standard configurations optimized for general-purpose AI workloads.
+## Base presets
 
-| Preset         | Required GPU Memory | Compatible Hardware Examples  | Models                                                      |
-|----------------|---------------------|-------------------------------|-------------------------------------------------------------|
-| `baseline-32g` | 32GB                | RTX 5090                      | cyankiwi/qwen3.5-9b-awq-4bit, mixedbread-ai/mxbai-embed-large-v1      |
-| `baseline-48g` | 48GB                | RTX A6000, A40, L40, L40s     | txn545/qwen3.5-35b-a3b-nvfp4, mixedbread-ai/mxbai-embed-large-v1      |
-| `baseline-96g` | 96GB                | A100 80GB, H100, A6000 (dual) | nvidia/Qwen3.8-27B-NVFP4, mixedbread-ai/mxbai-embed-large-v1      |
+| Preset | GPU memory | Model that answers | Context | Weights |
+|---|---|---|---|---|
+| Baseline, 24 GB | 24 GB | Qwen3.5 9B | 56k tokens | awq |
+| Baseline, 32 GB | 32 GB | Qwen3.5 9B | 56k tokens | awq |
+| Baseline, 48 GB | 48 GB | Qwen3.5 35B-A3B | 128k tokens | nvfp4 |
+| Baseline, 96 GB | 96 GB | Qwen3.8 27B | 256k tokens | nvfp4 or awq |
+| DGX Spark | DGX Spark only | Qwen3.6 35B-A3B | 256k tokens | nvfp4 |
 
-### Configuration Example
+The ones for 24 GB and for DGX Spark answer 4 requests at once. The others answer 8. All of them read images.
 
-```yaml
-ai:
-  preset: "baseline-48g"  # For a system with L40s (48GB)
-```
+They search the documents with `mxbai-embed-large`, which is for English. For other languages, turn on [Multilingual](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages).
 
-<Tip>
-Choose the preset that matches your GPU memory capacity. Always select a preset that matches or is lower than your available VRAM.
-</Tip>
+<Note>
+A GPU with 80 GB, such as an A100 or some H100, gets the preset for 48 GB. You can choose one for 96 GB yourself: look at **GPU memory** on the page before you apply it.
+</Note>
 
-## Alternative Presets
+### Weights
 
-Zylon provides alternative presets that offer specialized configurations by trading certain capabilities for others. These are optional and should only be used when you have specific requirements that differ from the standard presets.
+nvfp4 is made for NVIDIA's Blackwell GPUs, such as RTX PRO 6000, RTX 5090 and DGX Spark. The other formats run on any recent NVIDIA GPU. When a preset has both, zylonctl takes the one for your GPU, and **Weights format** changes it. The preset for 48 GB only has nvfp4, so any GPU of that size gets it.
 
-### Throughput-Optimized Alternative
+## Alternative presets
 
-This preset uses a smaller, lighter model that generates tokens significantly faster. While it may not match the standard model in quality and reasoning depth, it delivers noticeably faster responses in return.
+| Preset | GPU memory | Model that answers | Context | Weights | Choose it for |
+|---|---|---|---|---|---|
+| Large model, 96 GB | 96 GB | Qwen3.5 122B-A10B | 128k tokens | awq | Difficult or specialized questions. It knows more, and reads less at once |
+| Throughput, 96 GB | 96 GB | Qwen3.5 35B-A3B | 256k tokens | nvfp4 | Many people with simple questions. It answers faster, and reasons less |
+| DGX Spark, dense 27B | DGX Spark only | Qwen3.6 27B | 256k tokens | nvfp4 | Slower answers, sometimes more accurate |
 
-**When to use:**
-
-- You primarily handle simple or straightforward queries
-- You have a high number of concurrent users and need fast response times
-- Generation speed matters more than peak response quality
-
-| Preset                              | GPU Memory Required | Models                                                      |
-|-------------------------------------|---------------------|--------------------------------------------------------------|
-| `baseline-throughput-96g` | 96GB (A100 80GB, H100, A6000 dual) | txn545/qwen3.5-35b-a3b-nvfp4, mixedbread-ai/mxbai-embed-large-v1      |
-
-### Large Model Alternative
-
-This preset uses a larger, more capable model with greater intrinsic knowledge. The trade-off is a reduced context window.
-
-**When to use:**
-
-- You need stronger performance on complex or specialized tasks
-- The model's intrinsic knowledge is a priority
-- You can work with a smaller context window
-
-| Preset                              | GPU Memory Required | Models                                                      |
-|-------------------------------------|---------------------|--------------------------------------------------------------|
-| `baseline-large-96g` | 96GB (A100 80GB, H100, A6000 dual) | cyankiwi/qwen3.5-122b-A10b-awq-4bit, mixedbread-ai/mxbai-embed-large-v1      |
-
-### Configuration Example
-
-```yaml
-ai:
-  preset: "alternatives.baseline-throughput-96g"
-```
-
-<Info>
-Each alternative preset involves a trade-off. Consider your specific use case — user volume, query complexity, and context needs — before switching from the standard preset.
-</Info>
-
-## Experimental Presets
+## Experimental presets
 
 <Warning>
-Experimental presets are under active development and may not be stable. Use only in testing environments.
+Zylon hasn't validated them for customers. They can change or disappear in any version. Don't use them where people work.
 </Warning>
 
-Experimental presets provide access to cutting-edge models and configurations that are being evaluated for future releases. These presets may have different performance characteristics or stability compared to baseline presets.
+| Preset | GPU memory | Context | Weights |
+|---|---|---|---|
+| Arabic: Qwen3-14B | 24 GB | 16k tokens | awq |
+| Audio: Qwen3-14B, with Gemma 3n E4B for audio and images | 48 GB | 16k tokens | awq |
+| gpt-oss-20b | 24 or 48 GB | 16k or 25k tokens | mxfp4 |
+| gpt-oss-120b | 96 GB | 32k tokens | mxfp4 |
+| Mistral-Small-24B-Instruct | 24 or 48 GB | 12k or 25k tokens | awq |
+| Ministral-3-14B-Instruct | 24 or 48 GB | 12k or 24k tokens | awq |
+| Ministral-3-14B-Reasoning | 24 or 48 GB | 12k or 24k tokens | awq |
+| GLM-4.7-Flash | 32 or 48 GB | 16k tokens | awq |
+| NVIDIA-Nemotron-3-Nano-30B-A3B | 48 GB | 16k tokens | awq |
+| Salamandra 7B Instruct | 48 GB | 32k tokens | bf16 |
+| Qwen3.8-27B | 48 GB or DGX Spark | 128k or 256k tokens | nvfp4 |
+| Qwen4 35B-A3B | 96 GB | 256k tokens | fp8 |
 
-| Preset                     | Required GPU Memory | Model Family | Status | Models                                                                            |
-|----------------------------|---------------------|--------------|--------|-----------------------------------------------------------------------------------|
-| `experimental.mistral-24g` | 24GB                | Mistral      | Beta   | mistralai/mistral-small-24b-instruct-2501-awq, mixedbread-ai/mxbai-embed-large-v1 |
-| `experimental.mistral-48g` | 48GB                | Mistral      | Beta   | mistralai/mistral-small-24b-instruct-2501-awq, mixedbread-ai/mxbai-embed-large-v1 |
-| `experimental.gpt-oss-24g` | 24GB                | GPT-OSS      | Beta   | openai/gpt-oss-20b, mixedbread-ai/mxbai-embed-large-v1                            |
-| `experimental.gpt-oss-48g` | 48GB                | GPT-OSS      | Beta   | openai/gpt-oss-20b, mixedbread-ai/mxbai-embed-large-v1                            |
-| `experimental.gpt-oss-96g` | 96GB                | GPT-OSS      | Beta   | openai/gpt-oss-120b, mixedbread-ai/mxbai-embed-large-v1                            |
-| `experimental.gemma-24g`   | 24GB                | Gemma 3      | Alpha  | google/gemma-3n-e4b-it, mixedbread-ai/mxbai-embed-large-v1                        |
-| `mistral-3-instruct-24g`   | 24GB                | Mistral      | Alpha  |cyankiwi/ministral-3-14b-instruct-2512-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `mistral-3-instruct-48g`   | 48GB                | Mistral      | Alpha  |cyankiwi/ministral-3-14b-instruct-2512-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `mistral-3-reasoning-24g`   | 24GB                | Mistral      | Alpha  |cyankiwi/ministral-3-14b-reasoning-2512-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `mistral-3-reasoning-48g`   | 48GB                | Mistral      | Alpha  |cyankiwi/ministral-3-14b-reasoning-2512-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `nemotron-3-nano-48g`   | 48GB                | Nemotron      | Alpha  |stelterlab/nvidia-nemotron-3-nano-30b-a3b-awq, mixedbread-ai/mxbai-embed-large-v1|
-| `glm-47-flash-32g`   | 32GB                | GLM      | Alpha  |cyankiwi/glm-4.7-flash-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `glm-47-flash-48g`   | 48GB                | GLM      | Alpha  |cyankiwi/glm-4.7-flash-awq-4bit, mixedbread-ai/mxbai-embed-large-v1|
-| `experimental.salamandra-48g` | 48GB | Salamandra | Alpha | BSC-LT/salamandra-7b-instruct-2606, intfloat/multilingual-e5-large |
+Salamandra is for Spanish, Catalan, Galician and Basque, among others. It only reads text and can't use tools. The Salamandra and the Arabic presets already search in any language.
 
+There are more, made for chat or for code. Their names start with "Chat:" or "Code:":
 
-**Configuration Example:**
+| GPU memory | Models |
+|---|---|
+| 48 GB | Gemma-4-26B-A4B (chat), Laguna-XS-2.1 |
+| 96 GB | Gemma-4-31B (chat) |
+| DGX Spark | Laguna-S-2.1, Laguna-XS-2.1, Qwen3.8-27B, Qwen3.8-Flash-Next (all for code) |
+| 560 GB | DeepSeek-V4-Flash, DeepSeek-V4-Flash-Vision (chat), DeepSeek-V4.1-Flash, GLM-5.2, GLM-5.3, GLM-5.3-Flash, Laguna-M.1, Laguna-S-2.1, MiniMax-M3, Qwen3.8-Flash-Next |
+| 1120 GB | DeepSeek-V4-Pro |
 
-```yaml
-ai:
-  preset: "experimental.gpt-oss-24g"
-```
+## Presets of older versions
 
-### Important Notes About Experimental Presets
-
-- Experimental presets may be removed or significantly changed between versions
-- Performance and stability are not guaranteed
-- Not recommended for production environments
-- May require additional configuration parameters
-- Support may be limited
-
-## Deprecated Presets
-
-<Warning>
-Deprecated presets are maintained for backward compatibility only and will not receive updates.
-</Warning>
-
-For customers that require older configurations, deprecated presets are available but not recommended for new installations.
-
-| Preset                                  | GPU Memory | Description                              |
-|-----------------------------------------|------------|------------------------------------------|
-| `deprecated.24g.20250710`               | 24GB       | Pre-Qwen 3 configuration                 |
-| `deprecated.24g.20260327`               | 24GB       | Pre-Qwen 3.5 configuration               |
-| `deprecated.32g.20250710`               | 32GB       | Pre-Qwen 3 configuration                 |
-| `deprecated.32g.20260327`               | 32GB       | Pre-Qwen 3.5 configuration               |
-| `deprecated.48g.20250710`               | 48GB       | Pre-Qwen 3 configuration                 |
-| `deprecated.48g.20260327`               | 48GB       | Pre-Qwen 3.5 configuration               |
-| `deprecated.48g.20260327-context`       | 48GB       | Pre-Qwen 3.5 context-optimized configuration |
-| `deprecated.48g.20260327-vision`        | 48GB       | Pre-Qwen 3.5 vision-optimized configuration |
-| `deprecated.96g.20250710`               | 96GB       | Pre-Qwen 3 configuration                 |
-| `deprecated.96g.20260327`               | 96GB       | Pre-Qwen 3.5 configuration               |
-| `deprecated.96g.20260327-context`       | 96GB       | Pre-Qwen 3.5 context-optimized configuration |
-| `deprecated.96g.20260327-vision`        | 96GB       | Pre-Qwen 3.5 vision-optimized configuration |
-| `deprecated.96g.qwen3-32b-96g`          | 96GB       | Pre-Qwen 3.5 Qwen 3 32B configuration   |
-| `deprecated.96g.20261008`               | 96GB       | Pre-Qwen 3.8 configuration (Qwen 3.5 27B) |
-
-
-```yaml
-ai:
-  preset: "deprecated.24g.20260327"
-```
-
-### Migration from Deprecated Presets
-
-If you're using a deprecated preset, we strongly recommend migrating to current baseline or alternative presets:
-
-1. Review the [base presets](#base-presets) to find an equivalent configuration
-2. Test the new preset in a staging environment
-3. Update your production configuration
-4. Monitor performance and adjust if needed
-
-Migration provides access to improved models, better performance, and ongoing support.
+They aren't on the list any more. An instance keeps the models that you or zylonctl chose, also after an upgrade and when their preset is gone. To get newer models, choose a preset from the list.

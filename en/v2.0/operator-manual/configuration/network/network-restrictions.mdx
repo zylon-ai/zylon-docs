@@ -3,37 +3,60 @@ title: "Network restrictions"
 description: "Choose whether Zylon services can reach the internet directly, through a proxy, or neither."
 ---
 
-Zylon 1.59 enables Kubernetes network policies by default. They limit connections between services and block direct access to private networks unless a rule allows it. Your cluster's network plugin must enforce Kubernetes NetworkPolicy.
+Zylon's services only make the connections they need. They can use the internet, and nothing in your own network until you [allow it](/en/v2.0/operator-manual/configuration/network/private-databases).
 
-## Choose how services reach the internet
+Two switches decide how they reach the internet:
 
-Set these options in `/etc/zylon/zylon-conf.yaml`. They apply to services permitted to make outbound requests.
+| You want | Allow direct internet access | Send Zylon's web requests through a proxy |
+|---|---|---|
+| Direct internet, as it comes | On | Off |
+| Only through a proxy | Off | On |
+| A proxy, and direct access too | On | On |
+| No internet | Off | Off |
 
-| Access | `networkPolicy.internetEnabled` | `proxy.enabled` |
-| --- | --- | --- |
-| Direct internet access (default) | `true` | `false` |
-| Proxy with direct access still allowed | `true` | `true` |
-| Internet access through the proxy only | `false` | `true` |
-| No general internet access | `false` | `false` |
+The addresses of your own network that you allowed keep working with all four.
 
-Explicit [private network access](/en/v2.0/operator-manual/configuration/network/private-databases) rules remain available in all four configurations.
+## Turn direct internet off
 
-## Require a proxy for internet access
+If Zylon has to go out through a proxy, [set it up](/en/v2.0/operator-manual/configuration/network/proxy) first.
 
-Replace the example address and port with your proxy's IPv4 address and TCP port. A hostname alone cannot create a network policy exception for a private proxy.
+<Tabs>
+<Tab title="Console">
 
-```yaml
-proxy:
-  enabled: true
-  httpProxy: "http://10.0.100.167:3128"
-  httpsProxy: "http://10.0.100.167:3128"
-networkPolicy:
-  enabled: true
-  internetEnabled: false
+Open **Network › Outbound access › Connections** and turn off **Allow direct internet access**. Then press **Apply changes** in the bar at the bottom.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking set --internet-enabled false
+zylonctl sync
 ```
 
-See [Proxy](/en/v2.0/operator-manual/configuration/network/proxy) for TLS inspection settings. If a service uses a private CA, see [Trusted CA certificates](/en/v2.0/operator-manual/configuration/network/trusted-cas).
+</Tab>
+</Tabs>
 
-## Verify access
+A public database or MCP server is no longer reachable either. Allow its address as if it were in your own network.
 
-Run `sudo zylon-cli sync`. Trigger a request from an integration that uses the internet and confirm it appears in the proxy logs. If it times out, check the proxy IP and port and make sure `proxy.noProxy` does not exclude the destination.
+## Check it
+
+<Tabs>
+<Tab title="Console">
+
+On the same page, **Test connection** opens a website from inside Zylon and says what stops it. **What each service can connect to** lists what is allowed.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl networking show
+```
+
+</Tab>
+</Tabs>
+
+<Note>
+These rules are for Zylon's services. To cut off the internet for the whole server, see [Airgap your server](/en/v2.0/operator-manual/instance-hardening/airgap-your-server).
+
+If Zylon runs in a Kubernetes cluster of your own, its network plugin has to enforce network policies. If it doesn't, these rules have no effect.
+</Note>

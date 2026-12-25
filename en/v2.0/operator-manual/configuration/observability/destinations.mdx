@@ -1,183 +1,166 @@
 ---
 title: "Metrics Destinations"
+description: "Send the metrics of Zylon to your own Prometheus, Grafana Cloud or OTLP collector."
 ---
 
-Use destinations when you want to send Zylon metrics to your own monitoring backend.
+Zylon can send its metrics to the monitoring system that you already have. It needs **Monitoring** on, as it is by default.
 
-This requires:
+You write the destinations as JSON: a name of your choice for each one, and where it sends the metrics. Names have letters, numbers, `-` and `_`.
 
-- `observability.monitoring: true`
-- a destination under `k8s-monitoring.extraDestinations`
-
-
-## Supported backends
-
-Zylon supports three backend families:
-
-| Backend | YAML type | Typical URL |
-|---|---|---|
-| Prometheus | `prometheus` | `https://prometheus.example.com/api/v1/write` |
-| Grafana-compatible Prometheus backend | `prometheus` | `https://<stack>.grafana.net/api/prom/push` |
-| OTLP collector | `otlp` | `https://otel.example.com/v1/metrics` or `grpc://otel.example.com:4317` |
-
-There is no separate `grafana` destination type. Grafana-compatible metrics services still use `type: prometheus`.
-
-## Destination shape
-
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    <destination-name>:
-      type: prometheus|otlp
-      url: <endpoint-url>
-
-      # Define authentication settings for the destination, 
-      # if required by your backend
-      auth:
-        type: basic|bearer
-
-      # Define the proxy to connect to the destination, 
-      # if required by your network setup
-      proxyURL: http://proxy:port
-
-      # Define TLS settings for the destination, 
-      # if your endpoint uses a private or self-signed CA
-      tls:
-        ca: |
-          -----BEGIN CERTIFICATE-----
-          ...
-          -----END CERTIFICATE-----
+```json
+{
+  "my-prometheus": {
+    "type": "prometheus",
+    "url": "https://prometheus.example.com/api/v1/write",
+    "auth": { "type": "basic", "username": "zylon", "password": "your-password" }
+  }
+}
 ```
 
-## Destination examples
+## Add it
 
 <Tabs>
-  <Tab title="Prometheus">
+<Tab title="Console">
 
-Use `type: prometheus` for a self-hosted Prometheus server with remote-write enabled:
+1. Open **Configuration › Audit & metrics**.
+2. Write the JSON in **Metric destinations**.
+3. Press **Apply changes**.
 
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    prometheus:
-      type: prometheus
-      url: https://prometheus.example.com/api/v1/write
-      auth:
-        type: basic
-        username: "zylon-metrics"
-        password: "${PROMETHEUS_API_KEY}"
-```
-
-Prometheus must have the remote-write receiver enabled, for example by starting Prometheus with:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
---web.enable-remote-write-receiver
+zylonctl config set k8s_monitoring.extra_destinations=-
+zylonctl sync
 ```
 
-For self-signed Prometheus endpoints, pass the CA certificate so TLS verification stays enabled:
+The first command asks for the JSON. Paste it in one line.
 
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    prometheus-selfsigned:
-      type: prometheus
-      url: https://prometheus.internal:9090/api/v1/write
-      auth:
-        type: basic
-        username: "admin"
-        password: "${PROMETHEUS_PASS}"
-      tls:
-        ca: |
-          -----BEGIN CERTIFICATE-----
-          MIID...
-          -----END CERTIFICATE-----
-```
-
-  </Tab>
-  <Tab title="Grafana-Compatible">
-
-Grafana Cloud and similar backends use Prometheus remote write, so they still use `type: prometheus`:
-
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    grafana-cloud:
-      type: prometheus
-      url: https://<stack>.grafana.net/api/prom/push
-      auth:
-        type: basic
-        username: "your-access-policy-id"
-        password: "${GRAFANA_CLOUD_API_KEY}"
-```
-
-Use the exact write URL and credentials given by your provider.
-
-  </Tab>
-  <Tab title="OTLP">
-
-Use `type: otlp` when you are sending metrics to an OpenTelemetry collector.
-
-OTLP over HTTPS:
-
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    otlp-https:
-      type: otlp
-      url: https://otel-collector.company.com/v1/metrics
-      auth:
-        type: bearer
-        token: "${OTLP_BEARER_TOKEN}"
-```
-
-OTLP over gRPC:
-
-```yaml
-k8s-monitoring:
-  extraDestinations:
-    otlp-grpc:
-      type: otlp
-      url: grpc://otel-collector.company.com:4317
-      auth:
-        type: bearer
-        token: "${OTLP_GRPC_TOKEN}"
-```
-
-  </Tab>
+</Tab>
 </Tabs>
 
-## Multiple destinations
+<Warning>
+zylonctl treats the JSON as a secret and doesn't show it again. Keep a copy in a safe place: to add or change a destination, you write all of them again.
 
-You can send metrics to more than one backend at the same time:
+If you turned on Grafana in zylonctl, keep its destination in the JSON, or it gets no more metrics:
+
+```json
+"zylonctl-grafana": {
+  "type": "prometheus",
+  "url": "http://prometheus-server.grafana.svc.cluster.local/api/v1/write"
+}
+```
+</Warning>
+
+## If the destination is in your own network
+
+Zylon can't connect to private addresses until you allow them. For metrics, this is only in the terminal. See first what is allowed now:
+
+```bash
+zylonctl config fields private databases
+```
+
+The next command replaces that list, so write in it also what you want to keep. Use the IP address and the port of your system:
+
+```bash
+zylonctl config set 'network_policy.external_data_egress=[{"cidrs":["192.0.2.50/32"],"ports":[443],"services":["alloy-metrics","alloy-receiver","alloy-singleton"]}]'
+zylonctl sync
+```
+
+On Windows, run it in PowerShell 7: the older one takes the quotes away. [Private network access](/en/v2.0/operator-manual/configuration/network/private-databases) explains the list.
+
+## What to write for each system
+
+| System | `type` | `url` |
+|---|---|---|
+| Prometheus | `prometheus` | `https://prometheus.example.com/api/v1/write` |
+| Grafana Cloud | `prometheus` | `https://<stack>.grafana.net/api/prom/push` |
+| OTLP collector | `otlp` | `https://otel.example.com:4317` |
+
+- **Prometheus** has to accept what others send. Start it with `--web.enable-remote-write-receiver`.
+- **Grafana Cloud** gives you the exact address, the user and the key. Write the key as `password`, with `"type": "basic"`.
+- **OTLP** uses gRPC. If your collector only takes HTTP, add `"protocol": "http"`, and write the address without `/v1/metrics`, such as `https://otel.example.com:4318`.
+
+### A token instead of a user
+
+```json
+"auth": { "type": "bearerToken", "bearerToken": "your-token" }
+```
+
+### A certificate of your company
+
+If the other side has a certificate that your company signed, add the certificate of who signed it, with `\n` where each line ends:
+
+```json
+"tls": { "ca": "-----BEGIN CERTIFICATE-----\nMIID...\n-----END CERTIFICATE-----" }
+```
+
+### A proxy
+
+Only with `prometheus`:
+
+```json
+"proxyURL": "http://proxy.example.com:3128"
+```
+
+## Several destinations
+
+Write one after the other:
+
+```json
+{
+  "my-prometheus": {
+    "type": "prometheus",
+    "url": "https://prometheus.example.com/api/v1/write"
+  },
+  "compliance": {
+    "type": "otlp",
+    "url": "https://otel.example.com:4317",
+    "auth": { "type": "bearerToken", "bearerToken": "your-token" }
+  }
+}
+```
+
+## If nothing arrives
+
+- If the address is in your own network, look whether [you allowed it](#if-the-destination-is-in-your-own-network).
+- Look whether the server can reach that address, and whether the [airgap](/en/v2.0/operator-manual/instance-hardening/airgap-your-server) allows it.
+- Read what the part that sends the metrics says:
+
+```bash
+zylonctl logs monitoring
+```
+
+## Don't send metrics to Zylon
+
+Zylon comes with two destinations of its own, `otlp` and `loki`. To turn them off, replace the list with a values file. Keep both names, because other parts use them, and put `-` as their address:
 
 ```yaml
 k8s-monitoring:
-  extraDestinations:
-    grafana-primary:
-      type: prometheus
-      url: https://prometheus-prod-XX.grafana.net/api/prom/push
-      auth:
-        type: basic
-        username: "primary-access-id"
-        password: "${GRAFANA_PRIMARY_KEY}"
-
-    internal-prometheus:
-      type: prometheus
-      url: https://prometheus.internal:9090/api/v1/write
-      auth:
-        type: basic
-        username: "backup"
-        password: "${INTERNAL_PROMETHEUS_KEY}"
-      tls:
-        ca: |
-          -----BEGIN CERTIFICATE-----
-          MIID...
-          -----END CERTIFICATE-----
-
-    compliance-otel:
+  destinations:
+    - name: otlp
       type: otlp
-      url: https://compliance-otel.company.com/v1/metrics
-      auth:
-        type: bearer
-        token: "${COMPLIANCE_OTEL_TOKEN}"
+      protocol: grpc
+      url: "-"
+    - name: loki
+      type: loki
+      url: "-"
 ```
+
+<Tabs>
+<Tab title="Console">
+
+In **Configuration › Advanced**, under **Values files**, press **Add values file** and paste it. Then press **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add own-metrics --file own-metrics.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+Your own destinations, in **Metric destinations**, go on working.

@@ -1,123 +1,148 @@
 ---
 title: "Opciones de Configuración"
-description: "Configura capacidades mejoradas, configuraciones multi-GPU y memoria compartida para un rendimiento óptimo"
+description: "Documentos en otros idiomas, varias GPU, los modelos en otro servidor y memoria compartida."
 ---
 
-## Capacidades Mejoradas
+[Elegir un preset](/es/v2.0/operator-manual/ai-presets/getting-started) basta para la mayoría de las instancias. Esta página es para lo demás.
 
-Zylon admite capacidades adicionales que se pueden combinar con cualquier preset base o alternativo. Estas capacidades extienden la funcionalidad pero **no están habilitadas por defecto**.
+## Documentos en otros idiomas
 
-### Capacidades Disponibles
+Cambian dos cosas: el modelo que busca por significado, y los idiomas de la búsqueda por palabras. Una instalación nueva pregunta tus idiomas y ajusta las dos.
 
-| Capacidad     | Descripción                                   | Casos de Uso de Ejemplo                                       | Modelos                         |
-|----------------|-----------------------------------------------|---------------------------------------------------------|--------------------------------|
-| `multilingual` | Soporte mejorado para idiomas más allá del inglés | Documentos internacionales, procesamiento de contenido no inglés | intfloat/multilingual-e5-large |
+<Warning>
+Hazlo antes de que la gente añada documentos. Con otro modelo de búsqueda, hay que volver a leer los documentos que ya están.
+</Warning>
 
-### Agregar Capacidades
+<Tabs>
+<Tab title="Consola">
 
-Las capacidades se agregan a los presets usando un formato separado por comas: `<base_preset>,<capability1>,<capability2>`
+<Steps>
+  <Step title="El modelo de búsqueda">
+    En **Zylon › AI models**, pulsa **Change models** y enciende **Multilingual**. Si no está, elige antes un **Preset**. Después descarga el modelo con el botón de arriba.
+  </Step>
+  <Step title="Los idiomas">
+    Añádelos en **Configuration › Search & documents › Search languages**.
+  </Step>
+  <Step title="Aplica las dos cosas">
+    Pulsa **Apply changes** en la barra de abajo.
+  </Step>
+</Steps>
 
-**Ejemplos:**
+</Tab>
+<Tab title="Terminal">
 
-```yaml
-# Preset base con capacidad multilingüe
-ai:
-  preset: "baseline-48g,capabilities.multilingual"
+En una instalación nueva:
 
-# Preset alternativo con capacidad multilingüe
-ai:
-  preset: "alternatives.baseline-48g-context,capabilities.multilingual"
-
-# Múltiples capacidades (si más están disponibles)
-ai:
-  preset: "baseline-48g,capabilities.multilingual,capabilities.feature2"
+```bash
+zylonctl setup --host zylon.example.com --languages en,es
 ```
 
-<Tip>
-Las capacidades se pueden apilar con cualquier tipo de preset incluyendo presets base, alternativos y experimentales.
-</Tip>
+Más tarde, el terminal solo cambia la búsqueda por palabras. El modelo se cambia en la consola.
 
-## Configuración Multi-GPU
-
-Si tu sistema tiene múltiples GPUs, puedes combinar su capacidad de memoria para usar presets de nivel superior. Selecciona el preset basado en **VRAM total combinado** en todas las GPUs.
-
-### Pasos de Configuración
-
-1. **Calcula el VRAM total**: Suma la memoria de todas las GPUs
-2. **Selecciona el preset apropiado**: Elige el preset para la memoria total
-3. **Configura el conteo de GPU**: Establece el parámetro `gpuCount`
-
-**Ejemplo de Configuración:**
-
-```yaml
-ai:
-  preset: "baseline-48g"
-  gpuCount: 2  # Usando 2 GPUs con 24GB cada una (48GB total)
+```bash
+zylonctl config set languages.keyword_search=en,es
+zylonctl sync
 ```
 
-### Ejemplos de Configuración Multi-GPU
+</Tab>
+</Tabs>
 
-| Configuración de Hardware | Memoria GPU Individual | VRAM Total | Preset Recomendado | Configuración |
-|----------------|----------------------|------------|-------------------|---------------|
-| 2x RTX 4090    | 24GB cada una            | 48GB       | `baseline-48g`    | `gpuCount: 2`  |
-| 2x L4          | 24GB cada una            | 48GB       | `baseline-48g`    | `gpuCount: 2`  |
-| 4x RTX 4090    | 24GB cada una            | 96GB       | `baseline-96g`    | `gpuCount: 4`  |
-| 2x RTX A6000   | 48GB cada una            | 96GB       | `baseline-96g`    | `gpuCount: 2`  |
+El modelo de búsqueda pasa a ser `intfloat/multilingual-e5-large`. Mira [todos los idiomas de la búsqueda por palabras](/es/v2.0/operator-manual/configuration/search).
 
-### Mejores Prácticas Multi-GPU
+## Varias GPU
 
-- Asegúrate de que todas las GPUs sean del mismo modelo para un rendimiento óptimo
-- Verifica un ancho de banda PCIe adecuado entre las GPUs
-- Monitorea la utilización de GPU para asegurar una carga equilibrada
-- Considera conexiones NVLink para mejor comunicación entre GPUs cuando esté disponible
+zylonctl suma la memoria de las GPU de un servidor y las usa todas. Dos GPU de 48 GB cuentan como 96 GB.
 
-**Ejemplo Completo Multi-GPU:**
+- Usa el mismo modelo de GPU en un servidor. La más pequeña pone el límite para todas.
+- Si varios servidores tienen GPU, los modelos tienen que caber en cualquiera de ellos. El que tiene menos memoria decide qué preset cabe.
 
-```yaml
-ai:
-  preset: "baseline-96g,capabilities.multilingual"
-  gpuCount: 4  # 4x RTX 4090 (24GB cada una = 96GB total)
+Para dejar libre alguna GPU, cambia el número:
+
+<Tabs>
+<Tab title="Consola">
+
+En **Zylon › AI models**, pulsa **Change models** y ajusta **GPUs to use**. Mira **GPU memory**, debajo de los modelos, y pulsa **Apply changes** en la barra de abajo.
+
+</Tab>
+<Tab title="Terminal">
+
+Solo está en la consola. Para ver las GPU de cada servidor:
+
+```bash
+zylonctl drivers status
 ```
 
-## Configuración de Memoria Compartida
+</Tab>
+</Tabs>
 
-El Servidor de Inferencia Triton usa memoria compartida para habilitar transferencia de datos sin copia entre los servicios de Zylon y el motor de inferencia. Esto elimina la sobrecarga de serialización y mejora significativamente el rendimiento de inferencia y reduce la latencia para cargas de trabajo de alto volumen.
+## Los modelos en otro servidor
 
-### Asignación por Defecto
+Si tus servidores no tienen una GPU de NVIDIA, Zylon puede usar un servidor de inferencia Triton en otra máquina. Ese servidor lo instalas y lo cuidas tú. Tiene que servir los modelos de **Zylon › AI models**, con los mismos nombres.
 
-Por defecto, el servidor de inferencia asigna **2GB de RAM** para memoria compartida. Esto es suficiente para la mayoría de las cargas de trabajo de inferencia basadas en texto.
+<Tabs>
+<Tab title="Consola">
 
-### Cuándo Aumentar la Memoria Compartida
+<Steps>
+  <Step title="Di dónde está">
+    En **Inference server**, dentro de **Zylon › AI models**, apaga **Run the models in this cluster** y escribe la **Server address**, sin `https://` ni puerto.
+  </Step>
+  <Step title="Revisa el resto">
+    Cambia los puertos, **Encrypt the connection (TLS)** y la **API key** solo si tu servidor lo necesita.
+  </Step>
+  <Step title="Aplícalo">
+    Pulsa **Apply changes** en la barra de abajo.
+  </Step>
+</Steps>
 
-Puedes encontrar errores de `Shared memory allocation failed` en estos escenarios:
+</Tab>
+<Tab title="Terminal">
 
-- **Colas de solicitudes grandes**: Procesar grandes volúmenes de solicitudes concurrentes donde la entrada en cola excede la memoria compartida disponible
-- **Modelos basados en imágenes**: Cargas de trabajo de visión que requieren múltiples megabytes por imagen donde lotes de imágenes de alta resolución agotan rápidamente la asignación por defecto
-- **Procesamiento de documentos grandes**: Manejar documentos muy grandes o múltiples documentos simultáneamente
+```bash
+zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=triton.example.com
+zylonctl sync
+```
 
-### Configuración
+Si el servidor pide una clave, añádela antes de `zylonctl sync`. El comando pregunta su valor:
 
-Para aumentar el límite de memoria compartida, actualiza tu archivo de configuración de Zylon:
+```bash
+zylonctl config set ai.inference_server.api_key=-
+```
+
+</Tab>
+</Tabs>
+
+<Note>
+zylonctl no comprueba que el otro servidor responda ni que tenga los modelos. Envía un mensaje en el chat para probarlo.
+</Note>
+
+## Memoria compartida
+
+Los modelos reciben sus peticiones por una parte de la RAM del servidor. Dales más solo si su log dice `Shared memory allocation failed`. Pasa con muchas peticiones a la vez, muchas imágenes o documentos muy grandes.
+
+Escribe el límite nuevo en un archivo, `shared-memory.yaml`:
 
 ```yaml
 triton:
   sharedMemory:
-    limit: "4Gi"  # Aumentar desde el defecto 2Gi
+    limit: "4Gi"
 ```
 
-### Memoria Compartida Recomendada por Caso de Uso
+<Tabs>
+<Tab title="Consola">
 
-| Caso de Uso                    | Límite Recomendado | Razón                                    |
-|-----------------------------|-------------------|-------------------------------------------|
-| Inferencia solo texto         | 2Gi (defecto)     | Suficiente para la mayoría de cargas de trabajo de texto        |
-| Tareas de visión de bajo volumen     | 4Gi               | Maneja procesamiento ocasional de imágenes       |
-| Tareas de visión de alto volumen    | 8Gi               | Soporta procesamiento por lotes de imágenes           |
-| Cargas de trabajo mixtas pesadas       | 8-16Gi            | Acomoda texto y visión concurrentes   |
+En **Configuration › Advanced**, pulsa **Add values file** y pégalo. Después pulsa **Apply changes** en la barra de abajo.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add shared-memory --file shared-memory.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
 
 <Warning>
-**Consideraciones importantes al aumentar la memoria compartida:**
-- Asignar memoria compartida excesiva puede causar que los pods sean OOMKilled
-- Sé conservador con los aumentos—comienza con incrementos pequeños (ej., 2Gi → 4Gi)
-- Monitorea el uso real con métricas de Kubernetes antes de aumentos adicionales
-- La memoria compartida se reserva de la RAM del sistema, reduciendo la memoria disponible para otros procesos
+Esta memoria sale de la RAM del servidor. Sube poco a poco: 4, 8 y como mucho 16 GB. Con demasiada, otras partes de Zylon se quedan sin memoria y se paran.
 </Warning>

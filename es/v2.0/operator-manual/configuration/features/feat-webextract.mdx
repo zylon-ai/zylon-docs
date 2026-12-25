@@ -1,32 +1,58 @@
 ---
 title: "Extracción Web"
+description: "Deja que el asistente lea páginas web."
 ---
 
 <Note>**Característica en Alpha**</Note>
 
-Cuando se proporciona una URL, la IA tiene capacidades para extraer y analizar contenido.
+Cuando alguien escribe una dirección web en un chat, el asistente abre la página y la lee. Por defecto está apagado. La [Búsqueda Web](/es/v2.0/operator-manual/configuration/features/feat-websearch) lo necesita.
 
-### Configuración
+<Tabs>
+<Tab title="Consola">
 
-| Clave      | Por Defecto | Valores          | Descripción                              |
-| -------- | ------- | --------------- | ---------------------------------------- |
-| `enabled`| `false` | `true \| false` | Habilita la extracción y análisis de páginas web |
-| `timeout` | `15` | Entero positivo | Tiempo de espera en segundos para cada extracción web |
-| `poolSize` | `5` | Entero positivo | Número de instancias de navegador que se mantienen en el pool |
-| `poolIdleTimeout` | `300` | Entero positivo | Segundos antes de que una instancia inactiva se termine |
+Abre **Configuration › Workspace & tools** y enciende **Read web pages**. Después pulsa **Apply changes**.
 
-### Ejemplo
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config set features.web_extract.enabled=true
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## Si las páginas tardan demasiado en abrirse
+
+Estos tres valores no tienen un ajuste en zylonctl. Cámbialos solo si te hace falta:
+
+| Valor | Por defecto | Qué es |
+|---|---|---|
+| `timeout` | `12` | Segundos que espera a una página |
+| `poolSize` | `15` | Navegadores preparados para abrir páginas |
+| `poolIdleTimeout` | `100` | Segundos hasta que se cierra un navegador sin uso |
+
+Escribe solo los que cambies, en un archivo como `web-pages.yaml`:
 
 ```yaml
 features:
-    webExtract:
-        enabled: true
-        timeout: 15
-        poolSize: 5
-        poolIdleTimeout: 300
+  webExtract:
+    timeout: 30
 ```
 
+<Tabs>
+<Tab title="Consola">
 
-### Uso
+Abre **Configuration › Advanced**. En **Values files**, pulsa **Add values file** y escríbelo ahí. Después pulsa **Apply changes**.
 
-Cuando está habilitada, esta característica permite a Zylon extraer y analizar contenido de páginas web, habilitando capacidades de análisis de contenido y extracción de datos.
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add web-pages --file web-pages.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

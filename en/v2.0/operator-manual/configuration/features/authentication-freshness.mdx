@@ -1,67 +1,45 @@
 ---
 title: "Authentication Freshness"
-description: "Configure authentication freshness for sensitive workspace and backoffice actions."
+description: "Ask people to sign in again before a sensitive action."
 ---
 
-Authentication freshness requires users to authenticate again when their previous authentication is too old for a sensitive action. It is controlled by the `features.authChallenge` configuration block.
+With this on, a person whose last sign-in is too old has to sign in again before a sensitive action, such as deleting an organization. It is off by default.
 
-<Warning>
-Authentication freshness is not applied to API requests authenticated with tokens. Token-based integrations continue to work without any changes to their existing flows.
-</Warning>
+<Tabs>
+<Tab title="Console">
 
-## Enable or disable authentication freshness
+Open **Configuration › Workspace & tools** and turn on **Sign in again for sensitive actions**. Its times show under it. Then press **Apply changes**.
 
-Set `features.authChallenge.enabled` to `true` to enable the feature or `false` to disable it. The feature is disabled by default in the chart values.
-
-```yaml
-features:
-  authChallenge:
-    enabled: true
-```
-
-After changing the configuration, apply it with:
+</Tab>
+<Tab title="Terminal">
 
 ```bash
-sudo zylon-cli sync
+zylonctl config set features.auth_challenge.enabled=true
+zylonctl sync
 ```
 
-When the feature is disabled, the protected actions continue to enforce their normal authorization and permission checks, but they do not require a recent authentication challenge.
+</Tab>
+</Tabs>
 
-## Configure freshness windows
+## How long a sign-in counts
 
-Authentication freshness is configured separately for each risk level. Values are expressed in seconds:
+Each action has a risk level, and each level its own time, in seconds:
 
-| Risk level | Chart key | Default | Default duration |
-| --- | --- | ---: | --- |
-| Low | `features.authChallenge.maxAgeSeconds.low` | `86400` | 24 hours |
-| Medium | `features.authChallenge.maxAgeSeconds.medium` | `3600` | 1 hour |
-| High | `features.authChallenge.maxAgeSeconds.high` | `900` | 15 minutes |
+| Setting | In the terminal | Default |
+|---|---|---|
+| Low-risk actions | `features.auth_challenge.max_age_seconds.low` | `86400` (24 hours) |
+| Medium-risk actions | `features.auth_challenge.max_age_seconds.medium` | `3600` (1 hour) |
+| High-risk actions | `features.auth_challenge.max_age_seconds.high` | `900` (15 minutes) |
 
-For example:
+For example, 5 minutes for high-risk actions:
 
-```yaml
-features:
-  authChallenge:
-    enabled: true
-    maxAgeSeconds:
-      low: "86400"
-      medium: "3600"
-      high: "900"
+```bash
+zylonctl config set features.auth_challenge.max_age_seconds.high=300
+zylonctl sync
 ```
 
-In the generated application configuration, the corresponding block is named `maxAuthAgeSeconds`:
+Which actions have which level: [Authentication for Sensitive Actions](/en/v2.0/operator-manual/security/authentication-for-sensitive-actions).
 
-```yaml
-features:
-  authChallenge:
-    maxAuthAgeSeconds:
-      low: "86400"
-      medium: "3600"
-      high: "900"
-```
-
-Use the key format appropriate to the configuration layer you are editing: `maxAgeSeconds` is the Helm chart values key, while `maxAuthAgeSeconds` is the application configuration key rendered by the chart.
-
-## Risk levels and protected actions
-
-The risk level determines which freshness window is used; it does not replace the user's permissions. The current actions that trigger this check are listed in [Authentication for Sensitive Actions](/en/v2.0/operator-manual/security/authentication-for-sensitive-actions).
+<Note>
+It doesn't affect API tokens: programs that use Zylon with a token keep working. It doesn't replace permissions either, which are always checked.
+</Note>

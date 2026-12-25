@@ -1,160 +1,233 @@
 ---
 title: "Descripción General de la Configuración"
-description: "Guía completa para configurar su instancia de Zylon"
+description: "Cambia un ajuste, revísalo y aplícalo."
 ---
 
-Configure su instancia de Zylon para satisfacer los requisitos específicos de su organización. Esta sección cubre modelos de IA, configuración de red, autenticación, funciones y configuraciones avanzadas.
+Todos los ajustes de Zylon se cambian con zylonctl, en su consola o en el terminal. Guardar un ajuste todavía no cambia Zylon: cambia cuando lo aplicas.
 
----
+## Cambiar un ajuste
 
-## Flujo de Trabajo de Configuración
+<Tabs>
+<Tab title="Consola">
 
 <Steps>
-  <Step title="Editar Configuración">
-    Modifique `/etc/zylon/zylon-conf.yaml` con la configuración deseada
+  <Step title="Cámbialo">
+    Abre su página en **Configuration** o en **Network**. Si no sabes cuál es, escribe el nombre del ajuste en el buscador que hay arriba en la barra lateral.
   </Step>
-  <Step title="Validar Cambios">
-    Revise su configuración para detectar errores de sintaxis y compatibilidad
+  <Step title="Revisa">
+    Una barra abajo dice cuántos cambios esperan. **See changes** muestra cada uno, con su valor de antes y el de después.
   </Step>
-  <Step title="Aplicar Configuración">
-    Ejecute `sudo zylon-cli sync` para aplicar los cambios a su instancia en ejecución
-  </Step>
-  <Step title="Verificar">
-    Compruebe que los cambios de configuración hayan tenido el efecto esperado
+  <Step title="Aplica">
+    Pulsa **Apply changes** y confirma. La barra muestra el progreso. Si algo falla, pulsa **See what failed**.
+
+    Para aplicarlos otro día, pulsa **Save for later**.
   </Step>
 </Steps>
 
----
+</Tab>
+<Tab title="Terminal">
+
+<Steps>
+  <Step title="Cámbialo">
+    ```bash
+    zylonctl config fields assistant name
+    zylonctl config set assistant_name=Acme
+    ```
+    El primer comando busca el ajuste por palabras de su nombre, en inglés. El segundo lo guarda.
+  </Step>
+  <Step title="Revisa">
+    ```bash
+    zylonctl sync --dry-run
+    ```
+  </Step>
+  <Step title="Aplica">
+    ```bash
+    zylonctl sync
+    ```
+  </Step>
+</Steps>
+
+Para una contraseña o una clave, escribe `-` como valor, por ejemplo `external.brave.api_key=-`. El comando la pide.
+
+</Tab>
+</Tabs>
+
+<Note>
+Al aplicar pueden reiniciarse partes de Zylon, y la gente puede quedarse sin conexión unos minutos. Elige un momento tranquilo.
+</Note>
+
+## Volver al valor por defecto
+
+<Tabs>
+<Tab title="Consola">
+
+**Configuration › Changed settings** muestra todos los ajustes que no tienen su valor por defecto. Pulsa el icono **Reset to default** del que quieras devolver a su valor, y después **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config show
+zylonctl config unset assistant_name
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+## Valores sin ajuste
+
+El chart de Zylon tiene más valores que ajustes tiene zylonctl. Esos se escriben en un archivo de valores, como valores de Helm. Hazlo solo si lo dice una página de este manual o el soporte de Zylon.
+
+<Tabs>
+<Tab title="Consola">
+
+Abre **Configuration › Advanced**. En **Values files**, pulsa **Add values file**, ponle un nombre y escribe los valores. Después pulsa **Apply changes**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add web-pages --file web-pages.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
+
+Lo que dice un archivo de valores gana a los ajustes de las otras páginas.
 
 ## Configuración Principal
 
 <CardGroup cols={2}>
   <Card title="Preajustes de IA" icon="brain" href="/es/v2.0/operator-manual/ai-presets/getting-started">
-    Configure modelos de IA basados en la capacidad de GPU y habilite capacidades especializadas
+    Los modelos de IA que caben en tus GPU
+  </Card>
+  <Card title="Conectores" icon="plug" href="/es/v2.0/operator-manual/knowledge-base/connectors">
+    El Gmail, SharePoint, Jira y otras cuentas de cada persona
   </Card>
   <Card title="Conectores de Conocimiento" icon="database" href="/es/v2.0/operator-manual/knowledge-base/overview">
-    Conéctese a fuentes de datos externas como SharePoint, Confluence y sistemas de archivos
+    Documentos de SharePoint, Confluence, Google Drive y carpetas compartidas
   </Card>
   <Card title="Integración n8n" icon="chart-diagram" href="/es/v2.0/operator-manual/configuration/n8n">
-    Habilite y configure la automatización de flujos de trabajo n8n dentro de Zylon
+    Flujos de trabajo automáticos dentro de Zylon
   </Card>
-  <Card title="Marca Blanca" icon="palette" href="/es/v2.0/operator-manual/configuration/whitelabel">
-    Personalice la marca, logotipos y apariencia para que coincidan con su organización
+  <Card title="Plugins" icon="puzzle-piece" href="/es/v2.0/operator-manual/configuration/plugins">
+    Herramientas propias en el chat
+  </Card>
+  <Card title="Whitelabel" icon="palette" href="/es/v2.0/operator-manual/configuration/whitelabel">
+    El nombre del asistente
   </Card>
 </CardGroup>
-
----
 
 ## Red y Conectividad
 
 <CardGroup cols={2}>
   <Card title="Puertos y DNS" icon="network-wired" href="/es/v2.0/operator-manual/configuration/network/ports-and-dns">
-    Configure los puertos de red y la configuración de DNS necesarios
+    Los puertos que abrir, los sitios que permitir y los registros DNS
   </Card>
   <Card title="Configuración de Proxy" icon="shield" href="/es/v2.0/operator-manual/configuration/network/proxy">
-    Configure proxy HTTP/HTTPS para entornos de red restringidos
+    Salir a internet por tu proxy
   </Card>
   <Card title="Certificados de CA de confianza" icon="certificate" href="/es/v2.0/operator-manual/configuration/network/trusted-cas">
-    Configura la confianza en servicios HTTPS internos con o sin proxy
+    Confiar en los certificados de tu empresa
   </Card>
   <Card title="Restricciones de red" icon="shield-halved" href="/es/v2.0/operator-manual/configuration/network/network-restrictions">
-    Controla el acceso directo a Internet y el uso del proxy
+    A qué puede llegar Zylon en internet
   </Card>
   <Card title="Acceso a la red privada" icon="database" href="/es/v2.0/operator-manual/configuration/network/private-databases">
-    Permite que los servicios accedan a bases de datos y servidores MCP de tu red privada
+    Dejar que Zylon llegue a bases de datos y servidores MCP de tu red
   </Card>
 </CardGroup>
-
----
 
 ## Autenticación y Seguridad
 
 <CardGroup cols={2}>
+  <Card title="Inicio de sesión de la empresa" icon="right-to-bracket" href="/es/v2.0/operator-manual/authentication/company-sign-in">
+    Dónde conectar las cuentas de tu empresa
+  </Card>
   <Card title="SSO de Google" icon="google" href="/es/v2.0/operator-manual/openid/google">
-    Habilite el inicio de sesión único de Google para la autenticación de usuarios
+    Entrar con Google
   </Card>
   <Card title="SSO de Microsoft Entra" icon="microsoft" href="/es/v2.0/operator-manual/openid/microsoft">
-    Configure el inicio de sesión único de Microsoft Entra (Azure AD)
+    Entrar con Microsoft Entra
+  </Card>
+  <Card title="Autenticación con Directorio LDAP" icon="address-book" href="/es/v2.0/operator-manual/authentication/ldap">
+    Entrar con un directorio LDAP o Active Directory
   </Card>
   <Card title="Límites de inicio de sesión" icon="lock" href="/es/v2.0/operator-manual/authentication/login-limits">
-    Configura los límites de intentos fallidos con contraseña para las cuentas locales y LDAP.
+    Qué pasa después de varias contraseñas incorrectas
+  </Card>
+  <Card title="Vigencia de autenticación" icon="user-lock" href="/es/v2.0/operator-manual/configuration/features/authentication-freshness">
+    Pedir que se vuelva a iniciar sesión antes de una acción sensible
   </Card>
 </CardGroup>
-
----
 
 ## Funciones y Capacidades
 
-Habilite o deshabilite funciones específicas para controlar lo que está disponible para sus usuarios.
-
 <CardGroup cols={2}>
-  <Card title="Registro de Auditoría" icon="list" href="/es/v2.0/operator-manual/configuration/features/feat-audit">
-    Configure la captura de mensajes de solicitud y respuestas del chat del gateway
-  </Card>
-  <Card title="Explorador de actividad" icon="magnifying-glass-chart" href="/es/v2.0/operator-manual/configuration/features/feat-activity-tracker">
-    Activa la consulta de solicitudes en Backoffice y el acceso directo desde el chat de Workspace.
-  </Card>
-  <Card title="Entrega y almacenamiento de logs" icon="truck" href="/es/v2.0/operator-manual/configuration/features/log-delivery-storage">
-    Configure almacenamiento interno, entrega por syslog y entrega por HTTP
-  </Card>
-  <Card title="Conector de Base de Datos" icon="database" href="/es/v2.0/operator-manual/configuration/features/feat-database">
-    Habilite consultas directas a bases de datos desde conversaciones de chat
-  </Card>
-  <Card title="Personalización del espacio de trabajo" icon="chalkboard-user" href="/es/v2.0/operator-manual/configuration/features/feat-project-custom-instructions">
-    Configure el tamaño máximo de los documentos y la longitud de las instrucciones personalizadas de proyecto
-  </Card>
-  <Card title="Omnisearch" icon="magnifying-glass" href="/es/v2.0/operator-manual/configuration/search">
-    Configure los idiomas de búsqueda por palabras clave y la longitud máxima de las consultas
-  </Card>
-  <Card title="Conector MCP" icon="plug" href="/es/v2.0/operator-manual/configuration/features/feat-mcp">
-    Integre herramientas del Protocolo de Contexto de Modelo para capacidades extendidas
-  </Card>
-  <Card title="Cuotas y límites de uso" icon="gauge" href="/es/v2.0/operator-manual/configuration/features/feat-quotas">
-    <Badge color="orange" size="xs">Beta</Badge> Configura límites de solicitudes y tokens para cuentas y gateways.
-  </Card>
-  <Card title="Monitor del sistema" icon="gauge-high" href="/es/v2.0/operator-manual/configuration/features/feat-system-monitor">
-    Habilite métricas en vivo de recursos del host y servicio de modelos en Backoffice
-  </Card>
-  <Card title="Procesamiento de Archivos con Visión" icon="image" href="/es/v2.0/operator-manual/configuration/features/feat-file-vision">
-    <Badge color="orange" size="xs">Alpha</Badge> Configura el procesamiento con visión para archivos PPTX y Docling
-  </Card>
-  <Card title="Soporte Multimodal" icon="image" href="/es/v2.0/operator-manual/configuration/features/feat-multimodal">
-    Habilite el procesamiento de imágenes y capacidades de visión en modelos de IA
+  <Card title="Búsqueda Web" icon="globe" href="/es/v2.0/operator-manual/configuration/features/feat-websearch">
+    Que el asistente busque en internet
   </Card>
   <Card title="Extracción Web" icon="file-code" href="/es/v2.0/operator-manual/configuration/features/feat-webextract">
-    Extraiga y analice contenido de páginas web en tiempo real
+    Que el asistente lea páginas web
   </Card>
-  <Card title="Búsqueda Web" icon="globe" href="/es/v2.0/operator-manual/configuration/features/feat-websearch">
-    Habilite capacidades de búsqueda en internet dentro de conversaciones de chat
+  <Card title="Ejecución de código" icon="terminal" href="/es/v2.0/operator-manual/configuration/features/feat-code-execution">
+    Que el asistente ejecute código y haga archivos
+  </Card>
+  <Card title="Conector MCP" icon="plug" href="/es/v2.0/operator-manual/configuration/features/feat-mcp">
+    Mostrar el conector MCP en los chats
+  </Card>
+  <Card title="Conector de Base de Datos" icon="database" href="/es/v2.0/operator-manual/configuration/features/feat-database">
+    Mostrar el conector de bases de datos en los chats
+  </Card>
+  <Card title="Soporte Multimodal" icon="image" href="/es/v2.0/operator-manual/configuration/features/feat-multimodal">
+    Leer las imágenes que se añaden a los chats
+  </Card>
+  <Card title="Procesamiento de Archivos con Visión" icon="image" href="/es/v2.0/operator-manual/configuration/features/feat-file-vision">
+    <Badge color="orange" size="xs">Alpha</Badge> Leer los gráficos y las imágenes de los archivos
+  </Card>
+  <Card title="Omnisearch" icon="magnifying-glass" href="/es/v2.0/operator-manual/configuration/search">
+    Los idiomas de la búsqueda, y cuánto puede medir una búsqueda
+  </Card>
+  <Card title="Personalización del espacio de trabajo" icon="chalkboard-user" href="/es/v2.0/operator-manual/configuration/features/feat-project-custom-instructions">
+    El archivo más grande que se puede subir, y las instrucciones de proyecto más largas
+  </Card>
+  <Card title="Cuotas y límites de uso" icon="gauge" href="/es/v2.0/operator-manual/configuration/features/feat-quotas">
+    <Badge color="orange" size="xs">Beta</Badge> Límites de solicitudes y de tokens
+  </Card>
+  <Card title="Registro de Auditoría" icon="list" href="/es/v2.0/operator-manual/configuration/features/feat-audit">
+    Si los logs guardan el texto de los chats
+  </Card>
+  <Card title="Explorador de actividad" icon="magnifying-glass-chart" href="/es/v2.0/operator-manual/configuration/features/feat-activity-tracker">
+    Ver solicitudes de chat una a una en Backoffice
+  </Card>
+  <Card title="Entrega y almacenamiento de logs" icon="truck" href="/es/v2.0/operator-manual/configuration/features/log-delivery-storage">
+    Guardar los logs, y enviarlos a tu colector
+  </Card>
+  <Card title="Monitor del sistema" icon="gauge-high" href="/es/v2.0/operator-manual/configuration/features/feat-system-monitor">
+    Métricas en vivo del servidor y los modelos en Backoffice
   </Card>
 </CardGroup>
-
----
 
 ## Tareas cron
 
-Utilice estas paginas para entender como Zylon programa el trabajo recurrente de backend para sincronizacion y borrado permanente.
-
 <CardGroup cols={2}>
-  <Card title="Sincronizacion" icon="arrows-rotate" href="/es/v2.0/operator-manual/configuration/cron-tasks/sync">
-    Configure la tarea de sincronizacion programada de integraciones, incluido el cron y la zona horaria
+  <Card title="Sincronización" icon="arrows-rotate" href="/es/v2.0/operator-manual/configuration/cron-tasks/sync">
+    Cuándo vuelve Zylon a leer las fuentes conectadas
   </Card>
   <Card title="Borrado permanente" icon="trash" href="/es/v2.0/operator-manual/configuration/cron-tasks/hard-delete">
-    Configure la politica de retencion usada para eliminar definitivamente elementos inactivos o borrados
+    Cuándo desaparece del todo lo que se borró
   </Card>
 </CardGroup>
-
----
 
 ## Configuración Avanzada
 
 <CardGroup cols={2}>
   <Card title="Observabilidad" icon="chart-line" href="/es/v2.0/operator-manual/configuration/observability/overview">
-    Configure telemetría, reportes de fallos y métricas de uso para monitoreo
+    Métricas, paneles y qué se envía a Zylon
   </Card>
   <Card title="Ajuste de Rendimiento" icon="gauge-high" href="/es/v2.0/operator-manual/configuration/performance">
-    Optimice la utilización de recursos y el threading para un mejor rendimiento
+    Procesar los documentos más rápido
   </Card>
 </CardGroup>
-
----

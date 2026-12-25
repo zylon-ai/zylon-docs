@@ -8,6 +8,7 @@ zylonctl puede instalar Zylon en un clúster que ya existe, como uno de tu nube.
 ## Qué tener preparado
 
 - [ ] Un contexto de `kubectl` para el clúster en tu ordenador
+- [ ] Kubernetes 1.32 o posterior
 - [ ] Nodos con drivers de NVIDIA, o la dirección de un servidor que ejecute los modelos de IA
 - [ ] Tu licencia de Zylon y una dirección web
 
@@ -58,5 +59,6 @@ Los servicios que el clúster ya tiene, como cert-manager, se usan como están. 
 ## Qué es distinto aquí
 
 - No hay páginas de nodos, drivers, airgap, copias de seguridad ni Grafana: de eso se ocupa quien gestiona el clúster. **Asegúrate de que alguien hace copias de los volúmenes de Zylon.**
+- **La entrada la abres tú.** El servidor web de Zylon solo tiene una dirección dentro del clúster. Dirige tu balanceador de carga hacia él: la comprobación **Public access** de **Overview** dice cuál es su servicio.
 - Para ver las métricas, [envíalas](/es/v2.0/operator-manual/configuration/observability/destinations) al Prometheus o Grafana que ya tienes.
 - `zylonctl uninstall`, en la terminal, quita Zylon del clúster y deja todo lo demás. Mira [Desinstalar Zylon](/es/v2.0/operator-manual/installation/uninstall).

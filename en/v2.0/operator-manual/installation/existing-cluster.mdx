@@ -8,6 +8,7 @@ zylonctl can install Zylon on a cluster that is already there, such as one from 
 ## What to have ready
 
 - [ ] A `kubectl` context for the cluster on your computer
+- [ ] Kubernetes 1.32 or newer
 - [ ] Nodes with NVIDIA drivers, or the address of a server that runs the AI models
 - [ ] Your Zylon license and a web address
 
@@ -58,5 +59,6 @@ Services that the cluster already has, such as cert-manager, are used as they ar
 ## What is different here
 
 - There are no pages for nodes, drivers, the airgap, backups or Grafana: who manages the cluster takes care of them. **Make sure that somebody backs up the volumes of Zylon.**
+- **You open the way in.** Zylon's web server gets an address inside the cluster only. Point your load balancer to it: the check **Public access** on **Overview** names its service.
 - To see the metrics, [send them](/en/v2.0/operator-manual/configuration/observability/destinations) to the Prometheus or Grafana that you have.
 - `zylonctl uninstall`, in the terminal, takes Zylon off the cluster and leaves everything else. See [Uninstall](/en/v2.0/operator-manual/installation/uninstall).

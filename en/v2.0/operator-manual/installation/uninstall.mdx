@@ -2,12 +2,22 @@
 title: Uninstall
 ---
 
-If you feel like something went wrong with your installation you can uninstall Zylon easily.
+This takes Zylon off the server. Before that, look whether what you want to solve is in [Troubleshooting](/en/v2.0/operator-manual/troubleshooting/troubleshoot): most problems don't need a new installation.
 
-Be aware that doing so will WIPE ALL YOUR DATA, including users, uploaded documents and so forth. This step cannot be reverted.
+<Warning>
+Make a [backup](/en/v2.0/operator-manual/operations/backup) first and copy it to another computer. Without it there is no way back.
+</Warning>
 
-Run the following command to uninstall zylon.
+On the server:
 
 ```bash
 helm uninstall -n zylon zylon
 ```
+
+This stops Zylon and removes its services. **It doesn't delete everything.** These stay on the server:
+
+- the volumes with the databases and the documents
+- the backups, in `/var/backups/zylon`
+- the configuration and the license, in `/etc/zylon`
+
+Installing Zylon again with zylonctl uses them. If nobody must be able to read this data any more, erase the server's disks.

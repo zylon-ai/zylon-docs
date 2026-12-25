@@ -2,63 +2,45 @@
 title: Ports and DNS
 ---
 
-These ports **must be open** in order to make Zylon work:
+Zylon needs few ports. zylonctl reaches the server over SSH, so there is nothing else to open for it.
 
-- 80: Default http port. Only used during SSL certification generation with https://letsencrypt.org/. If you intend to provide your own SSL certificates this port is optional.
-- 443: Default https port. Used for the rest of traffic.
+## Ports into the server
 
-Map traffic to ports 80 and 443
+| Port | From | What for |
+|---|---|---|
+| 443 | Everybody who uses Zylon | The web application |
+| 80 | The internet | Only for a free certificate from Let's Encrypt, which renews through this port. Not needed with your own certificate |
+| 22 | The computers with zylonctl | Installing, upgrading and checking Zylon |
 
-- Zylon Port 80 ↔ Host port 80
-- Zylon Port 443 ↔ Host port 443
+**Keep port 22 open to the computers with zylonctl**, also after the installation: it is its only way in. Open it to your network or VPN, not to the internet.
 
-Additional / Temporarily open ports:
+Kubernetes' own port, 6443, doesn't have to be reachable from outside. With several servers, let all traffic through between them.
 
-- 22: SSH port. During installation and initial setup, this port should be open so your IT team or Zylon operations team can help you get the application running. As a general security practice, you should close this port as soon as the installation is complete.
-- 6443: Kubernetes API service. To help our team further debug your installation, you can also open port 6443 **temporarily**. All connections to the Kubernetes service are authenticated, having this port open does not put your data at risk. During the time the port is open it will allow Zylon Operations team to access your machine.
+## Sites that Zylon has to reach
 
-### DNS configuration
+If a firewall limits what your servers open, allow HTTPS (port 443) to:
 
-The following requirements are needed for Zylon to work:
+| Site | What for | From |
+|---|---|---|
+| `918593742895.dkr.ecr.us-east-1.amazonaws.com`, `*.s3.amazonaws.com`, `*.s3.us-east-1.amazonaws.com` | Zylon, its versions and its AI models | Servers and your computer |
+| `quay.io`, `*.quay.io`, `ghcr.io`, `*.githubusercontent.com`, `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`, `registry.k8s.io`, `*.pkg.dev`, `reg.kyverno.io`, `nvcr.io` | The services that Zylon uses | Servers |
+| `huggingface.co`, `*.hf.co` | AI models | Servers and your computer |
+| `api.keygen.sh` | The license | Servers and your computer |
+| `github.com`, `*.githubusercontent.com`, `nvidia.github.io`, `*.download.nvidia.com` | Kubernetes and the NVIDIA driver | Your computer |
 
-- Choose a domain for Zylon, for example: `zylon.company.com.` A domain name is required for a secure connection.
-- Configure DNS entries so `zylon.company.com` point to the machine that has Zylon installed
+Servers with no internet at all don't need any of them: see [Airgap](/en/v2.0/operator-manual/installation/airgap).
 
-After you have installed Zylon in your environment some extra steps need to be performed to be able to access it over the internet (or VPN).
+To find out whether a server reaches what it needs, run `zylonctl check`.
 
-Take this points into consideration:
+## DNS
 
-- The web application is running locally in the user’s web browser.
-- The server is running in the machine where it was installed.
-- You **MUST** configure SSL/HTTPS yourself or delegate Zylon to automatically do it for you
-- Do **NOT** activate SSL redirect unless you plan to provide custom SSL certificates.
-
-During the installation, a domain was chosen to be the entry point of Zylon. This will be used as the `host` parameter in the configuration (for example [`zylon.company.com`](http://zylon.company.com))
-
-```yaml
-# /etc/zylon/zylon-conf.yaml
-# ...
-ingress:
-  host: "zylon.company.com"
-# ...
-```
-
-### Example DNS configuration
-
-Zylon is installed in a machine with IP `32.41.12.123` . Your DNS entry could look like the following:
+Choose a domain for Zylon, such as `zylon.company.com`, and point it to the server before you install:
 
 ```bash
-**# DNS configuration for an EC2 hosted in AWS
-zylon.company.com. 1800 IN CNAME ec2-32-41-12-123.compute-1.amazonaws.com.
-
-# Similar with an A Record, using the IP directly 
-zylon.company.com. 1800 IN A** 32.41.12.123
+zylon.company.com. 1800 IN A 192.0.2.10
 ```
 
-```bash
-**# DNS configuration for an A Record, using the IP directly 
-zylon.otacv.com. 1800 IN A** 32.41.12.123
-```
+You type this address when you install Zylon. To change it later, open **Network › Address & certificate**.
 
 ### Subdomains
 

@@ -3,6 +3,33 @@ title: "Actualizar a 2.0"
 description: "Pasos para actualizar tu instalación de Zylon a la versión 2.0."
 ---
 
-{/* to-write */}
+Desde la 2.0 gestionas Zylon con **zylonctl**, un programa y una consola en tu ordenador. zylon-cli no puede instalar la 2.0.
 
-Esta guía todavía no está escrita.
+## Antes de empezar
+
+- [ ] Zylon está en la versión 1.58 o 1.59. Desde una más antigua, actualiza primero a la 1.59 con zylon-cli
+- [ ] Puedes entrar en el servidor por SSH con una clave, y usar `sudo`
+- [ ] Un momento en el que nadie use Zylon: se para durante la actualización
+
+## Actualiza
+
+<Steps>
+  <Step title="Instala zylonctl en tu ordenador">
+    Mira [Instalar zylonctl](/es/v2.0/operator-manual/install-zylonctl).
+  </Step>
+  <Step title="Pasa el servidor de zylon-cli a zylonctl">
+    Añade el servidor y elige **Finish migration**. Zylon sigue funcionando y se conservan todos los ajustes. Mira [Venir de zylon-cli](/es/v2.0/operator-manual/from-zylon-cli).
+  </Step>
+  <Step title="Actualiza a la 2.0">
+    Abre **Zylon › Zylon version**, elige la 2.0.0 y pulsa el botón de arriba. Primero hace una copia de seguridad y después todo lo que la versión necesita. Mira [Actualizar Zylon](/es/v2.0/operator-manual/operations/upgrade).
+  </Step>
+</Steps>
+
+<Warning>
+No se puede volver a zylon-cli, ni de la 2.0 a la 1.59, si no es restaurando una copia de seguridad.
+</Warning>
+
+## Después
+
+- Mira **Overview**: dice si Zylon funciona, y qué hacer si algo falla.
+- **Zylon version** muestra lo que esta versión te deja por hacer una vez, si hay algo.

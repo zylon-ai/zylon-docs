@@ -2,12 +2,22 @@
 title: Desinstalar Zylon
 ---
 
-Si sientes que algo salió mal con tu instalación, puedes desinstalar Zylon fácilmente.
+Esto quita Zylon del servidor. Antes, mira si lo que quieres resolver está en [Solución de problemas](/es/v2.0/operator-manual/troubleshooting/troubleshoot): casi ningún problema necesita una instalación nueva.
 
-Ten en cuenta que hacerlo **BORRARÁ TODOS TUS DATOS**, incluyendo usuarios, documentos cargados y demás. Este paso no se puede revertir.
+<Warning>
+Haz antes una [copia de seguridad](/es/v2.0/operator-manual/operations/backup) y cópiala a otro ordenador. Sin ella no hay vuelta atrás.
+</Warning>
 
-Ejecuta el siguiente comando para desinstalar zylon.
+En el servidor:
 
 ```bash
 helm uninstall -n zylon zylon
 ```
+
+Esto para Zylon y quita sus servicios. **No lo borra todo.** Esto se queda en el servidor:
+
+- los volúmenes con las bases de datos y los documentos
+- las copias de seguridad, en `/var/backups/zylon`
+- la configuración y la licencia, en `/etc/zylon`
+
+Si vuelves a instalar Zylon con zylonctl, los usa. Si nadie debe poder leer ya estos datos, borra los discos del servidor.

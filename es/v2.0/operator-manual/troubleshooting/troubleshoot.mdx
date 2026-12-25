@@ -182,13 +182,19 @@ Simplemente ejecuta el script en la máquina donde está instalado Zylon. Ejecut
   echo "¡Índices creados exitosamente!"
   ```
 
-## OpenEBS no está funcionando, haciendo que los PODs estén Pendientes
+## Los pods siguen pendientes y dicen que su volumen no está listo
 
-En ciertas situaciones, mientras Zylon se está instalando, puede causar que OpenEBS no se instale correctamente. Para remediar esto, puedes hacer lo siguiente:
+El servicio que da a Zylon sus discos (OpenEBS) no funciona. Instala otra vez los servicios del clúster. Tus datos se quedan donde están:
 
 ```bash
-kubectl delete pods,deployments,statefulsets,daemonsets,pv,pvc,sc --all -n zylon
-kubectl delete namespace openebs
-helm uninstall openebs -n openebs
-sudo zylon-cli sync
+zylonctl services status
+zylonctl services install
 ```
+
+En la consola, está en **Cluster & nodes › Cluster services**.
+
+<Warning>
+No borres nunca los volúmenes (`pv` y `pvc`) para resolver esto. Guardan las bases de datos y los documentos de Zylon.
+</Warning>
+
+Si los pods siguen esperando, [envía un archivo al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file).

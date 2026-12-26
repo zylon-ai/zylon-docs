@@ -40,14 +40,18 @@ Después está lo que sabe hacer un LLM. Cada modelo tiene lo suyo, y un [modelo
 |  | **Videos per request** | Vacío por defecto. Los vídeos quitan sitio al texto del chat |
 |  | **Largest image, in MB** | Aparece cuando el modelo lee imágenes. Vacío es sin límite propio |
 | **How it reasons** | **Reasoning** | Si puede pensar antes de responder |
-|  | **Level at the start** | Cuánto piensa cuando nadie elige un nivel |
+|  | **Level at the start** | Cuánto piensa en una petición que no dice nada de ello, como las de algunos programas que usan la API. Con "Automatic" no piensa, salvo que siempre lo haga. En los chats la gente lo enciende o lo apaga, y este nivel no se usa |
 |  | **Can answer without it** | Apagado si el modelo siempre piensa antes |
 |  | **Level low**, **Level high** y los demás | Los niveles que tiene el modelo. Su página de Hugging Face dice cuáles |
 | **Tools** | **Uses tools** | Si puede usar herramientas. Debajo eliges cuáles de las de Zylon, como **Search the web** |
 | **Documents** | **Tokens of documents** | Lo máximo que lee de los documentos para una respuesta. Vacío es lo que quepa en su contexto |
 | **Answers** | **Answers in JSON** | Si un programa puede pedir [una respuesta en JSON](/es/v2.0/developer-manual/build-with-zylon/working-with-messages#json-estructurado-json_schema) |
 
-Enciende solo lo que el modelo sabe hacer. Si no, sus respuestas pueden fallar. Si cambias un ajuste de un modelo compatible, el valor que Zylon tiene para él queda al lado del nombre, como "Zylon's catalog: 8000".
+Enciende solo lo que el modelo sabe hacer. Si no, sus respuestas pueden fallar.
+
+En algunas GPU, un modelo que podría leer imágenes viene preparado solo para texto, como `Qwen/Qwen3.8-27B` en una DGX Spark. Entonces **Other arguments** tiene `language_model_only`. Para darle imágenes, quítalo, rellena **Images per request** y mira otra vez **GPU memory**. Hazlo solo si los [modelos compatibles](/es/v2.0/operator-manual/ai-presets/presets) dicen que lee imágenes: otros no arrancan sin ese argumento.
+
+Si cambias un ajuste de un modelo compatible, el valor que Zylon tiene para él queda al lado del nombre, como "Zylon's catalog: 8000".
 
 El resto de la página es avanzado: cómo se reparten las GPU, cómo lee y escribe, con qué lo ejecuta vLLM, y la temperatura y la longitud de sus respuestas. **Other values while it reasons** tiene su propia temperatura y longitud para cuando el modelo piensa.
 
@@ -62,9 +66,25 @@ zylonctl models set Qwen/Qwen3.8-27B capabilities.input.images.max=2 capabilitie
 zylonctl sync
 ```
 
-El primer comando muestra cada ajuste con su nombre, y lo que Zylon tiene para él si el tuyo es distinto. El segundo los cambia: escribe todos los que quieras. Sin un valor, como en `capabilities.input.images.max=`, el ajuste se quita. Para apagar el razonamiento o las herramientas, escribe `capabilities.reasoning=false` o `capabilities.tools=false`.
+El primer comando muestra los ajustes que tienen tus modelos, con sus nombres, y lo que tiene Zylon si el tuyo es distinto. Un ajuste que un modelo no tiene no sale. El segundo comando los cambia: escribe todos los que quieras. Sin un valor, como en `capabilities.input.images.max=`, el ajuste se quita.
 
-El terminal no dice si el modelo sigue cabiendo en la GPU. Si cambias su contexto o su memoria, míralo en la consola antes de `zylonctl sync`.
+Estos son los nombres de los ajustes de la consola:
+
+| Ajuste | Qué escribir |
+|---|---|
+| **Images per request** | `capabilities.input.images.max=2` |
+| **Videos per request** | `capabilities.input.videos.max=1` |
+| **Largest image, in MB** | `capabilities.input.images.max_megabytes=10` |
+| **Reasoning** | Encendido: `capabilities.reasoning.levels=off,low,high`, con los niveles que tiene el modelo. Sin `off`, siempre piensa. Apagado: `capabilities.reasoning=false` |
+| **Level at the start** | `capabilities.reasoning.default=low`, uno de sus niveles |
+| **Uses tools** | Encendido: `capabilities.tools.parallel=true`. Apagado: `capabilities.tools=false` |
+| Las herramientas de Zylon que usa | `capabilities.tools.built_in=webSearch,webFetch`. Las otras son `databaseQuery`, `semanticSearch` y `codeExecution` |
+| **Tokens of documents** | `capabilities.search.max_tokens=4000` |
+| **Answers in JSON** | `capabilities.output.json_schema=true` |
+
+Si el primer comando muestra `engine.language_model_only: true`, el modelo solo lee texto. Para dar imágenes a uno que, según los [modelos compatibles](/es/v2.0/operator-manual/ai-presets/presets), sabe leerlas, escribe también `engine.language_model_only=`.
+
+El terminal no dice si el modelo sigue cabiendo en la GPU. Si cambias su contexto, su memoria o sus imágenes, míralo en la consola antes de `zylonctl sync`.
 
 Si dice que la instancia no tiene una lista propia de modelos de IA, [añade antes los modelos en la consola](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otros-modelos).
 

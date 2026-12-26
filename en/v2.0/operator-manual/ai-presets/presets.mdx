@@ -9,7 +9,7 @@ Many other models of Hugging Face can run too, [with settings that you fill in](
 
 ## Models that answer
 
-Each table has the models that start to fit with that much GPU memory, that of all the GPUs of a server together. A larger GPU also runs the ones for the smaller. The context is the one with that memory, in tokens, and most models read more on a larger GPU.
+Each table has the models that start to fit with that much GPU memory, that of all the GPUs of a server together. A larger GPU also runs the ones for the smaller. The context, in tokens, and the images are the ones with that memory. Most models read more text on a larger GPU, and a few also start to read images.
 
 Under GPU is what can run its files. **Any** is any recent NVIDIA GPU. **Blackwell** is NVIDIA's newest generation, such as RTX PRO 6000 Blackwell, RTX 5090 and DGX Spark: only those read files in NVFP4.
 
@@ -58,7 +58,7 @@ Under GPU is what can run its files. **Any** is any recent NVIDIA GPU. **Blackwe
 | `Qwen/Qwen3-VL-32B-Instruct` | 25k | Yes | Any |
 | `Qwen/Qwen3-VL-8B-Instruct` | 16k | Yes | Any |
 | `Qwen/Qwen3.5-35B-A3B` | 128k | Yes | Blackwell |
-| `Qwen/Qwen3.8-27B` | 128k | Yes | L40S, H100, H200 or Blackwell |
+| `Qwen/Qwen3.8-27B` | 128k | Yes, but [not on DGX Spark](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs) | L40S, H100, H200 or Blackwell |
 | `Qwen/Qwen4-35B-A3B` | 128k | Yes | RTX A6000, L40S, RTX PRO 6000 or DGX Spark |
 | `BSC-LT/salamandra-7b-instruct-2606` | 32k | No | Any |
 

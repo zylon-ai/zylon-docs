@@ -68,7 +68,7 @@ Zylon 2.0 no tiene presets. Cuando eliges la versión, zylonctl apunta cada mode
 
 - **Tenías un preset, o modelos tuyos.** Se quedan como están. Desde entonces [cambias cada modelo por separado](/es/v2.0/operator-manual/ai-presets/getting-started).
 - **Nadie eligió nunca los modelos.** La página lo dice. Elige el LLM antes de actualizar, porque la 2.0 trae [otros modelos, que muchas GPU no pueden usar](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva). Como modelo de embedding, elige el que funciona ahora.
-- **Un modelo deja de leer imágenes.** Con esta versión, unos pocos solo leen texto. zylonctl dice cuál cuando eliges la versión. Para las imágenes, [añade otro modelo](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otros-modelos) después de actualizar.
+- **Un modelo deja de leer imágenes.** Con esta versión, unos pocos solo leen texto. Cuando eliges la versión, **Logs**, en la parte de abajo de la consola, dice cuál. Hasta que actualizas, `zylonctl release drift` también lo dice. Para las imágenes, [añade otro modelo](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otros-modelos) después de actualizar.
 - **zylonctl no puede dejar un modelo como está.** Dice cuál y qué hacer, y hasta entonces no elige la versión.
 
 <Warning>
@@ -98,14 +98,14 @@ Si los escribiste en un archivo de **Configuration › Advanced**:
 - zylonctl vuelve a escribir el archivo sin `ai.config`. Los ajustes de todo el servidor se quedan en él, en `zylonGPT`, así que cámbialos ahí. Los comentarios del archivo se pierden, así que cópialo antes si los necesitas.
 - Un archivo apagado se queda como estaba. Quítale `ai.config` antes de encenderlo, o la 2.0 no se puede aplicar.
 
-**Logs**, en la parte de abajo de la consola, dice qué archivos ha vuelto a escribir y qué ajustes ya no existen. Si nadie eligió nunca los modelos, `maximumContextLength` y `supportCitations` de un archivo están entre ellos: ajústalos en tus modelos cuando los elijas.
+**Logs**, en la parte de abajo de la consola, dice qué archivos ha vuelto a escribir y qué ajustes ya no existen. Elige la versión en la consola y léelo en ese momento, antes de cerrar zylonctl: no se guarda, y el terminal no lo muestra. Si nadie eligió nunca los modelos, `maximumContextLength` y `supportCitations` de un archivo están entre ellos: ajústalos en tus modelos cuando los elijas.
 
 **Te pide** que corrijas esto, y hasta entonces no elige la versión:
 
 | Qué encuentra | Qué hacer |
 |---|---|
-| Un archivo con `ai.preset`, `ai.quantization` o modelos propios en `ai.config.models` | Quítalo del archivo, o apaga el archivo. No apliques ese cambio: elige otra vez la versión, y mira que en "Your AI models" están los que funcionan ahora |
-| `inference.default` o `embedding.default` con el nombre de un modelo que no tienes | Escribe el nombre de uno que tengas, o quita la línea |
+| Un archivo con `ai.preset`, `ai.quantization` o modelos propios en `ai.config.models` | Quítalo del archivo, o apaga el archivo. Pulsa **Save for later** en la barra de abajo, no **Apply changes**. Elige otra vez la versión, y mira que en "Your AI models" están los que funcionan ahora |
+| `inference.default` o `embedding.default` con el nombre de un modelo que no tienes | Escribe el nombre que uno de los tuyos tenía antes de la 2.0, como `qwen-3-8-27b` y no `Qwen/Qwen3.8-27B`. O escribe `""`, y Zylon usa el primero de la lista. No basta con quitar la línea, porque Zylon sigue funcionando con ella. Pulsa **Save for later** y elige otra vez la versión |
 
 ## Programas que usan la API
 

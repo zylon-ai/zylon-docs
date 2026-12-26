@@ -95,7 +95,7 @@ El mismo cuerpo de mensaje se usa en ZylonGPT y en el campo `pgpt` de las petici
 | `tool_choice` | object o null | Selección y validación de herramientas, descritas abajo. |
 | `tool_context` | object[] o null | Contexto tipado, como `ingested_artifact` o `sql_database`; consulta la guía de la herramienta correspondiente. |
 | `mcp_servers` | object[] o null | Servidores MCP cuyas herramientas puede usar el modelo. Cada uno necesita `url`. Consulta [Servidores MCP](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#servidores-mcp). |
-| `thinking` | object o null | `enabled` es `false` por defecto. Con `enabled: true`, el modelo piensa en su nivel más alto, también si envías `budget_tokens`. Con `type: "enabled"` y `budget_tokens`, piensa en un nivel medio, sea cual sea el número. Para elegir el nivel, usa `output_config.effort`. Un modelo que no puede razonar lo ignora. |
+| `thinking` | object o null | Sin él, el modelo piensa en el nivel que el operador eligió para él, o no piensa si no hay ninguno. Con `enabled: false`, no piensa. Con `enabled: true`, el modelo piensa en su nivel más alto, también si envías `budget_tokens`. Con `type: "enabled"` y `budget_tokens`, piensa en un nivel medio, sea cual sea el número. Para elegir el nivel, usa `output_config.effort`. Un modelo que no puede razonar lo ignora. |
 | `output_config` | object o null | `effort`: `low`, `medium`, `high` o `max`. Zylon usa el nivel más cercano que tenga el modelo. `format` opcional, descrito abajo. |
 | `cache_control` | object o null | Se acepta, sin efecto. |
 | `temperature`, `top_p` | number o null | Opciones de muestreo, de 0 a 1. Cualquier otro valor falla con `400`. |

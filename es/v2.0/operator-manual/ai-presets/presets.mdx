@@ -9,7 +9,7 @@ También puedes usar muchos otros modelos de Hugging Face, [con ajustes que rell
 
 ## Modelos que responden
 
-Cada tabla tiene los modelos que empiezan a caber con esa memoria de GPU, la de todas las GPU de un servidor juntas. Una GPU mayor también puede con los de las más pequeñas. El contexto es el que tienen con esa memoria, en tokens, y la mayoría lee más en una GPU mayor.
+Cada tabla tiene los modelos que empiezan a caber con esa memoria de GPU, la de todas las GPU de un servidor juntas. Una GPU mayor también puede con los de las más pequeñas. El contexto, en tokens, y las imágenes son los que tienen con esa memoria. La mayoría lee más texto en una GPU mayor, y unos pocos también empiezan a leer imágenes.
 
 En la columna GPU está qué puede leer sus archivos. **Cualquiera** es cualquier GPU reciente de NVIDIA. **Blackwell** es la generación más nueva de NVIDIA, como RTX PRO 6000 Blackwell, RTX 5090 y DGX Spark: solo esas leen archivos en NVFP4.
 
@@ -58,7 +58,7 @@ En la columna GPU está qué puede leer sus archivos. **Cualquiera** es cualquie
 | `Qwen/Qwen3-VL-32B-Instruct` | 25k | Sí | Cualquiera |
 | `Qwen/Qwen3-VL-8B-Instruct` | 16k | Sí | Cualquiera |
 | `Qwen/Qwen3.5-35B-A3B` | 128k | Sí | Blackwell |
-| `Qwen/Qwen3.8-27B` | 128k | Sí | L40S, H100, H200 o Blackwell |
+| `Qwen/Qwen3.8-27B` | 128k | Sí, pero [no en DGX Spark](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo) | L40S, H100, H200 o Blackwell |
 | `Qwen/Qwen4-35B-A3B` | 128k | Sí | RTX A6000, L40S, RTX PRO 6000 o DGX Spark |
 | `BSC-LT/salamandra-7b-instruct-2606` | 32k | No | Cualquiera |
 

@@ -5,10 +5,6 @@ description: "Añade herramientas propias al chat."
 
 Un plugin da al chat herramientas nuevas, por ejemplo para buscar algo en un programa de tu empresa. Funciona dentro de tu instancia.
 
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. Un plugin es uno de ellos, así que el asistente responde sin sus herramientas.
-</Warning>
-
 <Tabs>
 <Tab title="Consola">
 
@@ -31,7 +27,25 @@ zylonctl sync
 </Tab>
 </Tabs>
 
-El interruptor de su fila apaga un plugin sin borrarlo:
+## Usarlo en un chat
+
+Un plugin es un servidor MCP. Un chat tiene sus herramientas cuando alguien añade su dirección al proyecto:
+
+1. Aplica los cambios, para que el plugin funcione.
+2. En **Configuration › Plugins**, abre el menú de su fila, elige **Details** y copia su **MCP address**, como `https://zylon.example.com/api/plugins/tickets/mcp`.
+3. Enciende el [**MCP connector**](/es/v2.0/operator-manual/configuration/features/feat-mcp).
+4. En el proyecto, pulsa **Nuevo conector** y elige **Servidor MCP**. Pega la dirección. En **Autenticación**, elige **Ninguna**, o **La credencial de cada usuario** si el plugin pide una credencial. Los plugins no aceptan **Autenticación con Bearer Token**.
+5. Pulsa **Conectar**, enciende las herramientas que puedan usar los chats y pulsa **Hecho**.
+
+Mira el [conector MCP](/es/v2.0/user-manual/tools/mcp-connector) para elegirlo en un chat.
+
+<Note>
+La IA de Zylon abre esta dirección desde dentro de tu instancia, y por defecto [no puede conectarse a direcciones IP privadas](/es/v2.0/operator-manual/configuration/network/private-databases). Si la dirección de tu Zylon lleva a una y el chat dice que el servidor MCP no está disponible, habla con el soporte de Zylon.
+</Note>
+
+## Apagarlo o borrarlo
+
+El interruptor de su fila apaga un plugin sin borrarlo. En el terminal, `disable` hace lo mismo, y `remove` lo borra:
 
 ```bash
 zylonctl plugins disable tickets

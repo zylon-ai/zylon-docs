@@ -218,6 +218,8 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/list?collection={collectionID}" \
 ```
 </Accordion>
 
+When a part of a file couldn't be read, such as a page of a scan, its entry also has `unread`: a list of sentences that say what is missing. The `task_result` of an async ingest has it too, although its `task_status` is `SUCCESS`, so check it.
+
 ## Retrieving content
 
 ### Full content
@@ -356,5 +358,6 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 - **404**: the task doesn't exist.
 - **413**: input too large for a single ingest.
 - **422**: the `options` of the ingest name a reader or a model that Zylon can't use.
+- **503**, when you delete: an earlier task for the same artifact is still stopping. Nothing was started, so send the request again.
 - **529**: Zylon is busy. Wait and retry.
 - **Async failures**: when `task_status` becomes `FAILURE`, `task_result` is a text that says why. Fix the input and retry.

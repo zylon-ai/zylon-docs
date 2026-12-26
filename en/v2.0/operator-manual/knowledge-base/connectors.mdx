@@ -5,10 +5,6 @@ description: "Let people connect their own Gmail, SharePoint, Jira and other acc
 
 A connector is an app that people can link their own account to, such as Gmail, SharePoint or Jira. Assistants and MCP servers then work with it as that person: each one only uses their own account, with only the access that you allow.
 
-<Warning>
-In Zylon 2.0, chats can't use the tools of MCP servers. That is how a chat reaches these accounts, so in a chat the assistant can't work with them.
-</Warning>
-
 You add connectors in the Backoffice. You need the role Operator or SuperAdmin.
 
 ## Add a connector
@@ -51,6 +47,17 @@ With Microsoft, fill in **Tenant** with your directory's ID. Without it, account
 ## What people do
 
 They open **Credentials** in the workspace. Under **Apps you can connect**, they press **Connect** and sign in with their own account.
+
+## Use the accounts in a chat
+
+A connected account gives a chat nothing by itself. The chat needs an MCP server that can work with Zylon's credentials, such as a [plugin](/en/v2.0/operator-manual/configuration/plugins):
+
+1. In the project, [add the MCP server](/en/v2.0/user-manual/tools/mcp-connector). In **Authentication**, choose **Each user's own credential**, and then the app.
+2. In the chat, choose that connector.
+
+Each person's chats work with their own account. Somebody who hasn't connected theirs gets no tools from that server.
+
+The MCP server can get the credential of the person who is chatting. Add only servers that you trust.
 
 ## Change or remove a connector
 

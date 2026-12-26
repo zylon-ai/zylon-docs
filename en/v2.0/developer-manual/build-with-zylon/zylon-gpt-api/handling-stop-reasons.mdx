@@ -28,7 +28,7 @@ Example response (truncated):
 
 ## Stop reason values
 
-Only the seven model-generation values below are `stop_reason` values.
+Only the eight model-generation values below are `stop_reason` values.
 
 | stop_reason | Why it happens | What to do |
 | --- | --- | --- |
@@ -36,9 +36,10 @@ Only the seven model-generation values below are `stop_reason` values.
 | `max_tokens` | The response hit your `max_tokens` limit. | Increase `max_tokens` or ask the model to continue. |
 | `stop_sequence` | The model generated one of your custom stop sequences. | Treat output as complete at the boundary or adjust/remove the sequence. |
 | `tool_use` | The model wants you to run one of your custom tools. Built-in tools alone never stop with `tool_use`: Zylon runs them and returns `server_tool_use` blocks. | Execute the tool and return a `tool_result` block. If the model asked for a built-in tool at the same time, its `server_tool_use` has no result yet: send the answer back unchanged with your `tool_result`, and Zylon runs it. |
-| `pause_turn` | Zylon called the model 100 times in this request, the most that it can. | To go on, send the conversation again with this answer at the end, unchanged, and the same tools. |
-| `refusal` | The model refused for safety or policy reasons. | Surface the refusal or re‑prompt with allowed content. |
+| `pause_turn` | Zylon called the model 100 times in this request, the most that it can. | To go on, send the conversation again with this answer at the end, unchanged, the same tools and the same MCP servers. |
+| `refusal` | The model refused for safety or policy reasons. `stop_details` can have the `category` and an `explanation`. | Surface the refusal or re‑prompt with allowed content. |
 | `model_context_window_exceeded` | The conversation and the answer filled everything that the model can read. | Treat the answer as cut. Send a shorter conversation. |
+| `schema_enforcement_failed` | The answer isn't the JSON that the request asked for. | Don't parse it. Send the request again. |
 
 ## Interaction outcomes
 
@@ -50,12 +51,13 @@ Failures before generation may return an HTTP error envelope. During streaming, 
 
 | Error type | Status | Why it happens | What to do |
 | --- | --- | --- | --- |
-| `invalid_request_error` | 400 | Something in the request is wrong, such as a model that doesn't exist, an artifact that was never ingested or a tool without its settings. Or it has more tokens than the model can read. | Fix the request, or send less. |
-| `permission_error` | 403 | The token lacks access to the referenced resource. | Check org/project membership and artifact visibility. |
-| `not_found_error` | 404 | The webhook doesn't exist. | Check the ID. |
+| `invalid_request_error` | 400 | Something in the request is wrong, such as an artifact that was never ingested, a tool without its settings or an MCP server that doesn't answer. Or it has more tokens than the model can read. | Fix the request, or send less. |
+| `permission_error` | 403 | The token lacks access to the referenced resource, or an MCP server refused its credentials. | Check org/project membership and artifact visibility, or the `authorization_token` of the MCP server. |
+| `not_found_error` | 404 | The model, the webhook, the asynchronous message, the task or the file doesn't exist. | Check the name or the ID. |
 | `request_too_large` | 413 | The body of the request is larger than 300 MiB. | Send smaller files. |
 | `rate_limit_error` | 429 | Too many requests, or a quota is used up. | Wait and retry. |
 | `api_error` | 500 | Something failed inside, or a document that the request uses is still being read. | Wait and retry with exponential backoff. |
+| `timeout_error` | 500 or 504 | The answer took too long. | Wait and retry. |
 | `overloaded_error` | 529 | The system is temporarily overloaded. | Retry with backoff and jitter. |
 
-An asynchronous message, a task or a file that doesn't exist also returns `404`, but without an error type: the answer only has `detail`, a text that says what is missing.
+The error of a message also has `error.detail`. Its `code` tells apart causes that have the same type, such as `REQUEST_TOO_LARGE_ERROR` (more tokens than the model can read), `INVALID_REQUEST_TOOL_SUPPORTED_ERROR` (the model can't use tools) and `INVALID_REQUEST_IMAGE_SUPPORT_ERROR` (it can't read images).

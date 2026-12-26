@@ -6,11 +6,7 @@ description: "Muestra el conector MCP en los chats."
 
 <Note>**Característica en Alpha**</Note>
 
-Con esto encendido, la gente puede añadir un servidor MCP a un proyecto y elegirlo en un chat. Por defecto está apagado.
-
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. El conector se puede añadir y elegir, pero el asistente responde sin sus herramientas.
-</Warning>
+Con esto encendido, la gente puede usar las herramientas de un servidor MCP desde un chat. Por defecto está apagado.
 
 <Tabs>
 <Tab title="Consola">
@@ -31,5 +27,13 @@ zylonctl sync
 
 </Tab>
 </Tabs>
+
+Cada persona añade el servidor a su proyecto: mira el [conector MCP](/es/v2.0/user-manual/tools/mcp-connector).
+
+## Qué necesita el servidor
+
+- **Una dirección web**, con `http` o `https`. Un servidor que se arranca con un comando no funciona.
+- **Que se llegue a él desde dos sitios:** desde la IA de Zylon, cuando lo usa un chat, y desde el navegador de quien lo añade. El navegador solo se conecta si el servidor acepta peticiones desde la dirección de tu Zylon (CORS).
+- **Un modelo de IA que pueda usar herramientas.** Con otro, los chats que usan el servidor fallan. Es **Tools**, en [los ajustes del modelo](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo).
 
 Si el servidor MCP está en tu propia red, [deja también que Zylon llegue a él](/es/v2.0/operator-manual/configuration/network/private-databases). Hasta entonces no puede conectarse.

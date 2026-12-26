@@ -218,6 +218,8 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/list?collection={collectionID}" \
 ```
 </Accordion>
 
+Cuando una parte de un archivo no se pudo leer, como una página de un escaneo, su entrada tiene también `unread`: una lista de frases que dicen qué falta. El `task_result` de una ingesta asíncrona también lo tiene, aunque su `task_status` sea `SUCCESS`, así que compruébalo.
+
 ## Recuperar contenido
 
 ### Contenido completo
@@ -352,5 +354,6 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 - **404**: la tarea no existe.
 - **413**: entrada demasiado grande para una ingesta.
 - **422**: las `options` de la ingesta nombran un lector o un modelo que Zylon no puede usar.
+- **503**, al eliminar: una tarea anterior del mismo artefacto todavía se está parando. No se ha iniciado nada, así que envía la petición otra vez.
 - **529**: Zylon está ocupado. Espera y reintenta.
 - **Fallos asíncronos**: cuando `task_status` es `FAILURE`, `task_result` es un texto que dice el motivo. Corrige la entrada y reintenta.

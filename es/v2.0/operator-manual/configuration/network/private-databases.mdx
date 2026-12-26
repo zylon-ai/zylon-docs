@@ -38,7 +38,7 @@ zylonctl config fields private databases
 El siguiente comando sustituye la lista entera, así que escribe en él todas las direcciones que quieras conservar. Este permite una base de datos PostgreSQL y un servidor MCP:
 
 ```bash
-zylonctl config set 'network_policy.external_data_egress=[{"cidrs":["192.0.2.50/32"],"ports":[5432],"services":["zylon-gpt","sandbox-database"]},{"cidrs":["192.0.2.60/32"],"ports":[8000],"services":["zylon-gpt","zylon-backend"]}]'
+zylonctl config set 'network_policy.external_data_egress=[{"cidrs":["192.0.2.50/32"],"ports":[5432],"services":["zylon-gpt","sandbox-database"]},{"cidrs":["192.0.2.60/32"],"ports":[8000],"services":["zylon-gpt"]}]'
 zylonctl sync
 ```
 
@@ -63,10 +63,8 @@ En la terminal, `services` dice quién puede conectarse. No lo pongas para permi
 |---|---|---|
 | `zylon-gpt` | La IA: los chats y sus herramientas | Bases de datos, servidores MCP |
 | `sandbox-database` | Donde se ejecutan las preguntas a una base de datos | Bases de datos, junto con `zylon-gpt` |
-| `zylon-backend` | La aplicación: Workspace y Backoffice | Servidores MCP, junto con `zylon-gpt`. También servidores de archivos, y un SIEM que recibe los logs |
+| `zylon-backend` | La aplicación: Workspace y Backoffice | Servidores de archivos, las [apps](/es/v2.0/operator-manual/knowledge-base/connectors) a las que la gente vincula sus cuentas, y un SIEM que recibe los logs |
 | `n8n` | Los flujos de n8n | Aquello a lo que se conecten tus flujos |
-
-En Zylon 2.0, [los chats no pueden usar las herramientas de los servidores MCP](/es/v2.0/operator-manual/configuration/features/feat-mcp), aunque permitas su dirección.
 
 Si un servidor MCP identifica a las personas con un proveedor de identidad de tu red, permite también la dirección de ese proveedor.
 

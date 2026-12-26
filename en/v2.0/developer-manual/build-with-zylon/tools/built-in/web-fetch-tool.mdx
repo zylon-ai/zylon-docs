@@ -83,9 +83,11 @@ These blocks have no `is_error` field. To detect a failure, check whether `conte
 | --- | --- |
 | `invalid_tool_input` | The model called the tool without a valid URL |
 | `url_too_long` | The URL has more than 250 characters |
+| `url_not_in_prior_context` | The URL isn't in the conversation |
 | `url_not_allowed` | Zylon isn't allowed to open that address |
 | `url_not_accessible` | The page doesn't exist, needs a sign-in, or doesn't answer |
 | `unsupported_content_type` | It isn't a page or a document that Zylon can read |
+| `content_too_large` | The page is larger than what Zylon can read |
 | `max_uses_exceeded` | The request reached the tool's `max_uses` |
 | `unavailable` | The tool failed. Try again |
 
@@ -95,7 +97,7 @@ See [How built-in tool results are returned](/en/v2.0/developer-manual/build-wit
 
 ## Tips
 
-- The URL must appear in the user message.
+- The URL must appear in the conversation: in a user message, or in a result of web search, web fetch or one of your own tools.
 - Keep the prompt concise to reduce extraction time.
 
 ## Next steps

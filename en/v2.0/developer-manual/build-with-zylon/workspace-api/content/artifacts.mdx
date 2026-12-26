@@ -586,10 +586,6 @@ curl -X POST "https://{BASE_URL}/api/v1/app/artifact" \
   </Tab>
 
   <Tab title="McpServer">
-<Warning>
-In Zylon 2.0, chats can't use the tools of MCP servers. You can create this artifact, but the assistant answers without its tools.
-</Warning>
-
 <Accordion title="props body">
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -597,13 +593,17 @@ In Zylon 2.0, chats can't use the tools of MCP servers. You can create this arti
 | `tool_configuration` | object \| null | No | Tool allowlist configuration. |
 | `tool_configuration.enabled` | boolean | No | Whether tools are enabled. Defaults to `true`. |
 | `tool_configuration.allowed_tools` | string[] \| null | No | Tool names clients may call through this MCP server. |
+| `credential_id` | string \| null | No | One stored credential, for the server to use. Only its owner can use the server. |
+| `credential_kind` | string \| null | No | Kind of credential, such as `gmail`. Each person uses their own credential of that kind, and somebody without one gets no tools from the server. |
 | `private_props.url` | string | Yes | MCP server URL. |
 | `private_props.use_bearer_auth` | boolean | No | Whether to authenticate with bearer auth. Defaults to `false`. |
-| `private_props.authorization_token` | string \| null | No | Authorization token when the server expects a custom authorization token. Mask the value. |
+| `private_props.authorization_token` | string \| null | No | Access token of an OAuth sign-in, sent to the server as a bearer token. `refresh_token` renews it. Mask the value. |
 | `private_props.refresh_token` | string \| null | No | OAuth refresh token. Mask the value. |
 | `private_props.client_id` | string \| null | No | OAuth client identifier. |
 | `private_props.client_secret` | string \| null | No | OAuth client secret. Mask the value. |
 | `private_props.bearer_token` | string \| null | No | Bearer token when bearer auth is enabled. Mask the value. |
+
+Send only one way to sign in: `credential_id`, `credential_kind`, or the fields of `private_props`. The address of a [plugin](/en/v2.0/operator-manual/configuration/plugins#use-it-in-a-chat) only accepts the first two, or none.
 </Accordion>
 
 ```bash

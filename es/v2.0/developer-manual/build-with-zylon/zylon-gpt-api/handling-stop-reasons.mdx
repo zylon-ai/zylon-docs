@@ -28,7 +28,7 @@ Ejemplo de respuesta (truncada):
 
 ## Valores de `stop_reason`
 
-Solo los siete valores de generación siguientes son valores de `stop_reason`.
+Solo los ocho valores de generación siguientes son valores de `stop_reason`.
 
 | stop_reason | Por qué ocurre | Qué hacer |
 | --- | --- | --- |
@@ -36,9 +36,10 @@ Solo los siete valores de generación siguientes son valores de `stop_reason`.
 | `max_tokens` | La respuesta llegó al límite de `max_tokens`. | Aumenta `max_tokens` o pide continuar. |
 | `stop_sequence` | Se generó una secuencia de parada configurada por ti. | Considera la salida completa en ese punto o ajusta la secuencia. |
 | `tool_use` | El modelo necesita que ejecutes una de tus herramientas personalizadas. Las herramientas integradas solas nunca paran con `tool_use`: Zylon las ejecuta y devuelve bloques `server_tool_use`. | Ejecuta la herramienta y devuelve un bloque `tool_result`. Si el modelo pidió a la vez una herramienta integrada, su `server_tool_use` todavía no tiene resultado: envía de vuelta la respuesta sin cambios con tu `tool_result`, y Zylon la ejecuta. |
-| `pause_turn` | Zylon llamó al modelo 100 veces en esta petición, el máximo. | Para seguir, envía otra vez la conversación con esta respuesta al final, sin cambios, y las mismas herramientas. |
-| `refusal` | El modelo se negó por razones de seguridad o políticas. | Muestra la negativa o re‑formula con contenido permitido. |
+| `pause_turn` | Zylon llamó al modelo 100 veces en esta petición, el máximo. | Para seguir, envía otra vez la conversación con esta respuesta al final, sin cambios, las mismas herramientas y los mismos servidores MCP. |
+| `refusal` | El modelo se negó por razones de seguridad o políticas. `stop_details` puede tener la `category` y una `explanation`. | Muestra la negativa o re‑formula con contenido permitido. |
 | `model_context_window_exceeded` | La conversación y la respuesta llenaron todo lo que el modelo puede leer. | Trata la respuesta como cortada. Envía una conversación más corta. |
+| `schema_enforcement_failed` | La respuesta no es el JSON que pedía la petición. | No la leas como JSON. Envía la petición otra vez. |
 
 ## Resultados de la interacción
 
@@ -50,12 +51,13 @@ Los fallos anteriores a la generación pueden devolver un objeto de error HTTP. 
 
 | Tipo de error | Estado | Por qué ocurre | Qué hacer |
 | --- | --- | --- | --- |
-| `invalid_request_error` | 400 | Algo de la petición está mal, como un modelo que no existe, un artefacto que nunca se ingirió o una herramienta sin sus ajustes. O tiene más tokens de los que el modelo puede leer. | Corrige la petición, o envía menos. |
-| `permission_error` | 403 | El token no tiene acceso al recurso referenciado. | Revisa la pertenencia a la organización/proyecto y la visibilidad del artefacto. |
-| `not_found_error` | 404 | El webhook no existe. | Revisa el ID. |
+| `invalid_request_error` | 400 | Algo de la petición está mal, como un artefacto que nunca se ingirió, una herramienta sin sus ajustes o un servidor MCP que no responde. O tiene más tokens de los que el modelo puede leer. | Corrige la petición, o envía menos. |
+| `permission_error` | 403 | El token no tiene acceso al recurso referenciado, o un servidor MCP rechazó sus credenciales. | Revisa la pertenencia a la organización/proyecto y la visibilidad del artefacto, o el `authorization_token` del servidor MCP. |
+| `not_found_error` | 404 | El modelo, el webhook, el mensaje asíncrono, la tarea o el archivo no existe. | Revisa el nombre o el ID. |
 | `request_too_large` | 413 | El cuerpo de la petición ocupa más de 300 MiB. | Envía archivos más pequeños. |
 | `rate_limit_error` | 429 | Demasiadas peticiones, o se ha agotado una cuota. | Espera y reintenta. |
 | `api_error` | 500 | Algo falló por dentro, o todavía se está leyendo un documento que usa la petición. | Espera y reintenta con backoff exponencial. |
+| `timeout_error` | 500 o 504 | La respuesta tardó demasiado. | Espera y reintenta. |
 | `overloaded_error` | 529 | El sistema está temporalmente sobrecargado. | Reintenta con backoff y algo de jitter (aleatorización). |
 
-Un mensaje asíncrono, una tarea o un archivo que no existe también devuelve `404`, pero sin tipo de error: la respuesta solo tiene `detail`, un texto que dice qué falta.
+El error de un mensaje tiene además `error.detail`. Su `code` distingue causas que tienen el mismo tipo, como `REQUEST_TOO_LARGE_ERROR` (más tokens de los que el modelo puede leer), `INVALID_REQUEST_TOOL_SUPPORTED_ERROR` (el modelo no puede usar herramientas) e `INVALID_REQUEST_IMAGE_SUPPORT_ERROR` (no puede leer imágenes).

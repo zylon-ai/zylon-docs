@@ -6,10 +6,6 @@ title: "Conector MCP"
 <span id="conector-mcp" />
 El Conector MCP (Protocolo de contexto de modelo) te permite integrar servidores MCP externos en un **Proyecto**, exponiendo sus herramientas al LLM de forma controlada y compartible.
 
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. Puedes añadir y elegir un conector como dice esta página, pero el asistente responde sin sus herramientas.
-</Warning>
-
 > **Cambio importante**: Los conectores MCP ya no se añaden directamente dentro de chats. Ahora son **conectores compartidos a nivel de proyecto**.
 
 <Warning>
@@ -24,14 +20,19 @@ En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. P
 Para crear un conector MCP:
 
 1. Abre tu **Barra lateral del proyecto**
-2. Haz clic en **Conectores**
-3. Haz clic en **Crear conector**
-4. Selecciona **MCP**
-5. Configura los **detalles de conexión MCP**
-6. Habilita el **Bearer Auth** y añade tu token si tu MCP lo requiere
-7. Establece la conexión
+2. En **Conectores**, haz clic en **Nuevo conector**
+3. Selecciona **Servidor MCP**. Si tu Zylon tiene Studio, selecciona **Añadir MCP** y después **Personalizado**
+4. Escribe el **Nombre del servidor MCP** y la **URL del servidor MCP**
+5. Elige cómo se identifica, en **Autenticación**
+6. Haz clic en **Conectar**
+7. Enciende las herramientas que puedan usar los chats y haz clic en **Hecho**
 
-Una vez que la conexión sea exitosa, puedes configurar qué herramientas MCP están disponibles.
+| Autenticación | Cuándo elegirla |
+|---|---|
+| **Ninguna** | El servidor es abierto, o pide él mismo que inicies sesión, en el navegador |
+| **Autenticación con Bearer Token** | El proveedor del servidor te dio un token. Todo el proyecto usa el servidor con él |
+| **Tu credencial** | Una de tus credenciales de Zylon. Solo tú puedes usar el conector |
+| **La credencial de cada usuario** | Cada persona usa su propia cuenta de una app, como su propio Gmail. Quien no haya conectado la suya no tiene las herramientas de este servidor |
 
 
 <iframe
@@ -48,7 +49,7 @@ Una vez que la conexión sea exitosa, puedes configurar qué herramientas MCP es
 
 ## Selección de herramientas
 
-Después de que se establezca la conexión MCP, debes seleccionar las herramientas que el conector expondrá.
+Después de que se establezca la conexión MCP, ninguna herramienta está encendida. Debes seleccionar las herramientas que el conector expondrá.
 
 ### Por qué importa la selección de herramientas
 
@@ -110,9 +111,24 @@ Esto permite experimentación segura sin afectar proyectos compartidos.
 
 ## Requisitos y consideraciones
 
-- El servidor MCP debe ser accesible desde el entorno del conector
+- El servidor MCP necesita una dirección web, con `http` o `https`. Tanto Zylon como tu navegador tienen que poder llegar a él
 - Solo se admiten herramientas compatibles con MCP
 - Los permisos de herramientas se aplican según la configuración del conector
+- Un chat no puede usar dos conectores con la misma dirección
+- Una herramienta nueva del servidor hay que encenderla en el conector. Después, un chat puede tardar cinco minutos en verla, o lo que diga el servidor, un día como máximo
+
+---
+
+## Si falla
+
+Si falla una herramienta, el asistente lee el error y sigue. Si el que no responde es el servidor, falla el mensaje entero:
+
+| Qué dice el chat | Qué hacer |
+|---|---|
+| Uno o más servidores MCP son inválidos o no están disponibles | Comprueba que el servidor funciona. En el menú del conector, elige **Reconectar servidor MCP**, o quita el conector del chat |
+| MCP falló al autentificarse | Vuelve a iniciar sesión con **Reconectar servidor MCP**, o cambia el token del conector |
+
+Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de una herramienta puede tener hasta 16 MiB. Si un mensaje se para mientras trabaja una herramienta, Zylon no repite esa llamada.
 
 ---
 

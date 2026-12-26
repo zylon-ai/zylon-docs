@@ -81,9 +81,11 @@ Estos bloques no tienen campo `is_error`. Para detectar un fallo, comprueba si `
 | --- | --- |
 | `invalid_tool_input` | El modelo llamó a la herramienta sin una URL válida |
 | `url_too_long` | La URL tiene más de 250 caracteres |
+| `url_not_in_prior_context` | La URL no está en la conversación |
 | `url_not_allowed` | Zylon no tiene permiso para abrir esa dirección |
 | `url_not_accessible` | La página no existe, pide iniciar sesión o no responde |
 | `unsupported_content_type` | No es una página ni un documento que Zylon pueda leer |
+| `content_too_large` | La página es mayor de lo que Zylon puede leer |
 | `max_uses_exceeded` | La petición llegó al `max_uses` de la herramienta |
 | `unavailable` | La herramienta falló. Inténtalo otra vez |
 
@@ -93,7 +95,7 @@ Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/
 
 ## Consejos
 
-- La URL debe aparecer en el mensaje.
+- La URL debe aparecer en la conversación: en un mensaje del usuario, o en un resultado de la búsqueda web, de la lectura web o de una herramienta tuya.
 - Mantén el prompt conciso.
 
 ## Próximos pasos

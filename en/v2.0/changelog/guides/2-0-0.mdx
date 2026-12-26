@@ -36,10 +36,6 @@ Most instances didn't, and have nothing to do here. Look at your files in **Conf
 
 If a file has `features.codeExecution.useGptProxy: false`, take that line out. With it, 2.0 can't be installed.
 
-### If your chats use MCP servers
-
-In 2.0, chats can't use the tools of [MCP servers](/en/v2.0/user-manual/tools/mcp-connector). The connectors stay in their projects, but the assistant answers without their tools. If people need them, talk to Zylon support before you upgrade.
-
 ## Upgrade
 
 <Steps>
@@ -92,8 +88,8 @@ Tell the people whose programs use the API. A program needs a change if it does 
 **With the tools:**
 
 - Uses `tabular_analysis_v1` or `summarize_v1`. They are gone: use [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
-- Reads the `container` of the answer to use the same files again. It isn't there: [choose the ID yourself](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#select-a-container) and send it each time. Without it, and without a `correlation_id`, each request gets an empty sandbox.
-- Sends `mcp_servers`. The model doesn't get their tools.
+- Expects the files of an earlier request without saying which. A request without `container` or `correlation_id` gets a new, empty sandbox: send the `id` of the `container` of the last answer, or [choose the ID yourself](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#select-a-container).
+- Reads the names of the tools of [MCP servers](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#mcp-servers). `name` is now `mcp__<server>__<tool>`; the server's own name is in `raw_name`.
 - Sends more than one `ingested_artifact` to [semantic search](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool). It fails with `400`: put them all in one.
 - Trusts that a tool named in `tool_choice` is always called. [The model can still answer with text](/en/v2.0/developer-manual/build-with-zylon/tools/custom/custom-tools).
 - Reads the `content` of a `server_tool_result` as a text. It is always a list of blocks.
@@ -102,12 +98,13 @@ Tell the people whose programs use the API. A program needs a change if it does 
 **With the answers:**
 
 - Reads `exception` in the `error` events of a stream, or waits for `message_stop` after one. An `error` is the last event.
-- Reads the `start_timestamp` or the `stop_timestamp` of a block, or the `request_summary` of a validation. They are gone.
+- Reads the `request_summary` of a validation. It is gone.
 
 ## After it
 
 - If people signed in with Google or Microsoft, [connect them again](/en/v2.0/operator-manual/authentication/company-sign-in). Until then only a Zylon password works.
 - Run `zylonctl restart assistant` once. Then Zylon also knows the last documents that were read before the upgrade.
+- Tell people that Zylon no longer shortens long chats. When one fills what the AI model can read, they have to start a new one.
 - Look at **Overview**: it says whether Zylon works, and what to do if something doesn't.
 - If a file is still **Pending** a long time after, delete it and upload it again. The other documents, the chats and the Skills are as before, and Zylon doesn't read anything again.
 - **Zylon version** lists what this version leaves for you to do once, if anything.

@@ -77,7 +77,7 @@ Zylon runs built-in tools on the server, inside the same request. Each call appe
 
 | Tool | Result block |
 | --- | --- |
-| `semantic_search`, `database_query`, `present_files`, `present_server`, skills | `server_tool_result` (`content`, `is_error`) |
+| `semantic_search`, `database_query`, `present_files`, `present_server`, skills, MCP tools | `server_tool_result` (`content`, `is_error`) |
 | `web_search` | `web_search_tool_result` |
 | `web_fetch` | `web_fetch_tool_result` |
 | Code execution: `bash_code_execution` | `bash_code_execution_tool_result` |
@@ -96,6 +96,71 @@ Zylon runs built-in tools on the server, inside the same request. Each call appe
 ```
 
 Don't send results back for built-in tools: Zylon has already run them. The exception is an answer that also calls one of your tools: then the built-in ones wait, and Zylon runs them when you [send the result of yours](/en/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#stop-reason-values). `stop_reason: "tool_use"` and `tool_result` blocks apply only to [custom tools](#custom-tools). Each tool guide shows its result format.
+
+## MCP servers
+
+The assistant can also use the tools of MCP servers. Name the servers in `mcp_servers`. Zylon connects to them and runs the calls:
+
+```bash
+curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
+  -H "Authorization: Bearer {API_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "default",
+    "max_tokens": 1024,
+    "messages": [
+      { "role": "user", "content": "Which open tickets does ACME have?" }
+    ],
+    "mcp_servers": [
+      {
+        "name": "tickets",
+        "url": "https://mcp.example.com/mcp",
+        "authorization_token": "{MCP_TOKEN}",
+        "tool_configuration": { "allowed_tools": ["search_tickets"] }
+      }
+    ]
+  }'
+```
+
+| Field | Description |
+| --- | --- |
+| `url` | Required. An `http` or `https` address. If its path ends in `/sse`, Zylon uses HTTP+SSE. With any other, it uses streamable HTTP. |
+| `name` | Name of the server, which goes in the names of its tools. `mcp` by default. |
+| `authorization_token` | Zylon sends it to the server as a bearer token. |
+| `tool_configuration` | `allowed_tools` has the tools to offer, by the names that the server gives them. Without it, the model gets all of them. `enabled: false` leaves the server out. |
+| `cache_key` | Zylon keeps the list of tools of a server for some minutes, for each token. If your tokens change often, send here something that doesn't, such as the ID of the user. Two users who can see different tools need different keys. |
+
+Any other field, such as `headers`, is ignored. The model has to be able to use tools: if it can't, the request fails with `400`. If the server is in a private network, your operator has to [allow its address](/en/v2.0/operator-manual/configuration/network/private-databases).
+
+A call and its result look like the ones of the built-in tools:
+
+```json
+[
+  { "type": "server_tool_use", "id": "srvtoolu_5e6f", "name": "mcp__tickets__search_tickets", "raw_name": "search_tickets", "input": { "customer": "ACME" } },
+  {
+    "type": "server_tool_result",
+    "tool_use_id": "srvtoolu_5e6f",
+    "content": [{ "type": "text", "text": "2 open tickets: #128, #131" }],
+    "is_error": false
+  }
+]
+```
+
+The model calls each tool `mcp__<server>__<tool>`. Zylon changes a name that is longer than 64 characters, or that has other characters than letters, digits, `_` and `-`. To know which tool it was, read `raw_name`: it is the server's own name.
+
+### When something fails
+
+- **A call fails:** its result has `is_error: true` and a text that says why. The assistant reads it and goes on.
+- **Zylon can't get the list of tools:** the request fails with `400` and the code `INVALID_REQUEST_INVALID_MCP_ERROR`. If the server refused the credentials, with `403` and `PERMISSION_MCP_AUTH_ERROR`. In a stream, it can be an `error` event. See [Errors](/en/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#errors).
+
+Zylon waits up to 30 seconds for the list of tools and up to 10 minutes for each call. An answer of a server can have up to 16 MiB.
+
+### What isn't supported
+
+- Servers that are started with a command (stdio).
+- Resources, prompts and tasks, and servers that ask something back during a call (sampling and elicitation).
+- `mcp_toolset` in `tools`. Choose the tools with `tool_configuration`.
+- `refresh_token`. This API doesn't give you the new tokens, so send an `authorization_token` that is still valid.
 
 ## Custom tools
 

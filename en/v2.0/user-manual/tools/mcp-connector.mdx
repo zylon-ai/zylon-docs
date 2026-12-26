@@ -6,10 +6,6 @@ title: "MCP Connector"
 <span id="mcp-connector" />
 The MCP (Model Context Protocol) Connector allows you to integrate external MCP servers into a **Project**,exposing their tools to the LLM in a controlled and shareable way.
 
-<Warning>
-In Zylon 2.0, chats can't use the tools of MCP servers. You can add and choose a connector as this page says, but the assistant answers without its tools.
-</Warning>
-
 > **Important change**: MCP connectors are no longer added directly inside chats. They are now **project-level shared connectors**.
 
 <Warning>
@@ -24,14 +20,19 @@ In Zylon 2.0, chats can't use the tools of MCP servers. You can add and choose a
 To create an MCP connector:
 
 1. Open your **Project Sidebar**
-2. Click **Connectors**
-3. Click **Create connector**
-4. Select **MCP**
-5. Configure the **MCP connection details**
-6. Check **Bearer Auth** and set the token if you MCP requires it
-7. Establish the connection
+2. In **Connectors**, click **New connector**
+3. Select **MCP Server**. If your Zylon has Studio, select **Add MCP** and then **Custom**
+4. Write the **Name of MCP server** and the **URL of MCP server**
+5. Choose how it signs in, in **Authentication**
+6. Click **Connect**
+7. Turn on the tools that the chats may use, and click **Done**
 
-Once the connection is successful, you can configure which MCP tools are available.
+| Authentication | When to choose it |
+|---|---|
+| **None** | The server is open, or it asks you to sign in itself, in the browser |
+| **Bearer Authentication** | The server's provider gave you a token. Everybody in the project uses the server with it |
+| **Your credential** | One of your credentials in Zylon. Only you can use the connector |
+| **Each user's own credential** | Each person uses their own account of an app, such as their own Gmail. Somebody who hasn't connected theirs gets no tools from this server |
 
 
 <iframe
@@ -48,7 +49,7 @@ Once the connection is successful, you can configure which MCP tools are availab
 
 ## Tool Selection
 
-After the MCP connection is established, you must select the tools the connector will expose.
+After the MCP connection is established, no tool is on. You must select the tools the connector will expose.
 
 ### Why Tool Selection Matters
 
@@ -110,9 +111,24 @@ This allows safe experimentation without impacting shared projects.
 
 ## Requirements and Considerations
 
-- The MCP server must be reachable from the connector environment
+- The MCP server needs a web address, with `http` or `https`. Both Zylon and your browser must be able to reach it
 - Only MCP-compliant tools are supported
 - Tool permissions are enforced based on connector configuration
+- A chat can't use two connectors with the same address
+- A new tool of the server has to be turned on in the connector. After that, a chat can take five minutes to see it, or as long as the server says, up to a day
+
+---
+
+## If It Fails
+
+If a tool fails, the assistant reads the error and goes on. If the server itself doesn't answer, the whole message fails:
+
+| What the chat says | What to do |
+|---|---|
+| One or more MCP servers are invalid or unavailable | Check that the server works. In the menu of the connector, choose **Reconnect MCP server**, or take the connector out of the chat |
+| MCP authorization failed | Sign in again with **Reconnect MCP server**, or change the token of the connector |
+
+Zylon waits up to 30 seconds for the list of tools and up to 10 minutes for each call. An answer of a tool can have up to 16 MiB. If a message stops while a tool works, Zylon doesn't run that call again.
 
 ---
 

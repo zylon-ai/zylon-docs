@@ -484,6 +484,8 @@ Error:
 
 Zylon runs the search itself, so `encrypted_content` contains the result text as plain text, not encrypted data.
 
+In 2.0, the text is in `content`, and `encrypted_content` is always empty.
+
 Error (`content` is an object, not a list):
 
 ```json
@@ -1298,6 +1300,10 @@ Error:
 <Accordion title="MCP tools">
 
 MCP tools keep the MCP server's tool name and return the content blocks the MCP server produced.
+
+<Note>
+In 2.0, `name` is `mcp__<server>__<tool>`, the server's own name is in `raw_name`, and `content` is always a list, also in an error. See [MCP servers](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#mcp-servers).
+</Note>
 
 <Tabs>
 <Tab title="1.57">

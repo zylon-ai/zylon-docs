@@ -94,7 +94,7 @@ El mismo cuerpo de mensaje se usa en ZylonGPT y en el campo `pgpt` de las petici
 | `tools` | object[] o null | Definiciones de herramientas. Consulta [Herramientas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools). |
 | `tool_choice` | object o null | Selección y validación de herramientas, descritas abajo. |
 | `tool_context` | object[] o null | Contexto tipado, como `ingested_artifact` o `sql_database`; consulta la guía de la herramienta correspondiente. |
-| `mcp_servers` | object[] o null | Se acepta, sin efecto. El modelo no recibe las herramientas de esos servidores. |
+| `mcp_servers` | object[] o null | Servidores MCP cuyas herramientas puede usar el modelo. Cada uno necesita `url`. Consulta [Servidores MCP](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#servidores-mcp). |
 | `thinking` | object o null | `enabled` es `false` por defecto. Con `enabled: true`, el modelo piensa en su nivel más alto, también si envías `budget_tokens`. Con `type: "enabled"` y `budget_tokens`, piensa en un nivel medio, sea cual sea el número. Para elegir el nivel, usa `output_config.effort`. Un modelo que no puede razonar lo ignora. |
 | `output_config` | object o null | `effort`: `low`, `medium`, `high` o `max`. Zylon usa el nivel más cercano que tenga el modelo. `format` opcional, descrito abajo. |
 | `cache_control` | object o null | Se acepta, sin efecto. |
@@ -121,7 +121,9 @@ Los campos que admiten null pueden omitirse. Una opción que no admite null pero
 | --- | --- | --- |
 | `system` | `text` | Cadena opcional. |
 | `system` | `extensions` | string[] opcional; actualmente admite `zylon`. |
-| `system` | `citations`, `blob_visibility`, `prompt`, `use_default_prompt` | Se aceptan, sin efecto. |
+| `system` | `prompt` | Objeto con `tools`, `thinking`, `code_execution` y `skills`, todos `false` por defecto. Con `true`, Zylon le explica al modelo cómo hacerlo. En una petición sin `system`, los cuatro están encendidos. |
+| `system` | `use_default_prompt` | Obsoleto. `true` enciende los cuatro de `prompt`. |
+| `system` | `citations`, `blob_visibility` | Se aceptan, sin efecto. |
 | `tool_choice` | `type` | String; `auto`. |
 | `tool_choice` | `name` | Cadena opcional que identifica una herramienta. |
 | `tool_choice` | `disable_parallel_tool_use` | Boolean; `false`. |
@@ -139,13 +141,15 @@ Los campos que admiten null pueden omitirse. Una opción que no admite null pero
 | --- | --- | --- |
 | `id`, `type`, `role`, `model` | string | ID de mensaje, tipo `message`, rol `assistant` y nombre del modelo que ha respondido, también cuando pediste `default`. |
 | `created` | integer | Milisegundos desde epoch. |
-| `content` | object[] | Bloques de contenido. Consulta [cómo se devuelven los resultados de las herramientas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas). |
-| `stop_reason` | string o null | `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal` o `model_context_window_exceeded`. |
+| `content` | object[] | Bloques de contenido. Consulta [cómo se devuelven los resultados de las herramientas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas). Cada uno tiene `start_timestamp` y `stop_timestamp`, que puedes enviar de vuelta sin cambios. |
+| `stop_reason` | string o null | `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, `model_context_window_exceeded` o `schema_enforcement_failed`. |
+| `stop_details` | object o null | Solo después de un `refusal`: `type`, y `category` y `explanation` cuando los da el modelo. |
 | `interaction_stop_reason` | string o null | Resultado global de la interacción: `stop`, `error`, `cancelled` o `refusal`. |
-| `usage` | object | `input_tokens` y `output_tokens`. |
+| `container` | object o null | El sandbox que usó la [ejecución de código](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#seleccionar-un-contenedor): su `id` y `expires_at`. |
+| `usage` | object | `input_tokens` y `output_tokens`. Cuando hay algo que contar, también `cache_read_input_tokens`, `cache_creation_input_tokens`, y `server_tool_use` con `web_search_requests` y `web_fetch_requests`. |
 | `errors` | object[] | Detalles de errores cuando estén disponibles. |
 
-Los demás campos de `usage`, como los de la caché, son siempre `null`. Los campos que admiten null pueden omitirse en la respuesta. No hay un campo `stop_sequence` en el nivel superior; usa `stop_reason: "stop_sequence"`. Consulta [Motivos de parada](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons).
+`input_tokens` no cuenta los tokens de la caché: súmale los dos campos `cache_` para saber cuánto ocupó el prompt entero. Los campos que admiten null pueden omitirse en la respuesta. No hay un campo `stop_sequence` en el nivel superior; usa `stop_reason: "stop_sequence"`. Consulta [Motivos de parada](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons).
 
 </Accordion>
 
@@ -164,7 +168,9 @@ Para pedir un solo modelo con `GET /api/gpt/v1/models/{id}`, usa `default` o su 
 
 ## Validar una solicitud
 
-Usa `/messages/validate` para comprobar la forma del cuerpo de la petición antes de enviar una solicitud real. Si la petición es correcta, devuelve `200` y `valid: true`. Si no lo es, devuelve `400`, con `valid: false` y la lista de `errors`.
+Usa `/messages/validate` para comprobar la forma del cuerpo de la petición antes de enviar una solicitud real. Si la petición es correcta, devuelve `200` y `valid: true`. Si no lo es, devuelve `400`, con `valid: false` y la lista de `errors`. Un cuerpo mal formado, o un modelo que no existe, recibe el [error habitual](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#errores), sin `valid`.
+
+También se conecta a las bases de datos y a los servidores MCP que nombra la petición. Si no puede, la petición no es válida.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -273,6 +279,8 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 
 Si necesitas salida legible por máquina, usa `output_config.format.type` = `json_schema` e incluye el esquema en `output_config.format.schema`.
 
+Comprueba `stop_reason` antes de leer el JSON. Con `schema_enforcement_failed`, la respuesta no es el JSON que pediste, aunque el estado sea `200`: envía la petición otra vez.
+
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   -H "Authorization: Bearer {API_TOKEN}" \
@@ -356,7 +364,7 @@ curl -N -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 <Accordion title="Ejemplo de eventos">
 ```text
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{}}}
+data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{"input_tokens":0,"output_tokens":0}}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","content_block":{"type":"text","text":""}}

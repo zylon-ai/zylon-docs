@@ -27,7 +27,7 @@ The first time you access the n8n instance, you'll be asked to create an adminis
 
 **Steps to create the administrator account:**
 
-1. Go to `https://n8n.<your_zylon_domain>/n8n`
+1. Go to `https://n8n.<your_zylon_domain>`
 2. Complete the registration form
 3. Accept the terms of use
 4. Click "Create account"
@@ -89,11 +89,7 @@ Now you can use Zylon's chat model in n8n to create automated workflows.
 
 # Using MCP from Chat to Connect with n8n Workflows
 
-<Warning>
-In Zylon 2.0, chats can't use the tools of MCP servers. A chat can't start a workflow this way. Zylon's model in n8n, as explained above, works.
-</Warning>
-
-Zylon also allows you to use MCP (Model Call Protocol) from the chat to interact with n8n workflows.
+Zylon also allows you to use MCP (Model Context Protocol) from the chat to interact with n8n workflows.
 This enables users to execute workflows directly from the chat interface.
 To do this, you must first create a workflow in n8n that is designed to be called from MCP.
 
@@ -122,15 +118,15 @@ Once the workflow is configured and tested in n8n, we can call it from Zylon cha
 
 1. Open the chat interface in Zylon
 2. Select a project and navigate to the connectors section
-3. Click "New Connector" and select "Add MCP Server"
+3. Click **New connector** and select **MCP Server**. If your Zylon has Studio, select **Add MCP** and then **Custom**
 4. Configure the following options:
-   - **Name**: Descriptive name for the connector (e.g., n8n MCP)
-   - **MCP Server URL**: Paste the "Test URL" we copied from the MCP Server Trigger node in n8n
-   - **Authentication**: Select **Bearer**
-   - **Bearer Token**: Paste the secure token you created in n8n for this connector
-5. Click "Connect" (if an error occurs, make sure the workflow in n8n is active)
-6. Navigate to the chat section and select the MCP connector we just created
-7. Now we can send messages in the chat that will call the workflow in n8n through MCP
+   - **Name of MCP server**: Descriptive name for the connector (e.g., n8n MCP)
+   - **URL of MCP server**: Paste the "Production URL" we copied from the MCP Server Trigger node in n8n
+   - **Authentication**: Select **Bearer Authentication** and paste the secure token you created in n8n for this connector
+5. Click **Connect** (if an error occurs, make sure the workflow in n8n is active)
+6. Turn on the tools that the chat may use, and click **Done**
+7. Navigate to the chat section and select the MCP connector we just created
+8. Now we can send messages in the chat that will call the workflow in n8n through MCP
 
 Additional documentation about MCP and its use in Zylon can be found [here](/en/v2.0/user-manual/tools/mcp-connector#mcp-connector).
 ---

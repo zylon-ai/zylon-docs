@@ -191,6 +191,8 @@ def generate_json(instructions: str, json_schema: dict) -> dict:
             },
         }
     )
+    if response["stop_reason"] == "schema_enforcement_failed":
+        raise RuntimeError("The answer isn't the JSON that was asked for. Run the script again.")
     json_str = response['content'][0]['text']
     return json.loads(json_str)
 

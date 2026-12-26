@@ -61,7 +61,7 @@ En solicitudes dudosas, pídelo explícitamente (por ejemplo, "ejecuta código p
 | Parámetro | Tipo | Descripción |
 |-----------|------|-------------|
 | `command` | string | Obligatorio. El comando de shell que se ejecuta. |
-| `timeout` | integer | Opcional. Tiempo máximo en segundos. Sin él, el comando no tiene un límite propio. |
+| `timeout` | integer | Opcional. Tiempo máximo en segundos. Sin él, el comando se para a los 60 segundos, o tras el límite que puso tu operador. |
 | `restart` | boolean | Opcional. Reinicia el espacio de trabajo. |
 
 Cada llamada se ejecuta en una shell nueva. Los archivos persisten entre llamadas; las variables de entorno y `cd`, no.
@@ -79,7 +79,7 @@ Las rutas relativas se resuelven respecto al espacio de trabajo (`/home/agent/wo
 
 ## Contenedores
 
-Un contenedor es un sandbox aislado con su propio sistema de archivos. Su ID lo eliges tú, y la respuesta no lo repite: guárdalo en tu programa. No puede ser `.` ni `..`, ni contener `/`.
+Un contenedor es un sandbox aislado con su propio sistema de archivos. Su ID lo eliges tú, o lo crea Zylon. No puede ser `.` ni `..`, ni contener `/`.
 
 ### Seleccionar un contenedor
 
@@ -96,8 +96,16 @@ Establece el campo `container` de nivel superior con el ID que quieras usar. Si 
 ```
 
 <Warning>
-Si omites `container`, la solicitud usa su `correlation_id` como nombre del sandbox. Sin ese tampoco, recibe un sandbox nuevo y vacío, y después no puedes recuperar sus archivos. Usa tu propio ID de `container` en cada conversación o tarea.
+Si omites `container`, la solicitud usa su `correlation_id` como nombre del sandbox. Sin ese tampoco, recibe un sandbox nuevo y vacío. Usa un ID de `container` para cada conversación o tarea.
 </Warning>
+
+Cuando una solicitud usa el sandbox, la respuesta dice cuál. En un streaming, llega en `message_delta`, como `delta.container`:
+
+```json
+"container": { "id": "sales-analysis-2026-q3", "expires_at": "2026-10-08T10:40:00Z" }
+```
+
+Envía ese `id` como `container` en la siguiente solicitud, o como `scope_id` en la [Files API](#trabajar-con-archivos), para llegar a los mismos archivos. `expires_at` es cuándo se apaga el sandbox si nadie lo usa. Sus archivos se conservan.
 
 ### Reutilizar un contenedor
 
@@ -135,7 +143,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 
 Cuando un contenedor está inactivo, su sandbox se apaga para liberar recursos, pero sus archivos se conservan. La siguiente solicitud con el mismo ID arranca un sandbox nuevo con los mismos archivos. Los paquetes instalados, los procesos en ejecución y el estado de la shell no se conservan.
 
-Para empezar desde cero, usa un ID de `container` nuevo o [elimina los archivos](#eliminar-archivos).
+Para empezar desde cero, usa un ID de `container` nuevo o [elimina todo lo que hay en el contenedor](#eliminar-archivos).
 
 ### Estructura del sistema de archivos
 
@@ -144,7 +152,7 @@ Para empezar desde cero, usa un ID de `container` nuevo o [elimina los archivos]
 | `/home/agent/workspace/` | lectura y escritura | Directorio de trabajo. Archivos temporales y resultados intermedios. |
 | `/mnt/user-data/uploads/` | solo lectura | Archivos que subes a través de la [Files API](#trabajar-con-archivos). |
 | `/mnt/user-data/outputs/` | lectura y escritura | Entregables. Los archivos de esta carpeta se pueden listar y descargar a través de la Files API. |
-| `/mnt/skills/` | solo lectura | Skills cargadas para la solicitud, una carpeta por skill. |
+| `/mnt/skills/` | solo lectura | Las skills de la solicitud, una carpeta por skill. |
 
 <Tip>
 Si tu aplicación espera un archivo generado, pide al asistente que lo guarde en `/mnt/user-data/outputs/` (por ejemplo, "guarda el gráfico como `/mnt/user-data/outputs/chart.png`").
@@ -176,6 +184,7 @@ Usa la Files API para colocar archivos en un contenedor antes de una solicitud, 
 | `GET` | `/api/gpt/v1/files/{file_id}/content?scope_id={container}` | Descargar el contenido de un archivo |
 | `DELETE` | `/api/gpt/v1/files/{file_id}?scope_id={container}` | Eliminar un archivo |
 | `DELETE` | `/api/gpt/v1/files?scope_id={container}&prefix={prefix}` | Eliminar todos los archivos subidos bajo un prefijo |
+| `DELETE` | `/api/gpt/v1/files?scope_id={container}&whole_scope=true` | Eliminar todo lo que hay en el contenedor |
 
 ### Subir archivos
 
@@ -344,6 +353,13 @@ curl -X DELETE "https://{BASE_URL}/api/gpt/v1/files?scope_id=my-container&prefix
 { "prefix": "data/2026/", "deleted_count": 3, "type": "prefix_deleted" }
 ```
 
+Elimina todo lo que hay en el contenedor: los archivos subidos, las salidas y el directorio de trabajo, que ninguna lista muestra:
+
+```bash
+curl -X DELETE "https://{BASE_URL}/api/gpt/v1/files?scope_id=my-container&whole_scope=true" \
+  -H "Authorization: Bearer {API_TOKEN}"
+```
+
 ### Ejemplo completo
 
 ```python
@@ -383,8 +399,7 @@ for item in files["data"]:
             out.write(content.content)
 
 # 4. Limpiar
-for item in files["data"]:
-    requests.delete(f"{BASE}/files/{item['id']}", params={"scope_id": CONTAINER}, headers=HEADERS)
+requests.delete(f"{BASE}/files", params={"scope_id": CONTAINER, "whole_scope": "true"}, headers=HEADERS)
 ```
 
 ## Ejecución de código en la Workspace API

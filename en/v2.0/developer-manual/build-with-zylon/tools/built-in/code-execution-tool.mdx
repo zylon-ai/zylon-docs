@@ -61,7 +61,7 @@ For borderline requests, ask explicitly (for example, "run code to verify this")
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `command` | string | Required. The shell command to run. |
-| `timeout` | integer | Optional. Timeout in seconds. Without it, the command has no limit of its own. |
+| `timeout` | integer | Optional. Timeout in seconds. Without it, the command stops after 60 seconds, or after the limit that your operator set. |
 | `restart` | boolean | Optional. Resets the workspace. |
 
 Each call runs in a new shell. Files persist between calls; environment variables and `cd` do not.
@@ -79,7 +79,7 @@ Relative paths resolve against the workspace (`/home/agent/workspace/`).
 
 ## Containers
 
-A container is an isolated sandbox with its own file system. You choose its ID, and the response doesn't repeat it: keep it in your program. It can't be `.` or `..`, or contain `/`.
+A container is an isolated sandbox with its own file system. You choose its ID, or Zylon makes one. It can't be `.` or `..`, or contain `/`.
 
 ### Select a container
 
@@ -96,8 +96,16 @@ Set the top-level `container` field to the ID you want to use. If the container 
 ```
 
 <Warning>
-If you omit `container`, the request uses its `correlation_id` as the name of the sandbox. Without that one either, it gets a new, empty sandbox, and you can't get its files afterwards. Use your own `container` ID for each conversation or task.
+If you omit `container`, the request uses its `correlation_id` as the name of the sandbox. Without that one either, it gets a new, empty sandbox. Use one `container` ID for each conversation or task.
 </Warning>
+
+When a request uses the sandbox, the response says which one. In a stream, it comes in `message_delta`, as `delta.container`:
+
+```json
+"container": { "id": "sales-analysis-2026-q3", "expires_at": "2026-10-08T10:40:00Z" }
+```
+
+Send that `id` as `container` in the next request, or as `scope_id` in the [Files API](#work-with-files), to reach the same files. `expires_at` is when the idle sandbox is shut down. Its files stay.
 
 ### Reuse a container
 
@@ -135,7 +143,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 
 When a container is idle, its sandbox is shut down to free resources, but its files are kept. The next request with the same ID starts a fresh sandbox with the same files. Installed packages, running processes, and shell state aren't kept.
 
-To start clean, use a new `container` ID or [delete the files](#delete-files).
+To start clean, use a new `container` ID or [delete everything in the container](#delete-files).
 
 ### File system layout
 
@@ -144,7 +152,7 @@ To start clean, use a new `container` ID or [delete the files](#delete-files).
 | `/home/agent/workspace/` | read-write | Working directory. Scratch files and intermediate results. |
 | `/mnt/user-data/uploads/` | read-only | Files you upload through the [Files API](#work-with-files). |
 | `/mnt/user-data/outputs/` | read-write | Deliverables. Files here can be listed and downloaded through the Files API. |
-| `/mnt/skills/` | read-only | Skills loaded for the request, one folder per skill. |
+| `/mnt/skills/` | read-only | The skills of the request, one folder per skill. |
 
 <Tip>
 If your application expects a generated file, ask the assistant to save it to `/mnt/user-data/outputs/` (for example, "save the chart as `/mnt/user-data/outputs/chart.png`").
@@ -176,6 +184,7 @@ Use the Files API to put files into a container before a request, and to list, d
 | `GET` | `/api/gpt/v1/files/{file_id}/content?scope_id={container}` | Download file content |
 | `DELETE` | `/api/gpt/v1/files/{file_id}?scope_id={container}` | Delete one file |
 | `DELETE` | `/api/gpt/v1/files?scope_id={container}&prefix={prefix}` | Delete every uploaded file under a prefix |
+| `DELETE` | `/api/gpt/v1/files?scope_id={container}&whole_scope=true` | Delete everything in the container |
 
 ### Upload files
 
@@ -344,6 +353,13 @@ curl -X DELETE "https://{BASE_URL}/api/gpt/v1/files?scope_id=my-container&prefix
 { "prefix": "data/2026/", "deleted_count": 3, "type": "prefix_deleted" }
 ```
 
+Delete everything in the container: the uploads, the outputs and the working directory, which no list shows:
+
+```bash
+curl -X DELETE "https://{BASE_URL}/api/gpt/v1/files?scope_id=my-container&whole_scope=true" \
+  -H "Authorization: Bearer {API_TOKEN}"
+```
+
 ### End-to-end example
 
 ```python
@@ -383,8 +399,7 @@ for item in files["data"]:
             out.write(content.content)
 
 # 4. Clean up
-for item in files["data"]:
-    requests.delete(f"{BASE}/files/{item['id']}", params={"scope_id": CONTAINER}, headers=HEADERS)
+requests.delete(f"{BASE}/files", params={"scope_id": CONTAINER, "whole_scope": "true"}, headers=HEADERS)
 ```
 
 ## Code execution in the Workspace API

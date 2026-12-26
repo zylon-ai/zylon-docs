@@ -5,10 +5,6 @@ description: "Permite que la gente conecte su propio Gmail, SharePoint, Jira y o
 
 Un conector es una app a la que la gente puede vincular su propia cuenta, como Gmail, SharePoint o Jira. Los asistentes y los servidores MCP trabajan entonces con ella como esa persona: cada uno usa solo su propia cuenta, con el acceso que tú permitas.
 
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. Así es como un chat llega a estas cuentas, de modo que en un chat el asistente no puede trabajar con ellas.
-</Warning>
-
 Los conectores se añaden en el Backoffice. Necesitas el rol Operator o SuperAdmin.
 
 ## Añade un conector
@@ -51,6 +47,17 @@ Con Microsoft, rellena **Inquilino** con el ID de tu directorio. Sin él, tambi�
 ## Qué hace la gente
 
 Abre **Credenciales** en el workspace. En **Apps que puedes conectar**, pulsa **Conectar** e inicia sesión con su propia cuenta.
+
+## Usa las cuentas en un chat
+
+Una cuenta conectada no da nada a un chat por sí sola. El chat necesita un servidor MCP que sepa trabajar con las credenciales de Zylon, como un [plugin](/es/v2.0/operator-manual/configuration/plugins):
+
+1. En el proyecto, [añade el servidor MCP](/es/v2.0/user-manual/tools/mcp-connector). En **Autenticación**, elige **La credencial de cada usuario**, y después la app.
+2. En el chat, elige ese conector.
+
+Los chats de cada persona trabajan con su propia cuenta. Quien no haya conectado la suya no tiene las herramientas de ese servidor.
+
+El servidor MCP puede obtener la credencial de la persona que está en el chat. Añade solo servidores de los que te fíes.
 
 ## Cambia o quita un conector
 

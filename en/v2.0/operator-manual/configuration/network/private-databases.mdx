@@ -38,7 +38,7 @@ zylonctl config fields private databases
 The next command replaces the whole list, so write in it every address that you want to keep. This one allows a PostgreSQL database and an MCP server:
 
 ```bash
-zylonctl config set 'network_policy.external_data_egress=[{"cidrs":["192.0.2.50/32"],"ports":[5432],"services":["zylon-gpt","sandbox-database"]},{"cidrs":["192.0.2.60/32"],"ports":[8000],"services":["zylon-gpt","zylon-backend"]}]'
+zylonctl config set 'network_policy.external_data_egress=[{"cidrs":["192.0.2.50/32"],"ports":[5432],"services":["zylon-gpt","sandbox-database"]},{"cidrs":["192.0.2.60/32"],"ports":[8000],"services":["zylon-gpt"]}]'
 zylonctl sync
 ```
 
@@ -63,10 +63,8 @@ In the terminal, `services` says who may connect. Leave it out to allow all of Z
 |---|---|---|
 | `zylon-gpt` | The AI: chats and their tools | Databases, MCP servers |
 | `sandbox-database` | Where the questions to a database run | Databases, together with `zylon-gpt` |
-| `zylon-backend` | The application: workspace and Backoffice | MCP servers, together with `zylon-gpt`. Also file servers, and a SIEM that receives the logs |
+| `zylon-backend` | The application: workspace and Backoffice | File servers, the [apps](/en/v2.0/operator-manual/knowledge-base/connectors) that people link their accounts to, and a SIEM that receives the logs |
 | `n8n` | n8n workflows | What your workflows connect to |
-
-In Zylon 2.0, [chats can't use the tools of MCP servers](/en/v2.0/operator-manual/configuration/features/feat-mcp), also when you allow their address.
 
 If an MCP server signs people in through an identity provider in your network, allow the address of that provider too.
 

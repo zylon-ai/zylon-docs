@@ -36,10 +36,6 @@ La mayoría de las instancias no lo hizo, y aquí no tiene que hacer nada. Mira 
 
 Si un archivo tiene `features.codeExecution.useGptProxy: false`, quita esa línea. Con ella no se puede instalar la 2.0.
 
-### Si tus chats usan servidores MCP
-
-En la 2.0, los chats no pueden usar las herramientas de los [servidores MCP](/es/v2.0/user-manual/tools/mcp-connector). Los conectores se quedan en sus proyectos, pero el asistente responde sin sus herramientas. Si la gente las necesita, habla con el soporte de Zylon antes de actualizar.
-
 ## Actualiza
 
 <Steps>
@@ -92,8 +88,8 @@ Avisa a las personas cuyos programas usan la API. Un programa necesita un cambio
 **Con las herramientas:**
 
 - Usa `tabular_analysis_v1` o `summarize_v1`. Ya no existen: usa la [ejecución de código](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
-- Lee el `container` de la respuesta para volver a usar los mismos archivos. Ya no está: [elige tú el ID](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#seleccionar-un-contenedor) y envíalo cada vez. Sin él, y sin un `correlation_id`, cada petición tiene un sandbox vacío.
-- Envía `mcp_servers`. El modelo no recibe sus herramientas.
+- Espera encontrar los archivos de una petición anterior sin decir cuál. Una petición sin `container` ni `correlation_id` tiene un sandbox nuevo y vacío: envía el `id` del `container` de la última respuesta, o [elige tú el ID](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#seleccionar-un-contenedor).
+- Lee los nombres de las herramientas de los [servidores MCP](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#servidores-mcp). `name` es ahora `mcp__<servidor>__<herramienta>`; el nombre que usa el servidor está en `raw_name`.
 - Envía más de un `ingested_artifact` a la [búsqueda semántica](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool). Falla con `400`: ponlos todos en uno.
 - Da por hecho que siempre se llama a la herramienta nombrada en `tool_choice`. [El modelo puede responder con texto](/es/v2.0/developer-manual/build-with-zylon/tools/custom/custom-tools).
 - Lee el `content` de un `server_tool_result` como un texto. Siempre es una lista de bloques.
@@ -102,12 +98,13 @@ Avisa a las personas cuyos programas usan la API. Un programa necesita un cambio
 **Con las respuestas:**
 
 - Lee `exception` en los eventos `error` de un streaming, o espera `message_stop` después de uno. Un `error` es el último evento.
-- Lee el `start_timestamp` o el `stop_timestamp` de un bloque, o el `request_summary` de una validación. Ya no están.
+- Lee el `request_summary` de una validación. Ya no está.
 
 ## Después
 
 - Si la gente entraba con Google o Microsoft, [conéctalos otra vez](/es/v2.0/operator-manual/authentication/company-sign-in). Hasta entonces solo funciona la contraseña de Zylon.
 - Ejecuta `zylonctl restart assistant` una vez. Así Zylon conoce también los últimos documentos que se leyeron antes de actualizar.
+- Avisa a la gente de que Zylon ya no acorta los chats largos. Cuando uno llena lo que el modelo de IA puede leer, hay que empezar otro.
 - Mira **Overview**: dice si Zylon funciona, y qué hacer si algo falla.
 - Si un archivo sigue en **Pendientes** mucho después, elimínalo y súbelo otra vez. Los demás documentos, los chats y las Skills están como antes, y Zylon no vuelve a leer nada.
 - **Zylon version** muestra lo que esta versión te deja por hacer una vez, si hay algo.

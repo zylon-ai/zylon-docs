@@ -78,7 +78,7 @@ Empieza con ZylonGPT para enviar mensajes o usa la Workspace API para automatiza
 
     ```text
     event: message_start
-    data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{}}}
+    data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{"input_tokens":0,"output_tokens":0}}}
 
     event: content_block_delta
     data: {"type":"content_block_delta","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","delta":{"type":"text_delta","text":"Focus"}}
@@ -240,5 +240,5 @@ Las solicitudes de Workspace bajo `/api/v1/app/*` requieren la cabecera `x-org` 
 
 - **401/403**: token inválido, caducado, sin el scope necesario o emitido para el flujo incorrecto. Usa [Gestión de tokens de Workspace](/es/v2.0/developer-manual/get-started/token-management) para acceder a Workspace, o [Backoffice Developer Console](/es/v2.0/developer-manual/get-started/developer-console) para un token que funcione en las APIs de Workspace, ZylonGPT y Backoffice.
 - **404**: revisa tu base URL. Para ZylonGPT usa `https://{BASE_URL}/api/gpt/v1/`.
-- **400 (model not found)**: usa `"model": "default"`.
+- **404 (model not found)**: usa `"model": "default"`.
 - **405**: método incorrecto. `/messages` es `POST`.

@@ -77,7 +77,7 @@ Zylon ejecuta las herramientas integradas en el servidor, dentro de la misma sol
 
 | Herramienta | Bloque de resultado |
 | --- | --- |
-| `semantic_search`, `database_query`, `present_files`, `present_server`, skills | `server_tool_result` (`content`, `is_error`) |
+| `semantic_search`, `database_query`, `present_files`, `present_server`, skills, herramientas MCP | `server_tool_result` (`content`, `is_error`) |
 | `web_search` | `web_search_tool_result` |
 | `web_fetch` | `web_fetch_tool_result` |
 | Ejecución de código: `bash_code_execution` | `bash_code_execution_tool_result` |
@@ -96,6 +96,71 @@ Zylon ejecuta las herramientas integradas en el servidor, dentro de la misma sol
 ```
 
 No envíes resultados de vuelta para las herramientas integradas: Zylon ya las ha ejecutado. La excepción es una respuesta que también llama a una herramienta tuya: entonces las integradas esperan, y Zylon las ejecuta cuando [envías el resultado de la tuya](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#valores-de-stop_reason). `stop_reason: "tool_use"` y los bloques `tool_result` solo se aplican a las [herramientas personalizadas](#herramientas-personalizadas). Cada guía de herramienta muestra su formato de resultado.
+
+## Servidores MCP
+
+El asistente también puede usar las herramientas de servidores MCP. Nombra los servidores en `mcp_servers`. Zylon se conecta a ellos y ejecuta las llamadas:
+
+```bash
+curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
+  -H "Authorization: Bearer {API_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "default",
+    "max_tokens": 1024,
+    "messages": [
+      { "role": "user", "content": "Which open tickets does ACME have?" }
+    ],
+    "mcp_servers": [
+      {
+        "name": "tickets",
+        "url": "https://mcp.example.com/mcp",
+        "authorization_token": "{MCP_TOKEN}",
+        "tool_configuration": { "allowed_tools": ["search_tickets"] }
+      }
+    ]
+  }'
+```
+
+| Campo | Descripción |
+| --- | --- |
+| `url` | Obligatorio. Una dirección `http` o `https`. Si su ruta termina en `/sse`, Zylon usa HTTP+SSE. Con cualquier otra, usa streamable HTTP. |
+| `name` | Nombre del servidor, que va en los nombres de sus herramientas. Por defecto, `mcp`. |
+| `authorization_token` | Zylon se lo envía al servidor como bearer token. |
+| `tool_configuration` | `allowed_tools` tiene las herramientas que se ofrecen, con los nombres que les da el servidor. Sin él, el modelo las recibe todas. `enabled: false` deja fuera el servidor. |
+| `cache_key` | Zylon guarda unos minutos la lista de herramientas de un servidor, para cada token. Si tus tokens cambian a menudo, envía aquí algo que no cambie, como el ID del usuario. Dos usuarios que pueden ver herramientas distintas necesitan claves distintas. |
+
+Cualquier otro campo, como `headers`, se ignora. El modelo tiene que poder usar herramientas: si no puede, la petición falla con `400`. Si el servidor está en una red privada, tu operador tiene que [permitir su dirección](/es/v2.0/operator-manual/configuration/network/private-databases).
+
+Una llamada y su resultado son como los de las herramientas integradas:
+
+```json
+[
+  { "type": "server_tool_use", "id": "srvtoolu_5e6f", "name": "mcp__tickets__search_tickets", "raw_name": "search_tickets", "input": { "customer": "ACME" } },
+  {
+    "type": "server_tool_result",
+    "tool_use_id": "srvtoolu_5e6f",
+    "content": [{ "type": "text", "text": "2 open tickets: #128, #131" }],
+    "is_error": false
+  }
+]
+```
+
+El modelo llama a cada herramienta `mcp__<servidor>__<herramienta>`. Zylon cambia un nombre que tiene más de 64 caracteres, o que tiene otros caracteres que no sean letras, números, `_` y `-`. Para saber qué herramienta era, lee `raw_name`: es el nombre que usa el servidor.
+
+### Cuando algo falla
+
+- **Falla una llamada:** su resultado tiene `is_error: true` y un texto que dice el motivo. El asistente lo lee y sigue.
+- **Zylon no consigue la lista de herramientas:** la petición falla con `400` y el código `INVALID_REQUEST_INVALID_MCP_ERROR`. Si el servidor rechazó las credenciales, con `403` y `PERMISSION_MCP_AUTH_ERROR`. En un streaming, puede ser un evento `error`. Consulta [Errores](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#errores).
+
+Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de un servidor puede tener hasta 16 MiB.
+
+### Qué no se admite
+
+- Servidores que se arrancan con un comando (stdio).
+- Recursos, prompts y tareas, y servidores que preguntan algo durante una llamada (sampling y elicitation).
+- `mcp_toolset` en `tools`. Elige las herramientas con `tool_configuration`.
+- `refresh_token`. Esta API no te da los tokens nuevos, así que envía un `authorization_token` que todavía valga.
 
 ## Herramientas personalizadas
 

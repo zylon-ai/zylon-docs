@@ -586,10 +586,6 @@ curl -X POST "https://{BASE_URL}/api/v1/app/artifact" \
   </Tab>
 
   <Tab title="McpServer">
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. Puedes crear este artefacto, pero el asistente responde sin sus herramientas.
-</Warning>
-
 <Accordion title="props body">
 | Campo | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
@@ -597,13 +593,17 @@ En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. P
 | `tool_configuration` | object \| null | No | Configuración de allowlist de herramientas. |
 | `tool_configuration.enabled` | boolean | No | Indica si las herramientas están habilitadas. Por defecto es `true`. |
 | `tool_configuration.allowed_tools` | string[] \| null | No | Nombres de herramientas que los clientes pueden invocar a través de este MCP server. |
+| `credential_id` | string \| null | No | Una credencial guardada, para que la use el servidor. Solo su dueño puede usar el servidor. |
+| `credential_kind` | string \| null | No | Tipo de credencial, como `gmail`. Cada persona usa su propia credencial de ese tipo, y quien no tiene ninguna no recibe las herramientas del servidor. |
 | `private_props.url` | string | Sí | URL del servidor MCP. |
 | `private_props.use_bearer_auth` | boolean | No | Indica si se autentica con bearer auth. Por defecto es `false`. |
-| `private_props.authorization_token` | string \| null | No | Token de autorización cuando el servidor espera un token custom. Enmascara el valor. |
+| `private_props.authorization_token` | string \| null | No | Token de acceso de un inicio de sesión OAuth, que se envía al servidor como bearer token. `refresh_token` lo renueva. Enmascara el valor. |
 | `private_props.refresh_token` | string \| null | No | Refresh token de OAuth. Enmascara el valor. |
 | `private_props.client_id` | string \| null | No | Identificador de cliente OAuth. |
 | `private_props.client_secret` | string \| null | No | Secreto de cliente OAuth. Enmascara el valor. |
 | `private_props.bearer_token` | string \| null | No | Bearer token cuando bearer auth está habilitado. Enmascara el valor. |
+
+Envía una sola forma de identificarse: `credential_id`, `credential_kind`, o los campos de `private_props`. La dirección de un [plugin](/es/v2.0/operator-manual/configuration/plugins#usarlo-en-un-chat) solo acepta las dos primeras, o ninguna.
 </Accordion>
 
 ```bash

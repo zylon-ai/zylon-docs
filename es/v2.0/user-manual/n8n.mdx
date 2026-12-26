@@ -90,11 +90,7 @@ Ahora ya podremos utilizar el modelo de chat de Zylon en n8n para crear flujos d
 
 # Usar MCP desde chat para conectar con flujo de n8n
 
-<Warning>
-En Zylon 2.0, los chats no pueden usar las herramientas de los servidores MCP. Un chat no puede iniciar un flujo de trabajo de esta manera. El modelo de Zylon en n8n, como se explica arriba, sí funciona.
-</Warning>
-
-Zylon también permite utilizar MCP (Model Call Protocol) desde el chat para interactuar con flujos de trabajo de n8n. 
+Zylon también permite utilizar MCP (Model Context Protocol) desde el chat para interactuar con flujos de trabajo de n8n. 
 Esto permite a los usuarios ejecutar flujos de trabajo directamente desde la interfaz de chat.
 Para ello, en primer lugar se debe crear un flujo de trabajo en n8n que esté diseñado para ser llamado desde MCP.
 
@@ -124,15 +120,15 @@ Una vez que el flujo de trabajo esté configurado y probado en n8n, podemos llam
 
 1. Abrimos la interfaz de chat en Zylon
 2. Seleccionamos un proyecto y nos vamos a la sección de conectores
-3. Pulsamos en "New Connector" y seleccionamos "Add MCP Server"
+3. Pulsamos en **Nuevo conector** y seleccionamos **Servidor MCP**. Si tu Zylon tiene Studio, seleccionamos **Añadir MCP** y después **Personalizado**
 4. Configuramos las siguientes opciones:
-   - **Name**: Nombre descriptivo para el conector (ej. n8n MCP)
-   - **MCP Server URL**: Pegamos la "Test URL" que copiamos del nodo MCP Server Trigger en n8n
-   - **Authentication**: Seleccionamos **Bearer**
-   - **Bearer Token**: Pegamos el token seguro que creamos en n8n para este conector
-5. Pulsamos en "Connect" (si da error, asegurarse de que el flujo de trabajo en n8n está activo)
-6. Nos dirigimos a la sección de chat y seleccionamos el conector MCP que acabamos de crear
-7. Ahora podemos enviar mensajes en el chat que llamarán al flujo de trabajo en n8n a través de MCP
+   - **Nombre del servidor MCP**: Nombre descriptivo para el conector (ej. n8n MCP)
+   - **URL del servidor MCP**: Pegamos la "Production URL" que copiamos del nodo MCP Server Trigger en n8n
+   - **Autenticación**: Seleccionamos **Autenticación con Bearer Token** y pegamos el token seguro que creamos en n8n para este conector
+5. Pulsamos en **Conectar** (si da error, asegurarse de que el flujo de trabajo en n8n está activo)
+6. Encendemos las herramientas que pueda usar el chat y pulsamos en **Hecho**
+7. Nos dirigimos a la sección de chat y seleccionamos el conector MCP que acabamos de crear
+8. Ahora podemos enviar mensajes en el chat que llamarán al flujo de trabajo en n8n a través de MCP
 
 Documentación adicional sobre MCP y su uso en Zylon se puede encontrar [aquí](/es/v2.0/user-manual/tools/mcp-connector#conector-mcp).
 

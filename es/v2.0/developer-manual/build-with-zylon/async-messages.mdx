@@ -51,7 +51,7 @@ Ejemplo de eventos (truncado):
 
 ```text
 event: message_start
-data: {"type":"message_start","message":{"id":"1cc8ed5e-fc7a-45e1-baf4-0b916ed32290","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{}}}
+data: {"type":"message_start","message":{"id":"1cc8ed5e-fc7a-45e1-baf4-0b916ed32290","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{"input_tokens":0,"output_tokens":0}}}
 
 event: ping
 data: {"type":"ping"}
@@ -72,7 +72,7 @@ Si la ejecución falla, el último evento es `error`, y no hay `message_stop`:
 
 ```text
 event: error
-data: {"type":"error","error":{"type":"overloaded_error","message":"..."}}
+data: {"type":"error","error":{"type":"overloaded_error","message":"...","detail":{"code":"OVERLOADED_ERROR","explanation":"..."}}}
 ```
 
 Lee los eventos mientras se ejecuta, o hasta 60 segundos después de que termine. Más tarde, el streaming y el estado devuelven `404`. Una ejecución puede durar una hora como máximo, con el tiempo que espera su turno. El operador puede cambiar los dos en un archivo de valores, con `zylonGPT.chat.replaySeconds` y `zylonGPT.chat.deadlineSeconds`.

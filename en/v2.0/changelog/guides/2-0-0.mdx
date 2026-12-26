@@ -89,7 +89,7 @@ Tell the people whose programs use the API. A program needs a change if it does 
 
 - Uses `tabular_analysis_v1` or `summarize_v1`. They are gone: use [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
 - Expects the files of an earlier request without saying which. A request without `container` or `correlation_id` gets a new, empty sandbox: send the `id` of the `container` of the last answer, or [choose the ID yourself](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#select-a-container).
-- Reads the names of the tools of [MCP servers](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#mcp-servers). `name` is now `mcp__<server>__<tool>`; the server's own name is in `raw_name`.
+- Reads the names of the tools of [MCP servers](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#mcp-servers). `name` is now `mcp__<server>__<tool>`; the name that the server gives the tool is in `raw_name`.
 - Sends more than one `ingested_artifact` to [semantic search](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool). It fails with `400`: put them all in one.
 - Trusts that a tool named in `tool_choice` is always called. [The model can still answer with text](/en/v2.0/developer-manual/build-with-zylon/tools/custom/custom-tools).
 - Reads the `content` of a `server_tool_result` as a text. It is always a list of blocks.

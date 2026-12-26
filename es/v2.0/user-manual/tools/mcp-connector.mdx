@@ -27,9 +27,11 @@ Para crear un conector MCP:
 6. Haz clic en **Conectar**
 7. Enciende las herramientas que puedan usar los chats y haz clic en **Hecho**
 
+Con **La credencial de cada usuario**, conecta antes tu propia cuenta, en **Credenciales**. Si no lo has hecho, el botón dice **Guardar** en vez de **Conectar**, no aparece la lista de herramientas y los chats tienen todas las del servidor. Para elegirlas más tarde, conecta tu cuenta y después elige **Editar** en el menú del conector.
+
 | Autenticación | Cuándo elegirla |
 |---|---|
-| **Ninguna** | El servidor es abierto, o pide él mismo que inicies sesión, en el navegador |
+| **Ninguna** | El servidor es abierto, o pide él mismo que inicies sesión, en el navegador. Si inicias sesión, todo el proyecto usa el servidor con tu cuenta. Para una cuenta personal, elige **La credencial de cada usuario** si el servidor lo admite, o usa un [proyecto privado](#mcps-personales-y-privados) |
 | **Autenticación con Bearer Token** | El proveedor del servidor te dio un token. Todo el proyecto usa el servidor con él |
 | **Tu credencial** | Una de tus credenciales de Zylon. Solo tú puedes usar el conector |
 | **La credencial de cada usuario** | Cada persona usa su propia cuenta de una app, como su propio Gmail. Quien no haya conectado la suya no tiene las herramientas de este servidor |
@@ -49,7 +51,7 @@ Para crear un conector MCP:
 
 ## Selección de herramientas
 
-Después de que se establezca la conexión MCP, ninguna herramienta está encendida. Debes seleccionar las herramientas que el conector expondrá.
+Después de que se establezca la conexión MCP, ninguna herramienta está encendida. Debes seleccionar las herramientas que el conector expondrá. Si el botón decía **Guardar**, todavía no hubo conexión, y el conector las expone todas hasta que alguien seleccione algunas.
 
 ### Por qué importa la selección de herramientas
 
@@ -61,7 +63,7 @@ Puedes:
 - Habilitar o deshabilitar herramientas individuales
 - Actualizar la selección de herramientas más tarde sin recrear el conector
 
-Solo las herramientas seleccionadas estarán disponibles cuando se use el conector en un chat.
+Cuando las hayas seleccionado, solo esas herramientas estarán disponibles cuando se use el conector en un chat.
 
 ---
 
@@ -115,7 +117,7 @@ Esto permite experimentación segura sin afectar proyectos compartidos.
 - Solo se admiten herramientas compatibles con MCP
 - Los permisos de herramientas se aplican según la configuración del conector
 - Un chat no puede usar dos conectores con la misma dirección
-- Una herramienta nueva del servidor hay que encenderla en el conector. Después, un chat puede tardar cinco minutos en verla, o lo que diga el servidor, un día como máximo
+- Una herramienta nueva del servidor hay que encenderla en el conector, salvo mientras el conector las exponga [todas](#selección-de-herramientas). Después, un chat puede tardar cinco minutos en verla, o lo que diga el servidor, un día como máximo
 
 ---
 
@@ -126,14 +128,18 @@ Si falla una herramienta, el asistente lee el error y sigue. Si el que no respon
 | Qué dice el chat | Qué hacer |
 |---|---|
 | Uno o más servidores MCP son inválidos o no están disponibles | Comprueba que el servidor funciona. En el menú del conector, elige **Reconectar servidor MCP**, o quita el conector del chat |
-| MCP falló al autentificarse | Vuelve a iniciar sesión con **Reconectar servidor MCP**, o cambia el token del conector |
+| MCP falló al autentificarse, con **Ninguna** | Vuelve a iniciar sesión con **Reconectar servidor MCP** |
+| MCP falló al autentificarse, con **Autenticación con Bearer Token** | Quien añadió el conector tiene que escribir en él un token nuevo |
+| MCP falló al autentificarse, con una de las dos credenciales | Vuelve a conectar tu cuenta en **Credenciales**. **Reconectar servidor MCP** no lo hace |
 
-Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de una herramienta puede tener hasta 16 MiB. Si un mensaje se para mientras trabaja una herramienta, Zylon no repite esa llamada.
+Solo ven **Reconectar servidor MCP** quien añadió el conector y los administradores del proyecto. Si no lo ves, pídeselo a uno de ellos.
+
+Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de una herramienta tiene que caber en lo que el modelo todavía puede leer en ese chat, y nunca puede tener más de 16 MiB. Si no cabe, la llamada falla: pide menos, como menos resultados. Si un mensaje se para mientras trabaja una herramienta, Zylon no repite esa llamada.
 
 ---
 
 ## Seguridad
 
-- Solo las herramientas seleccionadas se exponen al LLM
+- Solo las herramientas seleccionadas se exponen al LLM, salvo en un conector que se añadió con **Guardar**: [las expone todas](#selección-de-herramientas) hasta que alguien seleccione algunas
 - Los conectores MCP no otorgan acceso sin restricciones
 - La disponibilidad de herramientas se controla a nivel del conector

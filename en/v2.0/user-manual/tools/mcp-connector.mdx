@@ -27,9 +27,11 @@ To create an MCP connector:
 6. Click **Connect**
 7. Turn on the tools that the chats may use, and click **Done**
 
+With **Each user's own credential**, connect your own account first, in **Credentials**. If you haven't, the button says **Save** instead of **Connect**, no list of tools appears, and the chats get all the tools of the server. To choose them later, connect your account, and then choose **Edit** in the menu of the connector.
+
 | Authentication | When to choose it |
 |---|---|
-| **None** | The server is open, or it asks you to sign in itself, in the browser |
+| **None** | The server is open, or it asks you to sign in itself, in the browser. If you sign in, everybody in the project uses the server with your account. For a personal account, choose **Each user's own credential** if the server supports it, or use a [private project](#personal-and-private-mcps) |
 | **Bearer Authentication** | The server's provider gave you a token. Everybody in the project uses the server with it |
 | **Your credential** | One of your credentials in Zylon. Only you can use the connector |
 | **Each user's own credential** | Each person uses their own account of an app, such as their own Gmail. Somebody who hasn't connected theirs gets no tools from this server |
@@ -49,7 +51,7 @@ To create an MCP connector:
 
 ## Tool Selection
 
-After the MCP connection is established, no tool is on. You must select the tools the connector will expose.
+After the MCP connection is established, no tool is on. You must select the tools the connector will expose. If the button said **Save**, there was no connection yet, and the connector exposes all of them until somebody selects some.
 
 ### Why Tool Selection Matters
 
@@ -61,7 +63,7 @@ You can:
 - Enable or disable individual tools
 - Update tool selection later without recreating the connector
 
-Only selected tools will be available when the connector is used in a chat.
+Once you select them, only those tools will be available when the connector is used in a chat.
 
 ---
 
@@ -115,7 +117,7 @@ This allows safe experimentation without impacting shared projects.
 - Only MCP-compliant tools are supported
 - Tool permissions are enforced based on connector configuration
 - A chat can't use two connectors with the same address
-- A new tool of the server has to be turned on in the connector. After that, a chat can take five minutes to see it, or as long as the server says, up to a day
+- A new tool of the server has to be turned on in the connector, except while the connector exposes [all of them](#tool-selection). After that, a chat can take five minutes to see it, or as long as the server says, up to a day
 
 ---
 
@@ -126,14 +128,18 @@ If a tool fails, the assistant reads the error and goes on. If the server itself
 | What the chat says | What to do |
 |---|---|
 | One or more MCP servers are invalid or unavailable | Check that the server works. In the menu of the connector, choose **Reconnect MCP server**, or take the connector out of the chat |
-| MCP authorization failed | Sign in again with **Reconnect MCP server**, or change the token of the connector |
+| MCP authorization failed, with **None** | Sign in again with **Reconnect MCP server** |
+| MCP authorization failed, with **Bearer Authentication** | Whoever added the connector has to write a new token in it |
+| MCP authorization failed, with one of the two credentials | Connect your account again in **Credentials**. **Reconnect MCP server** doesn't do it |
 
-Zylon waits up to 30 seconds for the list of tools and up to 10 minutes for each call. An answer of a tool can have up to 16 MiB. If a message stops while a tool works, Zylon doesn't run that call again.
+Only whoever added the connector and the administrators of the project see **Reconnect MCP server**. If you don't see it, ask one of them.
+
+Zylon waits up to 30 seconds for the list of tools and up to 10 minutes for each call. The answer of a tool has to fit in what the model can still read in that chat, and can never have more than 16 MiB. If it doesn't fit, the call fails: ask for less, such as fewer results. If a message stops while a tool works, Zylon doesn't run that call again.
 
 ---
 
 ## Security
 
-- Only selected tools are exposed to the LLM
+- Only selected tools are exposed to the LLM, except in a connector that was added with **Save**: [it exposes all of them](#tool-selection) until somebody selects some
 - MCP connectors do not grant unrestricted access
 - Tool availability is controlled at the connector level

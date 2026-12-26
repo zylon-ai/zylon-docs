@@ -128,9 +128,9 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 | `name` | Nombre del servidor, que va en los nombres de sus herramientas. Por defecto, `mcp`. |
 | `authorization_token` | Zylon se lo envía al servidor como bearer token. |
 | `tool_configuration` | `allowed_tools` tiene las herramientas que se ofrecen, con los nombres que les da el servidor. Sin él, el modelo las recibe todas. `enabled: false` deja fuera el servidor. |
-| `cache_key` | Zylon guarda unos minutos la lista de herramientas de un servidor, para cada token. Si tus tokens cambian a menudo, envía aquí algo que no cambie, como el ID del usuario. Dos usuarios que pueden ver herramientas distintas necesitan claves distintas. |
+| `cache_key` | Zylon guarda la lista de herramientas de un servidor para cada token: cinco minutos, o lo que diga el servidor, un día como máximo. Si tus tokens cambian a menudo, envía aquí algo que no cambie, como el ID del usuario. Dos usuarios que pueden ver herramientas distintas necesitan claves distintas. |
 
-Cualquier otro campo, como `headers`, se ignora. El modelo tiene que poder usar herramientas: si no puede, la petición falla con `400`. Si el servidor está en una red privada, tu operador tiene que [permitir su dirección](/es/v2.0/operator-manual/configuration/network/private-databases).
+Zylon ignora los campos que no conoce, como `headers`. No envíes `refresh_token`: **Qué no se admite**, más abajo, dice por qué. El modelo tiene que poder usar herramientas: si no puede, la petición falla con `400`. Si el servidor está en una red privada, tu operador tiene que [permitir su dirección](/es/v2.0/operator-manual/configuration/network/private-databases).
 
 Una llamada y su resultado son como los de las herramientas integradas:
 
@@ -146,21 +146,21 @@ Una llamada y su resultado son como los de las herramientas integradas:
 ]
 ```
 
-El modelo llama a cada herramienta `mcp__<servidor>__<herramienta>`. Zylon cambia un nombre que tiene más de 64 caracteres, o que tiene otros caracteres que no sean letras, números, `_` y `-`. Para saber qué herramienta era, lee `raw_name`: es el nombre que usa el servidor.
+El modelo llama a cada herramienta `mcp__<servidor>__<herramienta>`. Zylon cambia un nombre que tiene más de 64 caracteres, o que tiene otros caracteres que no sean letras, números, `_` y `-`. Para saber qué herramienta era, lee `raw_name`: es el nombre que el servidor da a la herramienta.
 
 ### Cuando algo falla
 
 - **Falla una llamada:** su resultado tiene `is_error: true` y un texto que dice el motivo. El asistente lo lee y sigue.
 - **Zylon no consigue la lista de herramientas:** la petición falla con `400` y el código `INVALID_REQUEST_INVALID_MCP_ERROR`. Si el servidor rechazó las credenciales, con `403` y `PERMISSION_MCP_AUTH_ERROR`. En un streaming, puede ser un evento `error`. Consulta [Errores](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#errores).
 
-Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de un servidor puede tener hasta 16 MiB.
+Zylon espera hasta 30 segundos la lista de herramientas y hasta 10 minutos cada llamada. La respuesta de una herramienta tiene que caber en lo que el modelo todavía puede leer, menos un octavo que Zylon deja libre, y nunca puede tener más de 16 MiB. Si no cabe, la llamada falla.
 
 ### Qué no se admite
 
 - Servidores que se arrancan con un comando (stdio).
 - Recursos, prompts y tareas, y servidores que preguntan algo durante una llamada (sampling y elicitation).
 - `mcp_toolset` en `tools`. Elige las herramientas con `tool_configuration`.
-- `refresh_token`. Esta API no te da los tokens nuevos, así que envía un `authorization_token` que todavía valga.
+- `refresh_token`, con su `client_id` y su `client_secret`. No los envíes: Zylon renovaría el token, pero esta API no puede darte el nuevo. Un streaming se puede cortar, y un `refresh_token` que solo sirve una vez se pierde. Envía solo un `authorization_token` que todavía valga.
 
 ## Herramientas personalizadas
 

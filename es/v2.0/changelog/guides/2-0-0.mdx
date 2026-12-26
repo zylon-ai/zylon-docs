@@ -89,7 +89,7 @@ Avisa a las personas cuyos programas usan la API. Un programa necesita un cambio
 
 - Usa `tabular_analysis_v1` o `summarize_v1`. Ya no existen: usa la [ejecución de código](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
 - Espera encontrar los archivos de una petición anterior sin decir cuál. Una petición sin `container` ni `correlation_id` tiene un sandbox nuevo y vacío: envía el `id` del `container` de la última respuesta, o [elige tú el ID](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#seleccionar-un-contenedor).
-- Lee los nombres de las herramientas de los [servidores MCP](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#servidores-mcp). `name` es ahora `mcp__<servidor>__<herramienta>`; el nombre que usa el servidor está en `raw_name`.
+- Lee los nombres de las herramientas de los [servidores MCP](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#servidores-mcp). `name` es ahora `mcp__<servidor>__<herramienta>`; el nombre que el servidor da a la herramienta está en `raw_name`.
 - Envía más de un `ingested_artifact` a la [búsqueda semántica](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool). Falla con `400`: ponlos todos en uno.
 - Da por hecho que siempre se llama a la herramienta nombrada en `tool_choice`. [El modelo puede responder con texto](/es/v2.0/developer-manual/build-with-zylon/tools/custom/custom-tools).
 - Lee el `content` de un `server_tool_result` como un texto. Siempre es una lista de bloques.

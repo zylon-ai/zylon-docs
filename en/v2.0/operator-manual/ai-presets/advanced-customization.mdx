@@ -9,7 +9,7 @@ A model that you add comes with settings that work. You can change them, add a m
 Zylon doesn't test every combination. A wrong value can leave everybody without chat. Try it first in an instance where nobody works.
 </Warning>
 
-All of it is in the console, on **Zylon › AI models**. Nothing changes in Zylon until you press **Apply changes** in the bar at the bottom. The terminal can't change models, only [share them with another computer](#use-them-on-another-instance).
+All of it is in the console, on **Zylon › AI models**. Nothing changes in Zylon until you press **Apply changes** in the bar at the bottom. The terminal can change the settings of a model that you have, and [share your models with another computer](#use-them-on-another-instance). It can't add or remove one.
 
 ## Change how a model runs
 
@@ -31,10 +31,23 @@ Under **Models**, press **Edit** in the row of the model. **GPU memory**, at the
 | **Context window** | How much it reads in one request, question and answer together. With more, it answers fewer people at once |
 | **Requests at once** | How many it answers at the same time. The others wait. Zylon writes at most 16 chat answers at once, all the models together: to use more, [raise that limit too](/en/v2.0/operator-manual/troubleshooting/ai#more-than-16-chats-at-once) |
 | **GPU memory share** | Its part of each GPU, from 0 to 1. All the models together can have up to 1 |
-| **Reasoning** | Whether it thinks before it answers. Some models always do |
-| **Tools** | Whether it can call tools, such as the web search |
-| **Images per request** | 0 if it only reads text |
-| **Videos per request** | 0 by default. Videos take room from the text of the chat |
+
+Then comes what an LLM can do. Each model has its own, and a [supported model](/en/v2.0/operator-manual/ai-presets/presets) comes with it filled in. These are the settings that you may want to change:
+
+| Block | Setting | What it does |
+|---|---|---|
+| **What it reads** | **Images per request** | How many images it takes at once. Empty if it only reads text |
+|  | **Videos per request** | Empty by default. Videos take room from the text of the chat |
+|  | **Largest image, in MB** | It appears when the model reads images. Empty is no limit of its own |
+| **How it reasons** | **Reasoning** | Whether it can think before it answers |
+|  | **Level at the start** | How much it thinks when nobody chooses a level |
+|  | **Can answer without it** | Off if the model always thinks first |
+|  | **Level low**, **Level high** and the others | The levels that the model has. Its page on Hugging Face says which ones |
+| **Tools** | **Uses tools** | Whether it can call tools. Under it you choose which ones of Zylon, such as **Search the web** |
+| **Documents** | **Tokens of documents** | The most that it reads of the documents for one answer. Empty is what fits in its context |
+| **Answers** | **Answers in JSON** | Whether a program can ask for [an answer in JSON](/en/v2.0/developer-manual/build-with-zylon/working-with-messages#structured-json-output-json_schema) |
+
+Turn on only what the model can do. Otherwise its answers can fail. If you change a setting of a supported model, the value that Zylon has for it stays beside the name, such as "Zylon's catalog: 8000".
 
 The rest of the page is advanced: how the GPUs are shared, how it reads and writes, what vLLM runs it with, and the temperature and length of its answers. **Other values while it reasons** has its own temperature and length for when the model thinks.
 
@@ -43,7 +56,17 @@ There is nothing to save on this page. Go back with the arrow, and press **Apply
 </Tab>
 <Tab title="Terminal">
 
-It is only in the console.
+```bash
+zylonctl models show
+zylonctl models set Qwen/Qwen3.8-27B capabilities.input.images.max=2 capabilities.search.max_tokens=4000
+zylonctl sync
+```
+
+The first command shows every setting with its name, and what Zylon has for it if yours is different. The second one changes them: write as many as you want. Without a value, as in `capabilities.input.images.max=`, the setting goes away. To turn off reasoning or the tools, write `capabilities.reasoning=false` or `capabilities.tools=false`.
+
+The terminal doesn't say whether the model still fits in the GPU. If you change its context or its memory, look at it in the console before `zylonctl sync`.
+
+If it says that the instance has no list of AI models of its own, [add the models in the console](/en/v2.0/operator-manual/ai-presets/getting-started#choose-other-models) first.
 
 </Tab>
 </Tabs>
@@ -71,7 +94,7 @@ For example, one that you trained from a model that Zylon supports. It needs:
     On **Zylon › AI models**, press **Add a model**. At the end, under **Your own model**, type its **Hugging Face id**, such as `acme/qwen3.8-27b-legal`, choose **LLM** or **Embedding**, and press **Add**.
   </Step>
   <Step title="Fill in its settings">
-    Its page opens. Fill in at least **Context window**, **Requests at once** and **GPU memory share**, and turn on **Reasoning** and **Tools** if it has them.
+    Its page opens. Fill in at least **Context window**, **Requests at once** and **GPU memory share**. Turn on **Reasoning** if it has it, turn **Uses tools** off if it can't use tools, and type **Images per request** if it reads images.
   </Step>
   <Step title="Choose its prompt style">
     In **Prompt style**, choose the one of its family. The [table below](#prompt-style) is also behind the "i" of the setting.
@@ -103,9 +126,9 @@ An embedding model can be your own too. **Vector size** has to be the one that i
 
 ### Prompt style
 
-It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With `gemma3` and `gemma3n`, the chat can't use tools: turn **Tools** off, or the requests that need them fail. With `generic`, [it depends on the model](#a-new-model-with-generic).
+It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With `gemma3` and `gemma3n`, the chat can't use tools: turn **Uses tools** off, or the requests that need them fail. With `generic`, [it depends on the model](#a-new-model-with-generic).
 
-Some models can't answer without thinking first, such as QwQ. Turn **Always reasons** on for them. It appears when **Reasoning** is on.
+Some models can't answer without thinking first, such as QwQ. Turn **Can answer without it** off for them. It appears when **Reasoning** is on.
 
 | Model | Versions | Prompt style |
 |---|---|---|
@@ -138,9 +161,9 @@ Some models can't answer without thinking first, such as QwQ. Turn **Always reas
 Use it only for a model whose family isn't in the table. It writes the prompts as the model's own repository says. To use tools, and to keep what the model thinks apart from the answer, Zylon also needs a `response_template`, which says how to read the answers. Not every model has one.
 
 1. On Hugging Face, open the file `tokenizer_config.json` of the model and look for `response_template`.
-2. If it is there, leave **Tokenizer repository** empty, and turn on **Tools** and **Reasoning** if the model has them.
+2. If it is there, leave **Tokenizer repository** empty, and turn on **Uses tools** and **Reasoning** if the model has them.
 3. If it isn't, look in the original model. Many smaller copies, such as the ones in FP8, NVFP4 or AWQ, leave it out. If the original has it, type its name in **Tokenizer repository**, such as `acme/new-model`.
-4. If the original doesn't have it either, turn **Tools** and **Reasoning** off. The model still answers, but only with plain text: what it thinks and the tools that it asks for would appear as text in the chat.
+4. If the original doesn't have it either, turn **Uses tools** and **Reasoning** off. The model still answers, but only with plain text: what it thinks and the tools that it asks for would appear as text in the chat.
 
 Download the model before you press **Apply changes**. Zylon reads this file when it starts, from what was downloaded.
 

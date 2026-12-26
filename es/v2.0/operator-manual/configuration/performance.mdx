@@ -35,6 +35,7 @@ zylonctl sync
 | **Table extraction** | `external.docling.table_mode` | **Accurate** (`accurate`), más preciso; **Fast** (`fast`), más rápido; o **Skip tables** (`none`), sin tablas | Accurate |
 | **Table cell matching** | `external.docling.do_cell_matching` | Encuentra mejor las celdas de las tablas complicadas | Activado |
 | **Full-page OCR** | `external.docling.force_full_page_ocr` | Lee cada página como una imagen. Para escaneos, o cuando falta texto. Mucho más lento | Desactivado |
+| **Read difficult PDFs with a vision model** | `zylon_gpt.data.enable_vision_fallback` | Cuando nada más puede leer un PDF, un modelo de IA mira sus páginas. Necesita un [modelo que lea imágenes](/es/v2.0/operator-manual/ai-presets/presets) | Activado |
 
 - **Workers** es un número par, como mínimo 2.
 - **Threads** se tiene que poder dividir entre los workers: 4 workers y 36 hilos son 9 hilos para cada uno.

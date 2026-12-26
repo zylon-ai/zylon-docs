@@ -68,6 +68,7 @@ Zylon 2.0 has no presets. When you choose the version, zylonctl writes down each
 
 - **You had a preset, or models of your own.** They stay as they are. From then on you [change each model on its own](/en/v2.0/operator-manual/ai-presets/getting-started).
 - **Nobody ever chose the models.** The page says so. Choose the LLM before the upgrade, because 2.0 brings [other models, which many GPUs can't run](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation). For the embedding model, choose the one that runs now.
+- **A model stops reading images.** With this version, a few only read text. zylonctl says which one when you choose the version. For images, [add another model](/en/v2.0/operator-manual/ai-presets/getting-started#choose-other-models) after the upgrade.
 - **zylonctl can't keep a model as it is.** It says which one and what to do, and it doesn't choose the version until then.
 
 <Warning>
@@ -75,6 +76,36 @@ Keep the embedding model that you have, and only one, until the upgrade ends. Wi
 </Warning>
 
 A model has [a new name](/en/v2.0/operator-manual/ai-presets/advanced-customization#the-name-of-a-model) for people and for the programs that use the API: the one that it has on Hugging Face, such as `Qwen/Qwen3.8-27B`. Programs that ask for `default` or for the name from before keep working. In the answers, `model` is the new name.
+
+### Where your AI settings go
+
+Before, some settings were the same for all the models. Now each model has its own. If you never changed them, there is nothing to do here.
+
+**zylonctl moves them by itself** when you choose the version:
+
+| Before | In 2.0 |
+|---|---|
+| The images, the reasoning and the tools of a model | On the [page of that model](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs). It comes with the levels of reasoning that Zylon has for it |
+| `ai.config.chat.maximumContextLength` | In each LLM: **Tokens of documents** |
+| `ai.config.chat.supportCitations` | In each LLM: **Cites its sources** |
+| `ai.config.chat.enableVisionFallback` | **Configuration › Search & documents › Read difficult PDFs with a vision model** |
+| `ai.config.chat.repeatGuard` | **Configuration › Workspace & tools › Stop repeated tool calls** |
+| `ai.config.chat.loopDetectionInterval` and `ai.config.chat.callbackTimeoutSeconds` | They are on **Configuration › Workspace & tools** too, but the AI engine of 2.0 doesn't use them |
+| Anything else in `ai.config.chat`, and all of `ai.config.retrieval` | They are gone: Zylon has its own values |
+
+If you wrote them in a file of **Configuration › Advanced**:
+
+- zylonctl writes the file again without `ai.config`. The settings of the whole server stay in it, under `zylonGPT`, so change them there. The comments of the file are lost, so copy it first if you need them.
+- A file that is turned off stays as it was. Take `ai.config` out of it before you turn it on, or 2.0 can't be applied.
+
+**Logs**, at the bottom of the console, says which files it wrote again and which settings are gone. If nobody ever chose the models, `maximumContextLength` and `supportCitations` of a file are among them: set them in your models when you choose them.
+
+**It asks you** to correct these, and doesn't choose the version until then:
+
+| What it finds | What to do |
+|---|---|
+| A file with `ai.preset`, `ai.quantization` or its own models in `ai.config.models` | Take that out of the file, or turn the file off. Don't apply that change: choose the version again, and check that "Your AI models" are the ones that run |
+| `inference.default` or `embedding.default` with the name of a model that you don't have | Write the name of one that you have, or take the line out |
 
 ## Programs that use the API
 

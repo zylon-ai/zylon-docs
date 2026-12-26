@@ -68,6 +68,7 @@ Zylon 2.0 no tiene presets. Cuando eliges la versión, zylonctl apunta cada mode
 
 - **Tenías un preset, o modelos tuyos.** Se quedan como están. Desde entonces [cambias cada modelo por separado](/es/v2.0/operator-manual/ai-presets/getting-started).
 - **Nadie eligió nunca los modelos.** La página lo dice. Elige el LLM antes de actualizar, porque la 2.0 trae [otros modelos, que muchas GPU no pueden usar](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva). Como modelo de embedding, elige el que funciona ahora.
+- **Un modelo deja de leer imágenes.** Con esta versión, unos pocos solo leen texto. zylonctl dice cuál cuando eliges la versión. Para las imágenes, [añade otro modelo](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otros-modelos) después de actualizar.
 - **zylonctl no puede dejar un modelo como está.** Dice cuál y qué hacer, y hasta entonces no elige la versión.
 
 <Warning>
@@ -75,6 +76,36 @@ Conserva el modelo de embedding que tienes, y solo uno, hasta que termine la act
 </Warning>
 
 Un modelo tiene [un nombre nuevo](/es/v2.0/operator-manual/ai-presets/advanced-customization#el-nombre-de-un-modelo) para las personas y para los programas que usan la API: el que tiene en Hugging Face, como `Qwen/Qwen3.8-27B`. Los programas que piden `default` o el nombre de antes siguen funcionando. En las respuestas, `model` es el nombre nuevo.
+
+### Adónde van tus ajustes de IA
+
+Antes, algunos ajustes eran iguales para todos los modelos. Ahora cada modelo tiene los suyos. Si nunca los cambiaste, aquí no tienes que hacer nada.
+
+**zylonctl los mueve solo** cuando eliges la versión:
+
+| Antes | En la 2.0 |
+|---|---|
+| Las imágenes, el razonamiento y las herramientas de un modelo | En la [página de ese modelo](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo). Viene con los niveles de razonamiento que Zylon tiene para él |
+| `ai.config.chat.maximumContextLength` | En cada LLM: **Tokens of documents** |
+| `ai.config.chat.supportCitations` | En cada LLM: **Cites its sources** |
+| `ai.config.chat.enableVisionFallback` | **Configuration › Search & documents › Read difficult PDFs with a vision model** |
+| `ai.config.chat.repeatGuard` | **Configuration › Workspace & tools › Stop repeated tool calls** |
+| `ai.config.chat.loopDetectionInterval` y `ai.config.chat.callbackTimeoutSeconds` | También están en **Configuration › Workspace & tools**, pero el motor de IA de la 2.0 no los usa |
+| Lo demás de `ai.config.chat`, y todo `ai.config.retrieval` | Ya no existen: Zylon tiene sus propios valores |
+
+Si los escribiste en un archivo de **Configuration › Advanced**:
+
+- zylonctl vuelve a escribir el archivo sin `ai.config`. Los ajustes de todo el servidor se quedan en él, en `zylonGPT`, así que cámbialos ahí. Los comentarios del archivo se pierden, así que cópialo antes si los necesitas.
+- Un archivo apagado se queda como estaba. Quítale `ai.config` antes de encenderlo, o la 2.0 no se puede aplicar.
+
+**Logs**, en la parte de abajo de la consola, dice qué archivos ha vuelto a escribir y qué ajustes ya no existen. Si nadie eligió nunca los modelos, `maximumContextLength` y `supportCitations` de un archivo están entre ellos: ajústalos en tus modelos cuando los elijas.
+
+**Te pide** que corrijas esto, y hasta entonces no elige la versión:
+
+| Qué encuentra | Qué hacer |
+|---|---|
+| Un archivo con `ai.preset`, `ai.quantization` o modelos propios en `ai.config.models` | Quítalo del archivo, o apaga el archivo. No apliques ese cambio: elige otra vez la versión, y mira que en "Your AI models" están los que funcionan ahora |
+| `inference.default` o `embedding.default` con el nombre de un modelo que no tienes | Escribe el nombre de uno que tengas, o quita la línea |
 
 ## Programas que usan la API
 

@@ -690,6 +690,55 @@ zylonctl models download
 zylonctl models download --node gpu-1 Qwen/Qwen3-0.6B
 ```
 
+#### models show
+
+Show the settings of the AI models
+
+Show the settings of the instance's own AI models, and what Zylon's catalog has where one is different
+
+```bash
+zylonctl models show [model]
+```
+
+| Argument | What it does |
+|---|---|
+| `model` | only this one, by its name (default: all) |
+
+Examples:
+
+```bash
+zylonctl models show
+```
+
+```bash
+zylonctl models show Qwen/Qwen3.8-27B
+```
+
+#### models set
+
+Change settings of an AI model
+
+Change settings of an AI model. Nothing changes in Zylon until zylonctl sync
+
+```bash
+zylonctl models set <model> <settings...>
+```
+
+| Argument | What it does |
+|---|---|
+| `model` | the model, by its name in zylonctl models show |
+| `settings` | SETTING=VALUE, with the names that zylonctl models show gives. A list has commas, and an empty value takes the setting out. false turns off reasoning, tools or a kind of media |
+
+Examples:
+
+```bash
+zylonctl models set Qwen/Qwen3.8-27B capabilities.search.citations=false
+```
+
+```bash
+zylonctl models set Qwen/Qwen3.8-27B capabilities.reasoning.levels=off,low,high capabilities.input.images.max=2
+```
+
 #### models presets
 
 The AI presets saved on this workstation

@@ -9,7 +9,7 @@ Un modelo que añades viene con ajustes que funcionan. Puedes cambiarlos, añadi
 Zylon no prueba todas las combinaciones. Un valor equivocado puede dejar a todos sin chat. Pruébalo antes en una instancia donde no trabaje nadie.
 </Warning>
 
-Todo está en la consola, en **Zylon › AI models**. En Zylon no cambia nada hasta que pulsas **Apply changes** en la barra de abajo. El terminal no puede cambiar los modelos, solo [llevarlos a otro ordenador](#usarlos-en-otra-instancia).
+Todo está en la consola, en **Zylon › AI models**. En Zylon no cambia nada hasta que pulsas **Apply changes** en la barra de abajo. El terminal puede cambiar los ajustes de un modelo que ya tienes, y [llevar tus modelos a otro ordenador](#usarlos-en-otra-instancia). No puede añadir ni quitar ninguno.
 
 ## Cambiar cómo funciona un modelo
 
@@ -31,10 +31,23 @@ En **Models**, pulsa **Edit** en la fila del modelo. **GPU memory**, arriba, cam
 | **Context window** | Cuánto lee en una petición, con la pregunta y la respuesta juntas. Con más, responde a menos personas a la vez |
 | **Requests at once** | Cuántas responde a la vez. Las demás esperan. Zylon escribe como mucho 16 respuestas del chat a la vez, entre todos los modelos: para usar más, [sube también ese límite](/es/v2.0/operator-manual/troubleshooting/ai#más-de-16-chats-a-la-vez) |
 | **GPU memory share** | Su parte de cada GPU, de 0 a 1. Entre todos los modelos pueden sumar 1 |
-| **Reasoning** | Si piensa antes de responder. Algunos modelos lo hacen siempre |
-| **Tools** | Si puede usar herramientas, como la búsqueda web |
-| **Images per request** | 0 si solo lee texto |
-| **Videos per request** | 0 por defecto. Los vídeos quitan sitio al texto del chat |
+
+Después está lo que sabe hacer un LLM. Cada modelo tiene lo suyo, y un [modelo compatible](/es/v2.0/operator-manual/ai-presets/presets) ya lo trae relleno. Estos son los ajustes que quizá quieras cambiar:
+
+| Bloque | Ajuste | Qué hace |
+|---|---|---|
+| **What it reads** | **Images per request** | Cuántas imágenes admite a la vez. Vacío si solo lee texto |
+|  | **Videos per request** | Vacío por defecto. Los vídeos quitan sitio al texto del chat |
+|  | **Largest image, in MB** | Aparece cuando el modelo lee imágenes. Vacío es sin límite propio |
+| **How it reasons** | **Reasoning** | Si puede pensar antes de responder |
+|  | **Level at the start** | Cuánto piensa cuando nadie elige un nivel |
+|  | **Can answer without it** | Apagado si el modelo siempre piensa antes |
+|  | **Level low**, **Level high** y los demás | Los niveles que tiene el modelo. Su página de Hugging Face dice cuáles |
+| **Tools** | **Uses tools** | Si puede usar herramientas. Debajo eliges cuáles de las de Zylon, como **Search the web** |
+| **Documents** | **Tokens of documents** | Lo máximo que lee de los documentos para una respuesta. Vacío es lo que quepa en su contexto |
+| **Answers** | **Answers in JSON** | Si un programa puede pedir [una respuesta en JSON](/es/v2.0/developer-manual/build-with-zylon/working-with-messages#json-estructurado-json_schema) |
+
+Enciende solo lo que el modelo sabe hacer. Si no, sus respuestas pueden fallar. Si cambias un ajuste de un modelo compatible, el valor que Zylon tiene para él queda al lado del nombre, como "Zylon's catalog: 8000".
 
 El resto de la página es avanzado: cómo se reparten las GPU, cómo lee y escribe, con qué lo ejecuta vLLM, y la temperatura y la longitud de sus respuestas. **Other values while it reasons** tiene su propia temperatura y longitud para cuando el modelo piensa.
 
@@ -43,7 +56,17 @@ En esta página no hay nada que guardar. Vuelve con la flecha y pulsa **Apply ch
 </Tab>
 <Tab title="Terminal">
 
-Solo está en la consola.
+```bash
+zylonctl models show
+zylonctl models set Qwen/Qwen3.8-27B capabilities.input.images.max=2 capabilities.search.max_tokens=4000
+zylonctl sync
+```
+
+El primer comando muestra cada ajuste con su nombre, y lo que Zylon tiene para él si el tuyo es distinto. El segundo los cambia: escribe todos los que quieras. Sin un valor, como en `capabilities.input.images.max=`, el ajuste se quita. Para apagar el razonamiento o las herramientas, escribe `capabilities.reasoning=false` o `capabilities.tools=false`.
+
+El terminal no dice si el modelo sigue cabiendo en la GPU. Si cambias su contexto o su memoria, míralo en la consola antes de `zylonctl sync`.
+
+Si dice que la instancia no tiene una lista propia de modelos de IA, [añade antes los modelos en la consola](/es/v2.0/operator-manual/ai-presets/getting-started#elegir-otros-modelos).
 
 </Tab>
 </Tabs>
@@ -71,7 +94,7 @@ Por ejemplo, uno que has entrenado a partir de un modelo compatible con Zylon. N
     En **Zylon › AI models**, pulsa **Add a model**. Al final, en **Your own model**, escribe su **Hugging Face id**, como `acme/qwen3.8-27b-legal`, elige **LLM** o **Embedding** y pulsa **Add**.
   </Step>
   <Step title="Rellena sus ajustes">
-    Se abre su página. Rellena al menos **Context window**, **Requests at once** y **GPU memory share**, y enciende **Reasoning** y **Tools** si los tiene.
+    Se abre su página. Rellena al menos **Context window**, **Requests at once** y **GPU memory share**. Enciende **Reasoning** si lo tiene, apaga **Uses tools** si no sabe usar herramientas, y escribe **Images per request** si lee imágenes.
   </Step>
   <Step title="Elige su estilo de prompt">
     En **Prompt style**, elige el de su familia. La [tabla de abajo](#estilo-de-prompt) también está en la "i" del ajuste.
@@ -103,9 +126,9 @@ El modelo de embedding también puede ser tuyo. **Vector size** tiene que ser el
 
 ### Estilo de prompt
 
-Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con `gemma3` y `gemma3n`, el chat no puede usar herramientas: apaga **Tools**, o las peticiones que las necesitan fallan. Con `generic`, [depende del modelo](#un-modelo-nuevo-con-generic).
+Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con `gemma3` y `gemma3n`, el chat no puede usar herramientas: apaga **Uses tools**, o las peticiones que las necesitan fallan. Con `generic`, [depende del modelo](#un-modelo-nuevo-con-generic).
 
-Algunos modelos no pueden responder sin pensar antes, como QwQ. Enciende **Always reasons** en ellos. Aparece cuando **Reasoning** está encendido.
+Algunos modelos no pueden responder sin pensar antes, como QwQ. Apaga **Can answer without it** en ellos. Aparece cuando **Reasoning** está encendido.
 
 | Modelo | Versiones | Estilo |
 |---|---|---|
@@ -138,9 +161,9 @@ Algunos modelos no pueden responder sin pensar antes, como QwQ. Enciende **Alway
 Úsalo solo con un modelo cuya familia no esté en la tabla. Escribe los prompts como dice el propio repositorio del modelo. Para usar herramientas, y para separar lo que el modelo piensa de lo que responde, Zylon necesita además un `response_template`, que dice cómo leer las respuestas. No todos los modelos lo tienen.
 
 1. En Hugging Face, abre el archivo `tokenizer_config.json` del modelo y busca `response_template`.
-2. Si está, deja vacío **Tokenizer repository**, y enciende **Tools** y **Reasoning** si el modelo los tiene.
+2. Si está, deja vacío **Tokenizer repository**, y enciende **Uses tools** y **Reasoning** si el modelo los tiene.
 3. Si no está, búscalo en el modelo original. Muchas copias más pequeñas, como las de FP8, NVFP4 o AWQ, no lo llevan. Si el original lo tiene, escribe su nombre en **Tokenizer repository**, como `acme/new-model`.
-4. Si el original tampoco lo tiene, apaga **Tools** y **Reasoning**. El modelo responde igual, pero solo con texto: lo que piensa y las herramientas que pide aparecerían como texto en el chat.
+4. Si el original tampoco lo tiene, apaga **Uses tools** y **Reasoning**. El modelo responde igual, pero solo con texto: lo que piensa y las herramientas que pide aparecerían como texto en el chat.
 
 Descarga el modelo antes de pulsar **Apply changes**. Zylon lee este archivo al arrancar, de lo que se ha descargado.
 

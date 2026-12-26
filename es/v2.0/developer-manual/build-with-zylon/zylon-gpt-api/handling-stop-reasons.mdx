@@ -50,10 +50,12 @@ Los fallos anteriores a la generación pueden devolver un objeto de error HTTP. 
 
 | Tipo de error | Estado | Por qué ocurre | Qué hacer |
 | --- | --- | --- | --- |
-| `invalid_request_error` | 400 | Algo de la petición está mal, como una herramienta sin sus ajustes, o tiene más tokens de los que el modelo puede leer. | Corrige la petición, o envía menos. |
+| `invalid_request_error` | 400 | Algo de la petición está mal, como un modelo que no existe, un artefacto que nunca se ingirió o una herramienta sin sus ajustes. O tiene más tokens de los que el modelo puede leer. | Corrige la petición, o envía menos. |
 | `permission_error` | 403 | El token no tiene acceso al recurso referenciado. | Revisa la pertenencia a la organización/proyecto y la visibilidad del artefacto. |
-| `not_found_error` | 404 | El modelo, la ejecución o el artefacto no existe. | Revisa el nombre o el ID. |
+| `not_found_error` | 404 | El webhook no existe. | Revisa el ID. |
 | `request_too_large` | 413 | El cuerpo de la petición ocupa más de 300 MiB. | Envía archivos más pequeños. |
 | `rate_limit_error` | 429 | Demasiadas peticiones, o se ha agotado una cuota. | Espera y reintenta. |
 | `api_error` | 500 | Algo falló por dentro, o todavía se está leyendo un documento que usa la petición. | Espera y reintenta con backoff exponencial. |
 | `overloaded_error` | 529 | El sistema está temporalmente sobrecargado. | Reintenta con backoff y algo de jitter (aleatorización). |
+
+Un mensaje asíncrono, una tarea o un archivo que no existe también devuelve `404`, pero sin tipo de error: la respuesta solo tiene `detail`, un texto que dice qué falta.

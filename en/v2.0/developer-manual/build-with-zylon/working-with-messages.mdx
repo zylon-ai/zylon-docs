@@ -97,7 +97,7 @@ The same message body is used by ZylonGPT and by the `pgpt` field in Workspace c
 | `tool_choice` | object or null | Tool selection and validation settings below. |
 | `tool_context` | object[] or null | Typed context, such as `ingested_artifact` or `sql_database`; see the relevant tool guide. |
 | `mcp_servers` | object[] or null | Accepted, with no effect. The model doesn't get the tools of these servers. |
-| `thinking` | object or null | `enabled` is `false` by default. `budget_tokens` (integer) says how much it can think; less than 1,024 counts as 1,024. Zylon uses the closest level that the model has. A model that can't reason ignores it. |
+| `thinking` | object or null | `enabled` is `false` by default. With `enabled: true`, the model thinks at its highest level, also if you send `budget_tokens`. With `type: "enabled"` and `budget_tokens`, it thinks at a medium level, whatever the number is. To choose the level, use `output_config.effort`. A model that can't reason ignores it. |
 | `output_config` | object or null | `effort`: `low`, `medium`, `high`, or `max`. Zylon uses the closest level that the model has. Optional `format`, described below. |
 | `cache_control` | object or null | Accepted, with no effect. |
 | `temperature`, `top_p` | number or null | Sampling options, from 0 to 1. Any other value fails with `400`. |

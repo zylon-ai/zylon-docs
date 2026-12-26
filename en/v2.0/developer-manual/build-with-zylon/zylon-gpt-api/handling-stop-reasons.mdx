@@ -50,10 +50,12 @@ Failures before generation may return an HTTP error envelope. During streaming, 
 
 | Error type | Status | Why it happens | What to do |
 | --- | --- | --- | --- |
-| `invalid_request_error` | 400 | Something in the request is wrong, such as a tool without its settings, or it has more tokens than the model can read. | Fix the request, or send less. |
+| `invalid_request_error` | 400 | Something in the request is wrong, such as a model that doesn't exist, an artifact that was never ingested or a tool without its settings. Or it has more tokens than the model can read. | Fix the request, or send less. |
 | `permission_error` | 403 | The token lacks access to the referenced resource. | Check org/project membership and artifact visibility. |
-| `not_found_error` | 404 | The model, the run or the artifact doesn't exist. | Check the name or the ID. |
+| `not_found_error` | 404 | The webhook doesn't exist. | Check the ID. |
 | `request_too_large` | 413 | The body of the request is larger than 300 MiB. | Send smaller files. |
 | `rate_limit_error` | 429 | Too many requests, or a quota is used up. | Wait and retry. |
 | `api_error` | 500 | Something failed inside, or a document that the request uses is still being read. | Wait and retry with exponential backoff. |
 | `overloaded_error` | 529 | The system is temporarily overloaded. | Retry with backoff and jitter. |
+
+An asynchronous message, a task or a file that doesn't exist also returns `404`, but without an error type: the answer only has `detail`, a text that says what is missing.

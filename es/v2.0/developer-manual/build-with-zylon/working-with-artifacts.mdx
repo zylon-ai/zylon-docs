@@ -81,7 +81,12 @@ Los campos que admiten null pueden omitirse. La respuesta de ingesta síncrona n
 
 Usa `POST /artifacts/ingest/async` para cuerpos de petición más grandes o cuando la ingesta pueda tardar. Envuelve el cuerpo de ingesta síncrona en `body`. La respuesta devuelve un `task_id` que puedes consultar.
 
-Los nombres de antes de la 2.0, `ingest_body`, `delete_body` y `callback`, siguen funcionando.
+Los nombres de antes de la 2.0, `ingest_body` y `delete_body`, siguen funcionando. `callback` funciona en dos casos:
+
+- Está vacío, `{}`.
+- Tiene `amqp.exchange`. Sus claves de enrutamiento se ignoran: cada evento sale según su tipo.
+
+Con solo `properties`, la petición falla con `400`. Envía esos datos en `hook.metadata`.
 
 <Accordion title="Parametros del endpoint">
 
@@ -343,9 +348,9 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 ## Errores y casos límite
 
 - **401/403**: token ausente o permisos insuficientes.
-- **400**: algo de la petición está mal. El mensaje dice qué.
-- **404**: colección, artefacto o tarea no encontrados.
+- **400**: algo de la petición está mal, como un campo que falta, o el artefacto nunca se ingirió. El mensaje dice qué.
+- **404**: la tarea no existe.
 - **413**: entrada demasiado grande para una ingesta.
-- **422**: cuerpo de la petición inválido.
+- **422**: las `options` de la ingesta nombran un lector o un modelo que Zylon no puede usar.
 - **529**: Zylon está ocupado. Espera y reintenta.
 - **Fallos asíncronos**: cuando `task_status` es `FAILURE`, `task_result` es un texto que dice el motivo. Corrige la entrada y reintenta.

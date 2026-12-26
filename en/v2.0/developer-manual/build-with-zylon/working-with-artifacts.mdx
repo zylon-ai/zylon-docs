@@ -81,7 +81,12 @@ Nullable fields may be omitted. Arbitrary upstream document metadata is not incl
 
 Use `POST /artifacts/ingest/async` for larger payloads or when ingest may take longer. Wrap the sync ingest payload in `body`. The response returns a `task_id` you can poll.
 
-The names from before 2.0, `ingest_body`, `delete_body` and `callback`, still work.
+The names from before 2.0, `ingest_body` and `delete_body`, still work. `callback` works in two cases:
+
+- It is empty, `{}`.
+- It has `amqp.exchange`. Its routing keys are ignored: each event goes out by its type.
+
+With only `properties`, the request fails with `400`. Send that data in `hook.metadata`.
 
 <Accordion title="Endpoint parameters">
 
@@ -347,9 +352,9 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 ## Errors and edge cases
 
 - **401/403**: missing token or insufficient permissions.
-- **400**: something in the request is wrong. The message says what.
-- **404**: collection, artifact, or task not found.
+- **400**: something in the request is wrong, such as a missing field, or the artifact was never ingested. The message says what.
+- **404**: the task doesn't exist.
 - **413**: input too large for a single ingest.
-- **422**: invalid payload shape.
+- **422**: the `options` of the ingest name a reader or a model that Zylon can't use.
 - **529**: Zylon is busy. Wait and retry.
 - **Async failures**: when `task_status` becomes `FAILURE`, `task_result` is a text that says why. Fix the input and retry.

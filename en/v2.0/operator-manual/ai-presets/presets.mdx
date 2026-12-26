@@ -5,7 +5,7 @@ description: "The AI models that Zylon comes with settings for, and the GPUs tha
 
 These are the models that Zylon 2.0 has settings for. The console says which ones fit your GPUs, and which ones Zylon tested on them: press **Add a model** on **Zylon › AI models**. To change yours, see [Choose the models](/en/v2.0/operator-manual/ai-presets/getting-started).
 
-Many other models of Hugging Face can run too, [with settings that you fill in](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model). DeepSeek V4 can't run in Zylon 2.0: use `deepseek-ai/DeepSeek-V4.1-Flash`.
+Many other models of Hugging Face can run too, [with settings that you fill in](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model).
 
 ## Models that answer
 
@@ -93,6 +93,9 @@ Under GPU is what can run its files. **Any** is any recent NVIDIA GPU. **Blackwe
 
 | Model | Context | Images | GPU |
 |---|---|---|---|
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | 256k | No | 560 GB |
+| `deepseek-ai/DeepSeek-V4-Flash-Vision-Exp` | 128k | Yes | 560 GB |
+| `deepseek-ai/DeepSeek-V4-Pro-0813` | 128k | No | 1,120 GB |
 | `deepseek-ai/DeepSeek-V4.1-Flash` | 256k | No | 560 GB |
 | `deepseek-ai/DeepSeek-V4.1-Flash-1214` | 1M | No | 4 H200 |
 | `zai-org/GLM-5.2` | 128k | No | 560 GB |
@@ -103,7 +106,7 @@ Under GPU is what can run its files. **Any** is any recent NVIDIA GPU. **Blackwe
 | `mistralai/NemoChonk-Flash-422B-A24B-Preview` | 64k | No | 4 H100 or 4 H200 |
 | `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16` | 256k | No | 560 GB of Blackwell |
 
-560 GB is, for example, four H200 or eight RTX PRO 6000.
+560 GB is, for example, four H200 or eight RTX PRO 6000. 1,120 GB is twice that.
 
 ## Models that search the documents
 
@@ -119,4 +122,4 @@ See [Documents in other languages](/en/v2.0/operator-manual/ai-presets/configura
 
 ## Where the presets went
 
-Before 2.0, Zylon had presets: sets of models made for a GPU, such as `baseline-96g`. An instance that comes from 1.58 or 1.59 keeps the models of its preset, with the same settings. From then on each model is changed on its own. The exception is DeepSeek V4, which can't run in 2.0: if your preset has it, choose another model in the same upgrade, such as `deepseek-ai/DeepSeek-V4.1-Flash`.
+Before 2.0, Zylon had presets: sets of models made for a GPU, such as `baseline-96g`. An instance that comes from 1.58 or 1.59 keeps the models of its preset, with the same settings. From then on each model is changed on its own.

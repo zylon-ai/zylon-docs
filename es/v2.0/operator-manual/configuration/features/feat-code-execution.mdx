@@ -39,14 +39,15 @@ Esto la apaga **en los chats de Workspace, no en la API**: un programa que usa l
 
 ### Límites de tiempo
 
-Están en la misma página, en **Code execution**.
+Este está en la misma página, en **Code execution**:
 
 | Ajuste | En el terminal | Por defecto |
 |---|---|---|
-| Time limit for a command (cuánto puede durar un comando, en segundos) | `features.code_execution.timeout` | `60` |
 | Idle sandbox lifetime (cuánto sigue en marcha un sandbox sin uso, en segundos) | `external.opensandbox.session_ttl_seconds` | `600` |
 
 Un sandbox sin uso se para después de ese tiempo. Sus archivos se guardan: el siguiente mensaje arranca un sandbox nuevo con ellos.
+
+Un comando solo tiene un límite de tiempo cuando el asistente se lo pone. **Time limit for a command**, en la misma página, no lo cambia: para que los comandos largos no frenen el resto de Zylon, limita la CPU y la memoria.
 
 ### Límites de CPU y memoria
 

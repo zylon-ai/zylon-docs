@@ -517,9 +517,9 @@ The block only has `type` and `error_code`. The assistant gets the reason, and u
 | Command exceeds its timeout | `return_code: -1`, and `stderr` ends with `Command timed out after 60s.` |
 | More than 40 KiB in `stdout` or in `stderr` | The middle is left out, and a line says so |
 | File doesn't exist, `old_str` missing or not unique | Error block with `invalid_tool_input` |
-| Writing to a read-only folder (`uploads`, `skills`), or outside the sandbox folders | Error block with `invalid_tool_input` |
+| Writing to a read-only folder (`uploads`, `skills`) | Error block with `invalid_tool_input` |
 | The sandbox doesn't start or stops answering | Error block with `unavailable` |
-| The operator turned code execution off | No error: the assistant answers without the tool |
+| The operator turned code execution off | In the chats of Workspace there is no error: the assistant answers without the tool. This API still runs code |
 
 ## Tips
 

@@ -517,9 +517,9 @@ El bloque solo tiene `type` y `error_code`. El asistente recibe el motivo, y nor
 | El comando supera su tiempo máximo | `return_code: -1`, y `stderr` termina en `Command timed out after 60s.` |
 | Más de 40 KiB en `stdout` o en `stderr` | Se quita la parte del medio, y una línea lo dice |
 | El archivo no existe, o `old_str` no aparece o no es único | Bloque de error con `invalid_tool_input` |
-| Escritura en una carpeta de solo lectura (`uploads`, `skills`), o fuera de las carpetas del sandbox | Bloque de error con `invalid_tool_input` |
+| Escritura en una carpeta de solo lectura (`uploads`, `skills`) | Bloque de error con `invalid_tool_input` |
 | El sandbox no arranca o deja de responder | Bloque de error con `unavailable` |
-| El operador ha desactivado la ejecución de código | No hay error: el asistente responde sin la herramienta |
+| El operador ha desactivado la ejecución de código | En los chats de Workspace no hay error: el asistente responde sin la herramienta. Esta API sigue ejecutando código |
 
 ## Consejos
 

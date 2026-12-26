@@ -25,10 +25,20 @@ Most instances didn't, and have nothing to do here. Look at your files in **Conf
 |---|---|
 | `workers.ingestion.concurrency` | `zylonGPT.workers.ingestion.slots` |
 | `workers.chat.concurrency` | `zylonGPT.workers.chat.slots` |
-| Anything else in `workers` | Take it out, or ask Zylon support |
+| `workers.ingestion.replicas` | `zylonGPT.workers.ingestion.replicas` |
+| `workers.chat.replicas` | `zylonGPT.workers.chat.replicas` |
+| `workers.ingestion.enabled` | `zylonGPT.workers.ingestion.enabled` |
+| `workers.chat.enabled` | `zylonGPT.workers.chat.enabled` |
+| `mode`, `taskPackages`, `pool`, `queues`, `warmProfile` or `statefulType`, in any part of `workers` | Take them out |
+| All of `workers.tools` | Take it out |
+| Anything else in `workers` | Ask Zylon support |
 | `zylonGPTWorker` | `zylonGPT.workerDefaults` |
 
 If a file has `features.codeExecution.useGptProxy: false`, take that line out. With it, 2.0 can't be installed.
+
+### If your chats use MCP servers
+
+In 2.0, chats can't use the tools of [MCP servers](/en/v2.0/user-manual/tools/mcp-connector). The connectors stay in their projects, but the assistant answers without their tools. If people need them, talk to Zylon support before you upgrade.
 
 ## Upgrade
 
@@ -55,7 +65,6 @@ Zylon 2.0 has no presets. When you choose the version, zylonctl writes down each
 - **You had a preset, or models of your own.** They stay as they are. From then on you [change each model on its own](/en/v2.0/operator-manual/ai-presets/getting-started).
 - **Nobody ever chose the models.** The page says so. Choose the LLM before the upgrade, because 2.0 brings [other models, which many GPUs can't run](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation). For the embedding model, choose the one that runs now.
 - **zylonctl can't keep a model as it is.** It says which one and what to do, and it doesn't choose the version until then.
-- **You have DeepSeek V4.** It can't run in 2.0. Choose another model in the same upgrade, such as `deepseek-ai/DeepSeek-V4.1-Flash`.
 
 <Warning>
 Keep the embedding model that you have, and only one, until the upgrade ends. With another one, or with two, Zylon may not start or may not find the documents. [Change it afterwards](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages).
@@ -63,12 +72,37 @@ Keep the embedding model that you have, and only one, until the upgrade ends. Wi
 
 A model has [a new name](/en/v2.0/operator-manual/ai-presets/advanced-customization#the-name-of-a-model) for people and for the programs that use the API: the one that it has on Hugging Face, such as `Qwen/Qwen3.8-27B`. Programs that ask for `default` or for the name from before keep working. In the answers, `model` is the new name.
 
-Tell the people whose programs use the API. A program needs a change if it:
+## Programs that use the API
+
+Tell the people whose programs use the API. A program needs a change if it does any of this.
+
+**With the models:**
 
 - Compares the `model` of the answer with the name that it asked for.
 - Goes through the list of models with `after_id` or `before_id`, using a name from before.
-- Asks for the result of an asynchronous task from before the upgrade. Those can't be asked for any more.
-- Uses the `tabular_analysis_v1` or `summarize_v1` tools. They are gone: use [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
+
+**With [asynchronous tasks and messages](/en/v2.0/developer-manual/build-with-zylon/async-messages):**
+
+- Asks for the result of one from before the upgrade. Those can't be asked for any more.
+- Waits only while the `task_status` is `PENDING`. A new task says `STARTED`: [wait for `SUCCESS`, `FAILURE` or `REVOKED`](/en/v2.0/developer-manual/build-with-zylon/working-with-artifacts#deleting-artifacts).
+- Reads the `task_result` of a task that failed as an object. It is a text.
+- Sends a [`callback` with only `properties`](/en/v2.0/developer-manual/build-with-zylon/working-with-artifacts#async-ingest). It fails with `400`.
+- Reads an asynchronous message more than 60 seconds after it ended. It isn't kept longer.
+
+**With the tools:**
+
+- Uses `tabular_analysis_v1` or `summarize_v1`. They are gone: use [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
+- Reads the `container` of the answer to use the same files again. It isn't there: [choose the ID yourself](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool#select-a-container) and send it each time. Without it, and without a `correlation_id`, each request gets an empty sandbox.
+- Sends `mcp_servers`. The model doesn't get their tools.
+- Sends more than one `ingested_artifact` to [semantic search](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool). It fails with `400`: put them all in one.
+- Trusts that a tool named in `tool_choice` is always called. [The model can still answer with text](/en/v2.0/developer-manual/build-with-zylon/tools/custom/custom-tools).
+- Reads the `content` of a `server_tool_result` as a text. It is always a list of blocks.
+- Reads `detail.explanation` in the errors of the tools. Only `error_code` is there.
+
+**With the answers:**
+
+- Reads `exception` in the `error` events of a stream, or waits for `message_stop` after one. An `error` is the last event.
+- Reads the `start_timestamp` or the `stop_timestamp` of a block, or the `request_summary` of a validation. They are gone.
 
 ## After it
 

@@ -39,14 +39,15 @@ This turns it off **in the chats of Workspace, not in the API**: a program that 
 
 ### Time limits
 
-They are on the same page, under **Code execution**.
+This one is on the same page, under **Code execution**:
 
 | Setting | In the terminal | Default |
 |---|---|---|
-| Time limit for a command (seconds) | `features.code_execution.timeout` | `60` |
 | Idle sandbox lifetime (seconds) | `external.opensandbox.session_ttl_seconds` | `600` |
 
 An idle sandbox stops after that time. Its files are kept: the next message starts a new sandbox with them.
+
+A command only has a time limit when the assistant gives it one. **Time limit for a command**, on the same page, doesn't change that: to stop long commands from slowing down the rest of Zylon, limit the CPU and the memory.
 
 ### CPU and memory limits
 

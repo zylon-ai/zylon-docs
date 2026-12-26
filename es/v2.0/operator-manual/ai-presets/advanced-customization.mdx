@@ -103,17 +103,20 @@ El modelo de embedding también puede ser tuyo. **Vector size** tiene que ser el
 
 ### Estilo de prompt
 
-Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con los de otros modelos, el chat no puede usar herramientas, así que apaga **Tools**.
+Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con `generic`, `gemma3` y `gemma3n`, el chat no puede usar herramientas, así que apaga **Tools**.
+
+Algunos modelos no pueden responder sin pensar antes, como QwQ. Enciende **Always reasons** en ellos. Aparece cuando **Reasoning** está encendido.
 
 | Modelo | Versiones | Estilo |
 |---|---|---|
 | DeepSeek | V4.1 | `deepseek_v41` |
 | Gemma | 4 | `gemma4` |
-|  | 3, 3n | `gemma` |
+|  | 3n | `gemma3n` |
+|  | 3 | `gemma3` |
 | GLM | 5.3, 5.4 | `glm5` |
 |  | 4.5 a 5.2 | `glm4` |
-| gpt-oss | 20b, 120b | `openai` |
-| Granite | 4.2 | `qwen3_next` |
+| gpt-oss | 20b, 120b | `gpt-oss` |
+| Granite | 4.2 | `qwen3.5` |
 | Inkling | Todos | `inkling` |
 | Kimi | K3, K3.1 | `kimi_k3` |
 |  | K2-Thinking a K2.7 | `kimi_k2` |
@@ -123,13 +126,11 @@ Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respu
 |  | M3 | `minimax_m3` |
 | Mistral | Mistral, Ministral, NemoChonk | `mistral` |
 | Muse | Glimmer | `muse` |
-| Nemotron | 3, 3.5 | `nano_v3` |
+| Nemotron | 3, 3.5 | `nemotron3` |
 | Qwen | 4 | `qwen4` |
-|  | 3.5 a 3.8, 3-Next | `qwen3_next` |
-|  | Los mismos, si siempre razonan | `qwen3_next_thinking` |
-|  | 2.5, 3, 3-VL, QwQ | `qwen` |
-| Otros | Llama, Phi y los demás (sin herramientas) | `tokenizer` |
-|  | Si `tokenizer` falla (sin herramientas) | `chat` |
+|  | 3.5 a 3.8, 3-Next | `qwen3.5` |
+|  | 2.5, 3, 3-VL, QwQ | `qwen3` |
+| Otros | Llama, Phi y los demás | `generic` |
 
 ## Tener varios modelos a la vez
 

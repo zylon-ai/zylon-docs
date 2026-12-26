@@ -103,17 +103,20 @@ An embedding model can be your own too. **Vector size** has to be the one that i
 
 ### Prompt style
 
-It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With the ones for other models, the chat can't use tools, so turn **Tools** off.
+It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With `generic`, `gemma3` and `gemma3n`, the chat can't use tools, so turn **Tools** off.
+
+Some models can't answer without thinking first, such as QwQ. Turn **Always reasons** on for them. It appears when **Reasoning** is on.
 
 | Model | Versions | Prompt style |
 |---|---|---|
 | DeepSeek | V4.1 | `deepseek_v41` |
 | Gemma | 4 | `gemma4` |
-|  | 3, 3n | `gemma` |
+|  | 3n | `gemma3n` |
+|  | 3 | `gemma3` |
 | GLM | 5.3, 5.4 | `glm5` |
 |  | 4.5 to 5.2 | `glm4` |
-| gpt-oss | 20b, 120b | `openai` |
-| Granite | 4.2 | `qwen3_next` |
+| gpt-oss | 20b, 120b | `gpt-oss` |
+| Granite | 4.2 | `qwen3.5` |
 | Inkling | All | `inkling` |
 | Kimi | K3, K3.1 | `kimi_k3` |
 |  | K2-Thinking to K2.7 | `kimi_k2` |
@@ -123,13 +126,11 @@ It is how Zylon writes the prompts for the model. With the wrong one, the answer
 |  | M3 | `minimax_m3` |
 | Mistral | Mistral, Ministral, NemoChonk | `mistral` |
 | Muse | Glimmer | `muse` |
-| Nemotron | 3, 3.5 | `nano_v3` |
+| Nemotron | 3, 3.5 | `nemotron3` |
 | Qwen | 4 | `qwen4` |
-|  | 3.5 to 3.8, 3-Next | `qwen3_next` |
-|  | The same, if it always reasons | `qwen3_next_thinking` |
-|  | 2.5, 3, 3-VL, QwQ | `qwen` |
-| Others | Llama, Phi and the rest (no tools) | `tokenizer` |
-|  | If `tokenizer` fails (no tools) | `chat` |
+|  | 3.5 to 3.8, 3-Next | `qwen3.5` |
+|  | 2.5, 3, 3-VL, QwQ | `qwen3` |
+| Others | Llama, Phi and the rest | `generic` |
 
 ## Run several models at once
 

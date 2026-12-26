@@ -30,12 +30,13 @@ zylonctl logs models --previous
 | What you see | What to do |
 |---|---|
 | A model is missing | `zylonctl models download`, and then `zylonctl restart models assistant` |
-| `CUDA out of memory`, or a model that doesn't fit | Choose a smaller [preset](/en/v2.0/operator-manual/ai-presets/presets), or lower the [context window](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs) |
+| `CUDA out of memory`, or a model that doesn't fit | Press "Fit to the GPUs" on the page of the models, choose a [smaller model](/en/v2.0/operator-manual/ai-presets/presets), or lower the [context window](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs) |
 | There is no GPU, or its driver fails | `zylonctl drivers status`, and [NVIDIA drivers](/en/v2.0/operator-manual/troubleshooting/nvidia-drivers) |
 | More GPUs are chosen than the server has | Lower [GPUs to use](/en/v2.0/operator-manual/ai-presets/configuration#several-gpus) |
 | `Shared memory allocation failed` | Give the models more [shared memory](/en/v2.0/operator-manual/ai-presets/configuration#shared-memory) |
-| `Unknown prompt_style` in `zylonctl logs assistant` | Choose one of the styles that the console lists under **Prompt style** |
-| Triton doesn't know a model of your own | It is newer than this version of Zylon supports. Use one that comes from a model in **Runs as** |
+| `Unknown prompt_style` in `zylonctl logs assistant`, or answers that make no sense | Choose the [prompt style](/en/v2.0/operator-manual/ai-presets/advanced-customization#prompt-style) of the model |
+| A model says in its log that it can't read its files, or NVFP4 | Its files are for a Blackwell GPU. Choose [one for yours](/en/v2.0/operator-manual/ai-presets/presets) |
+| A model of your own doesn't start, and its log says that it doesn't know its architecture | It is newer than the vLLM of this version of Zylon. Use one that comes from a [supported model](/en/v2.0/operator-manual/ai-presets/presets) |
 
 ## Something else uses the GPU
 
@@ -57,7 +58,7 @@ zylonctl restart models assistant
 
 ## Go back
 
-If it stopped working after you changed the models, choose the suggested [preset](/en/v2.0/operator-manual/ai-presets/getting-started#choose-another-preset) again and apply it.
+If it stopped working after you changed the models, choose [a model that Zylon tested on your GPU, or one that fits](/en/v2.0/operator-manual/ai-presets/getting-started#which-one-to-choose), remove the others and apply it. If you saved the ones from before under [Saved presets](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-them-on-another-instance), use those.
 
 ## Answers are slow
 

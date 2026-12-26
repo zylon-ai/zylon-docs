@@ -4,11 +4,11 @@ sidebarTitle: "Model options"
 description: "Documents in other languages, several GPUs, models on another server and shared memory."
 ---
 
-[Choosing a preset](/en/v2.0/operator-manual/ai-presets/getting-started) is enough for most instances. This page is for the rest.
+[Choosing the models](/en/v2.0/operator-manual/ai-presets/getting-started) is enough for most instances. This page is for the rest.
 
 ## Documents in other languages
 
-Two things change: the model that searches by meaning, and the languages of the search by words. A new installation asks for your languages and sets both.
+Two things change: the model that searches by meaning, and the languages of the search by words. A new installation asks for your languages and sets only the second one.
 
 <Warning>
 Do it before people add documents. With another search model, the documents that are already there have to be read again.
@@ -19,7 +19,7 @@ Do it before people add documents. With another search model, the documents that
 
 <Steps>
   <Step title="The search model">
-    On **Zylon › AI models**, press **Change models** and turn on **Multilingual**. If it isn't there, choose a **Preset** first. Then download the model with the button at the top.
+    On **Zylon › AI models**, press **Add a model** and add `intfloat/multilingual-e5-large`. In the menu of the embedding model that was there, choose **Remove**. Then download the new one with the button at the top.
   </Step>
   <Step title="The languages">
     Add them in **Configuration › Search & documents › Search languages**.
@@ -38,7 +38,9 @@ In a new installation:
 zylonctl setup --host zylon.example.com --languages en,es
 ```
 
-Later, the terminal only changes the search by words. The model is changed in the console.
+This, and what follows, only changes the search by words. The model is changed in the console.
+
+Later:
 
 ```bash
 zylonctl config set languages.keyword_search=en,es
@@ -48,21 +50,21 @@ zylonctl sync
 </Tab>
 </Tabs>
 
-The search model becomes `intfloat/multilingual-e5-large`. See [all the languages of the search by words](/en/v2.0/operator-manual/configuration/search).
+`Alibaba-NLP/gte-multilingual-base` is for many languages too. See [all the languages of the search by words](/en/v2.0/operator-manual/configuration/search).
 
 ## Several GPUs
 
 zylonctl adds up the memory of the GPUs of a server and uses all of them. Two GPUs of 48 GB count as 96 GB.
 
 - Use the same GPU model in a server. The smallest one sets the limit for all.
-- If several servers have GPUs, the models have to fit in any of them. The one with the least memory decides which preset fits.
+- If several servers have GPUs, the models have to fit in any of them. The one with the least memory decides which models fit.
 
 To leave some GPUs free, change the number:
 
 <Tabs>
 <Tab title="Console">
 
-On **Zylon › AI models**, press **Change models** and set **GPUs to use**. Look at **GPU memory** under the models, and press **Apply changes** in the bar at the bottom.
+On **Zylon › AI models**, under **Models**, set **GPUs to use**. Look at **GPU memory** under the models, and press **Apply changes** in the bar at the bottom.
 
 </Tab>
 <Tab title="Terminal">
@@ -88,7 +90,7 @@ If your servers have no NVIDIA GPU, Zylon can use a Triton inference server on a
     Under **Inference server**, on **Zylon › AI models**, turn off **Run the models in this cluster** and type the **Server address**, without `https://` or a port.
 
     <Frame>
-      ![The Inference server block](/images/v2.0/console/acme-prod--models--server.png)
+      ![The Inference server block](/images/v2.0/console/zylon-2--models--server.png)
     </Frame>
   </Step>
   <Step title="Check the rest">

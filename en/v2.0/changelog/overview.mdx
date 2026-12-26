@@ -9,6 +9,14 @@ title: "Changelog"
   ### ✨ Features
 
   - **zylonctl replaces zylon-cli**. Install, upgrade and repair Zylon from a console or with the `zylonctl` command. See [Coming from zylon-cli](/en/v2.0/operator-manual/from-zylon-cli) and the [2.0 upgrade guide](/en/v2.0/changelog/guides/2-0-0).
+  - **[Choose each AI model](/en/v2.0/operator-manual/ai-presets/getting-started)**. There are no presets any more. Pick from the [supported models](/en/v2.0/operator-manual/ai-presets/presets), sorted by what Zylon tested on your GPU and what fits, or [add your own from Hugging Face](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model). An upgraded instance keeps the models that it had.
+  - **[Fit to the GPUs](/en/v2.0/operator-manual/ai-presets/getting-started#share-out-the-gpu-memory)**. One button shares the GPU memory out between the models.
+  - **[Videos](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs)**. A model that understands video can read them. It is off by default.
+
+  ## 🔌 Developer APIs
+  ### ✨ Features
+
+  - **[Names of the models](/en/v2.0/operator-manual/ai-presets/advanced-customization#the-name-of-a-model)**. The API calls each model by its Hugging Face name, or by the one that the operator writes. `default` and the names from before keep working.
 </Update>
 
 <Update label="1.59.0" description="December 21, 2026">
@@ -129,7 +137,7 @@ title: "Changelog"
   - **Artifact verification**: CLI downloads are checked against release checksums.
   - **Safer backup and restore**: Workloads shut down cleanly before data is copied or replaced, and scheduling resumes afterward. See [backup and restore](/en/v2.0/operator-manual/operations/backup).
   - **Updated n8n**: Upgraded the bundled n8n deployment to 2.39.9 and fixed MCP ingress compatibility.
-  - **[Salamandra 7B Instruct](/en/v2.0/operator-manual/ai-presets/presets#experimental-presets)** — The `experimental.salamandra-48g` preset supports multilingual text, including Spanish, Catalan, Galician and Basque. It does not support tools or reasoning.
+  - **[Salamandra 7B Instruct](/en/v2.0/operator-manual/ai-presets/presets)** — The `experimental.salamandra-48g` preset supports multilingual text, including Spanish, Catalan, Galician and Basque. It does not support tools or reasoning.
 
   ### 🐛 Bug Fixes
 
@@ -438,7 +446,7 @@ This unlocks compatibility with:
 
   ### ✨ Features
 
-  - **GPT-OSS Model Now Available**: You can now access our experimental GPT-OSS model in both 24GB and 48GB configurations, giving you more powerful AI capabilities for complex tasks. More information in [experimental presets](/en/v2.0/operator-manual/ai-presets/presets#experimental-presets).
+  - **GPT-OSS Model Now Available**: You can now access our experimental GPT-OSS model in both 24GB and 48GB configurations, giving you more powerful AI capabilities for complex tasks. More information in [experimental presets](/en/v2.0/operator-manual/ai-presets/presets).
 
   ### 🐛 Bug Fixes
 
@@ -489,7 +497,7 @@ writing SQL queries.
 
 ## 💼 Workspace
 ### ✨ Features
-- Enhanced Slides Content Extraction thanks to run a Vision Language Model (VLM) in conjuntion with a Large Language Model (LLM). Please check the new alternative presets to understand [how to configure and enable it](/en/v2.0/operator-manual/ai-presets/presets#alternative-presets). The brand new capabilities added are:
+- Enhanced Slides Content Extraction thanks to run a Vision Language Model (VLM) in conjuntion with a Large Language Model (LLM). Please check the new alternative presets to understand [how to configure and enable it](/en/v2.0/operator-manual/ai-presets/presets). The brand new capabilities added are:
   - **Intelligent Content Understanding**: Implemented VLM-powered extraction that can analyze and understand complex visual content including slides, diagrams, charts, and images.
   - **Contextual Analysis**: VLM integration enables better comprehension of slide context, relationships between visual elements, and textual content within images.
 - Display the last update time for AI Documents.

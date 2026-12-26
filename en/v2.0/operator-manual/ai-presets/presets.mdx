@@ -1,75 +1,122 @@
 ---
-title: "Presets reference"
-description: "Which models each preset has, and the GPU memory it needs."
+title: "Supported models"
+description: "The AI models that Zylon comes with settings for, and the GPUs that run them."
 ---
 
-These are the presets under **Zylon › AI models**, with the names that the console shows. To change yours, see [Choose another preset](/en/v2.0/operator-manual/ai-presets/getting-started#choose-another-preset).
+These are the models that Zylon 2.0 has settings for. The console says which ones fit your GPUs, and which ones Zylon tested on them: press **Add a model** on **Zylon › AI models**. To change yours, see [Choose the models](/en/v2.0/operator-manual/ai-presets/getting-started).
 
-The GPU memory is that of all the GPUs of a server together. zylonctl chooses the largest base preset that fits.
+Any other model of Hugging Face can run too, [with settings that you fill in](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model).
 
-## Base presets
+## Models that answer
 
-| Preset | GPU memory | Model that answers | Context | Weights |
-|---|---|---|---|---|
-| Baseline, 24 GB | 24 GB | Qwen3.5 9B | 56k tokens | awq |
-| Baseline, 32 GB | 32 GB | Qwen3.5 9B | 56k tokens | awq |
-| Baseline, 48 GB | 48 GB | Qwen3.5 35B-A3B | 128k tokens | nvfp4 |
-| Baseline, 96 GB | 96 GB | Qwen3.8 27B | 256k tokens | nvfp4 or awq |
-| DGX Spark | DGX Spark only | Qwen3.6 35B-A3B | 256k tokens | nvfp4 |
+Each table has the models that start to fit with that much GPU memory, that of all the GPUs of a server together. A larger GPU also runs the ones for the smaller. The context is the one with that memory, in tokens, and most models read more on a larger GPU.
 
-The ones for 24 GB and for DGX Spark answer 4 requests at once. The others answer 8. All of them read images.
+Under GPU is what can run its files. **Any** is any recent NVIDIA GPU. **Blackwell** is NVIDIA's newest generation, such as RTX PRO 6000 Blackwell, RTX 5090 and DGX Spark: only those read files in NVFP4.
 
-They search the documents with `mxbai-embed-large`, which is for English. For other languages, turn on [Multilingual](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages).
+### From 24 GB
 
-<Note>
-A GPU with 80 GB, such as an A100 or some H100, gets **Baseline, 96 GB** too. The other presets for 96 GB need the full 96 GB.
-</Note>
-
-### Weights
-
-nvfp4 is made for NVIDIA's Blackwell GPUs, such as RTX PRO 6000, RTX 5090 and DGX Spark. The other formats run on any recent NVIDIA GPU. When a preset has both, zylonctl takes the one for your GPU, and **Weights format** changes it. The preset for 48 GB only has nvfp4, so any GPU of that size gets it.
-
-## Alternative presets
-
-| Preset | GPU memory | Model that answers | Context | Weights | Choose it for |
-|---|---|---|---|---|---|
-| Large model, 96 GB | 96 GB | Qwen3.5 122B-A10B | 128k tokens | awq | Difficult or specialized questions. It knows more, and reads less at once |
-| Throughput, 96 GB | 96 GB | Qwen3.5 35B-A3B | 256k tokens | nvfp4 | Many people with simple questions. It answers faster, and reasons less |
-| DGX Spark, dense 27B | DGX Spark only | Qwen3.6 27B | 256k tokens | nvfp4 | Slower answers, sometimes more accurate |
-
-## Experimental presets
-
-<Warning>
-Zylon hasn't validated them for customers. They can change or disappear in any version. Don't use them where people work.
-</Warning>
-
-| Preset | GPU memory | Context | Weights |
+| Model | Context | Images | GPU |
 |---|---|---|---|
-| Arabic: Qwen3-14B | 24 GB | 16k tokens | awq |
-| Audio: Qwen3-14B, with Gemma 3n E4B for audio and images | 48 GB | 16k tokens | awq |
-| gpt-oss-20b | 24 or 48 GB | 16k or 25k tokens | mxfp4 |
-| gpt-oss-120b | 96 GB | 32k tokens | mxfp4 |
-| Mistral-Small-24B-Instruct | 24 or 48 GB | 12k or 25k tokens | awq |
-| Ministral-3-14B-Instruct | 24 or 48 GB | 12k or 24k tokens | awq |
-| Ministral-3-14B-Reasoning | 24 or 48 GB | 12k or 24k tokens | awq |
-| GLM-4.7-Flash | 32 or 48 GB | 16k tokens | awq |
-| NVIDIA-Nemotron-3-Nano-30B-A3B | 48 GB | 16k tokens | awq |
-| Salamandra 7B Instruct | 48 GB | 32k tokens | bf16 |
-| Qwen3.8-27B | 48 GB or DGX Spark | 128k or 256k tokens | nvfp4 |
-| Qwen4 35B-A3B | 96 GB | 256k tokens | fp8 |
+| `google/gemma-3-12b-it` | 10k | No | Any |
+| `google/gemma-3-4b-it` | 8k | Yes | Any |
+| `google/gemma-3n-E2B-it` | 8k | Yes | Any |
+| `openai/gpt-oss-20b` | 16k | No | Any |
+| `meta-llama/Llama-3.1-8B-Instruct` | 32k | No | Any |
+| `mistralai/Ministral-3-14B-Instruct-2512` | 12k | No | Any |
+| `mistralai/Ministral-3-14B-Reasoning-2512` | 12k | No | Any |
+| `mistralai/Mistral-Small-24B-Instruct-2501` | 12k | No | Any |
+| `meta-models/Muse-Glimmer-1.5-30B` | 64k | No | Blackwell, or L40S |
+| `nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16` | 128k | No | Any |
+| `microsoft/phi-4` | 16k | No | Any |
+| `Qwen/Qwen2.5-14B-Instruct` | 12k | No | Any |
+| `Qwen/Qwen2.5-7B-Instruct` | 32k | No | Any |
+| `Qwen/Qwen3-14B` | 16k | No | Any |
+| `Qwen/Qwen3-30B-A3B` | 12k | No | Any |
+| `Qwen/Qwen3.5-9B` | 56k | Yes | Any |
 
-Salamandra is for Spanish, Catalan, Galician and Basque, among others. It only reads text and can't use tools. The Salamandra and the Arabic presets already search in any language.
+### From 32 GB
 
-There are more, made for chat or for code. Their names start with "Chat:" or "Code:":
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `zai-org/GLM-4.7-Flash` | 16k | No | Any |
 
-| GPU memory | Models |
+### From 48 GB
+
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `google/gemma-3-27b-it` | 16k | No | Any |
+| `google/gemma-3n-E4B-it` | 8k | Yes | Any |
+| `google/gemma-4-26B-A4B-it` | 64k | Yes | Any |
+| `thinkingmachines/Inkling-2-Mini` | 128k | Yes | L40S or DGX Spark |
+| `poolside/Laguna-XS-2.1` | 128k | No | Blackwell |
+| `mistralai/Mistral-Small-3.2-24B-Instruct-2506` | 25k | Yes | Any |
+| `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16` | 16k | No | Any |
+| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` | 128k | No | L40S, H100, H200, RTX PRO 6000 or DGX Spark |
+| `Qwen/Qwen2.5-32B-Instruct` | 32k | No | Any |
+| `Qwen/Qwen2.5-VL-7B-Instruct` | 16k | Yes | Any |
+| `Qwen/Qwen3-32B` | 25k | No | Any |
+| `Qwen/Qwen3-VL-32B-Instruct` | 25k | Yes | Any |
+| `Qwen/Qwen3-VL-8B-Instruct` | 16k | Yes | Any |
+| `Qwen/Qwen3.5-35B-A3B` | 128k | Yes | Blackwell |
+| `Qwen/Qwen3.8-27B` | 128k | Yes | L40S, H100, H200 or Blackwell |
+| `Qwen/Qwen4-35B-A3B` | 128k | Yes | RTX A6000, L40S, RTX PRO 6000 or DGX Spark |
+| `BSC-LT/salamandra-7b-instruct-2606` | 32k | No | Any |
+
+### From 80 GB
+
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `mistralai/NemoChonk-Nano-95B-A7B-Preview` | 128k | No | H100, H200, RTX PRO 6000 or DGX Spark |
+
+### From 96 GB
+
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `google/gemma-4-31B-it` | 128k | Yes | Any |
+| `openai/gpt-oss-120b` | 32k | No | Any |
+| `meta-llama/Llama-3.3-70B-Instruct` | 32k | No | Any |
+| `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16` | 128k | No | RTX PRO 6000, DGX Spark or 4 H100 |
+| `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16` | 112k | No | RTX PRO 6000, DGX Spark or 4 H100 |
+| `Qwen/Qwen3.5-122B-A10B` | 128k | Yes | Any |
+| `Qwen/Qwen3.5-27B` | 256k | Yes | Any |
+
+### DGX Spark
+
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `poolside/Laguna-S-2.1` | 64k | No | DGX Spark, or 560 GB of Blackwell |
+| `Qwen/Qwen3.6-27B` | 256k | Yes | DGX Spark |
+| `Qwen/Qwen3.6-35B-A3B` | 256k | Yes | DGX Spark |
+| `Qwen/Qwen3.8-Flash-Next` | 128k | No | DGX Spark, or 4 H100 |
+
+### Several GPUs
+
+| Model | Context | Images | GPU |
+|---|---|---|---|
+| `deepseek-ai/DeepSeek-V4.1-Flash` | 256k | No | 560 GB |
+| `deepseek-ai/DeepSeek-V4.1-Flash-1214` | 1M | No | 4 H200 |
+| `zai-org/GLM-5.2` | 128k | No | 560 GB |
+| `zai-org/GLM-5.3` | 128k | No | 560 GB |
+| `zai-org/GLM-5.3-Flash` | 128k | No | 4 H100, or 560 GB |
+| `poolside/Laguna-M.1` | 128k | No | 560 GB of Blackwell |
+| `MiniMaxAI/MiniMax-M3` | 192k | No | 560 GB |
+| `mistralai/NemoChonk-Flash-422B-A24B-Preview` | 64k | No | 4 H100 or 4 H200 |
+| `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16` | 256k | No | 560 GB of Blackwell |
+
+560 GB is, for example, four H200 or eight RTX PRO 6000.
+
+## Models that search the documents
+
+They run on any GPU, beside the model that answers, and take less than 4 GB.
+
+| Model | Languages |
 |---|---|
-| 48 GB | Gemma-4-26B-A4B (chat), Laguna-XS-2.1 |
-| 96 GB | Gemma-4-31B (chat) |
-| DGX Spark | Laguna-S-2.1, Laguna-XS-2.1, Qwen3.8-27B, Qwen3.8-Flash-Next (all for code) |
-| 560 GB | DeepSeek-V4-Flash, DeepSeek-V4-Flash-Vision (chat), DeepSeek-V4.1-Flash, GLM-5.2, GLM-5.3, GLM-5.3-Flash, Laguna-M.1, Laguna-S-2.1, MiniMax-M3, Qwen3.8-Flash-Next |
-| 1120 GB | DeepSeek-V4-Pro |
+| `mixedbread-ai/mxbai-embed-large-v1` | English |
+| `intfloat/multilingual-e5-large` | Many |
+| `Alibaba-NLP/gte-multilingual-base` | Many |
 
-## Presets of older versions
+See [Documents in other languages](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages).
 
-They aren't on the list any more. An instance keeps the models that you or zylonctl chose, also after an upgrade and when their preset is gone. To get newer models, choose a preset from the list.
+## Where the presets went
+
+Before 2.0, Zylon had presets: sets of models made for a GPU, such as `baseline-96g`. An instance that comes from 1.58 or 1.59 keeps the models of its preset, with the same settings. From then on each model is changed on its own.

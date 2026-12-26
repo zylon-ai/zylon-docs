@@ -2,7 +2,7 @@
 title: Hardware requirements
 ---
 
-Zylon only has one strict requirement regarding hardware: **it must have access to a GPU with NVIDIA CUDA capabilities and enough VRAM to run the `baseline-96g` preset tier**. In practice, that means planning for **80GB to 96GB of VRAM or more**, depending on the GPU configuration. Depending on the hardware, some AI models might be restricted. zylonctl installs the NVIDIA driver, which needs a GPU of the Turing generation or newer, and Secure Boot turned off in the firmware settings (BIOS or UEFI).
+Zylon only has one strict requirement regarding hardware: **it must have access to a GPU with NVIDIA CUDA capabilities and enough VRAM for the larger models**. In practice, that means planning for **80GB to 96GB of VRAM or more**, depending on the GPU configuration. Depending on the hardware, some AI models might be restricted. zylonctl installs the NVIDIA driver, which needs a GPU of the Turing generation or newer, and Secure Boot turned off in the firmware settings (BIOS or UEFI).
 
 Our recommended specifications for the best experience are:
 
@@ -22,7 +22,7 @@ Our recommended specifications for the best experience are:
     - AWS
         - g7e.2xlarge https://instances.vantage.sh/aws/ec2/g7e.2xlarge
     - Azure Cloud
-        - Choose an Azure GPU SKU that provides enough total VRAM for the `baseline-96g` preset tier (typically 80GB to 96GB total VRAM or more).
+        - Choose an Azure GPU SKU that provides enough total VRAM for the larger models (typically 80GB to 96GB total VRAM or more).
         - NVv3 (Requires quantized models) https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nvv3-series?tabs=sizebasic
 
 
@@ -49,7 +49,7 @@ zylonctl check ubuntu@192.0.2.10
 
 Finding the right GPU for your system can be a tricky process. For example, two GPUs with the same vRAM might not perform the same:
 
-- H100 (server) and A100 80GB are representative options for the `baseline-96g` preset tier.
+- H100 (server) and A100 80GB are representative options with that much memory. [Which models each GPU runs](/en/v2.0/operator-manual/ai-presets/presets) depends on its generation too.
 
 On the other hand, depending on the GPU you chose, other features that might impact AI quality will be enabled, if any of them is relevant for your uses cases factor that in for your decision:
 
@@ -76,7 +76,7 @@ Another important factor would be the investment, specially regarding the GPU. T
 | NVIDIA A100 (SXM) | 80 | $20,000 - $25,000 |
 | NVIDIA H200 | 141 | $30,000 - $32,000 |
 
-In any case, as a direct answer to the question of which GPU should you buy, our current baseline recommendation is a configuration that supports the **`baseline-96g` preset tier**, which in practice typically means **80GB to 96GB of total VRAM or more**.
+In any case, as a direct answer to the question of which GPU should you buy, our current baseline recommendation is a configuration for the **larger models**, which in practice typically means **80GB to 96GB of total VRAM or more**.
 
 ## Reference hardware for mid-size organization
 
@@ -84,7 +84,7 @@ If you are building a new system, see our December 4, 2026 [hardware recommendat
 
 ![Reference hardware and component prices as of December 4, 2026](/images/operator-manual/hardware-requirements-images/basic.png)
 
-This reference configuration should be adapted to meet the current GPU baseline for the **`baseline-96g` preset tier**. In practice, that means using a GPU such as the **NVIDIA RTX PRO 6000 (Workstation) (96 GB)**, an **A100 80GB**, an **H100**, or a multi-GPU setup that reaches a similar tier, together with a powerful CPU (16 cores), 128 GB of RAM, enough storage capacity to operate Zylon with margin to grow, a robust cooling solution, and a motherboard sized for the selected GPU layout.
+This reference configuration should be adapted to meet the current GPU baseline for the **larger models**. In practice, that means using a GPU such as the **NVIDIA RTX PRO 6000 (Workstation) (96 GB)**, an **A100 80GB**, an **H100**, or a multi-GPU setup that reaches a similar tier, together with a powerful CPU (16 cores), 128 GB of RAM, enough storage capacity to operate Zylon with margin to grow, a robust cooling solution, and a motherboard sized for the selected GPU layout.
 
 Keep in mind that this is just a recommendation, so feel free to adapt it to your preferences while keeping similar capabilities for ideal performance. We have used Amazon as a provider considering that you can assemble all the parts together by yourself, but any provider that you usually work with should be able to get a similar hardware and assemble it for you.
 

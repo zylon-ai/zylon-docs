@@ -3,31 +3,42 @@ title: "Advanced customization"
 description: "Change how a model runs, use your own, or run several at once."
 ---
 
-A preset is where you start. You can change its models, put your own in their place or add more.
+A model that you add comes with settings that work. You can change them, add a model of your own or run several at once.
 
 <Warning>
 Zylon doesn't test every combination. A wrong value can leave everybody without chat. Try it first in an instance where nobody works.
 </Warning>
 
-All of it is in the console: on **Zylon › AI models**, press **Change models**. If you see no models to edit, choose a **Preset** first. Nothing changes until you press **Apply changes** in the bar at the bottom. The terminal can't change models, only [share them with another computer](#use-them-on-another-instance).
+All of it is in the console, on **Zylon › AI models**. Nothing changes in Zylon until you press **Apply changes** in the bar at the bottom. The terminal can't change models, only [share them with another computer](#use-them-on-another-instance).
 
 ## Change how a model runs
 
 <Tabs>
 <Tab title="Console">
 
-Under **Models**, press **Edit** in the row of the model. These are the settings that people change most:
+Under **Models**, press **Edit** in the row of the model. **GPU memory**, at the top, changes while you type: it says whether the model fits and about how fast it answers.
+
+<Frame>
+  ![The page of a model, with its memory and its essential settings](/images/v2.0/console/zylon-2--models--edit.png)
+</Frame>
+
+**Essential** has the settings that people change most:
 
 | Setting | What it does |
 |---|---|
+| **Hugging Face id** | The files that it downloads |
+| **Name** | [What people and programs call it](#the-name-of-a-model) |
 | **Context window** | How much it reads in one request, question and answer together. With more, it answers fewer people at once |
-| **GPU memory share** | Its part of each GPU, from 0 to 1. All the models together can have up to 1 |
 | **Requests at once** | How many it answers at the same time. The others wait |
-| **Temperature** | How much its answers vary. Lower is more predictable |
-| **Max tokens** | The longest answer |
+| **GPU memory share** | Its part of each GPU, from 0 to 1. All the models together can have up to 1 |
+| **Reasoning** | Whether it thinks before it answers. Some models always do |
+| **Tools** | Whether it can call tools, such as the web search |
 | **Images per request** | 0 if it only reads text |
+| **Videos per request** | 0 by default. Videos take room from the text of the chat |
 
-**Other values while it reasons** has its own temperature and length for when the model thinks before it answers.
+The rest of the page is advanced: how the GPUs are shared, how it reads and writes, what vLLM runs it with, and the temperature and length of its answers. **Other values while it reasons** has its own temperature and length for when the model thinks.
+
+There is nothing to save on this page. Go back with the arrow, and press **Apply changes**.
 
 </Tab>
 <Tab title="Terminal">
@@ -37,37 +48,46 @@ It is only in the console.
 </Tab>
 </Tabs>
 
-**GPU memory**, under the models, changes while you type. It says whether each model fits, how many long requests it takes at once and about how fast it answers.
+## The name of a model
+
+It is what people see, and what programs that use Zylon's API write in `model`. It is the name of the model on Hugging Face, such as `Qwen/Qwen3.8-27B`, until you write another one in **Name**. Two models can't have the same one.
+
+- Programs can also write `default`, which is the first LLM of the list. They then keep working when you change the model.
+- If you change the name, tell the people whose programs use it.
+- Before 2.0 the models had other names, such as `qwen-3-8-27b`. Those keep working.
 
 ## Use your own model
 
-For example, one that you trained from the model of a preset. It needs:
+For example, one that you trained from a model that Zylon supports. It needs:
 
-- To be a version of a model that Zylon already runs, such as Qwen3.8 27B. The list is in **Runs as**.
+- To be a model that vLLM can run.
 - A repository on Hugging Face with its `safetensors` files. zylonctl downloads public ones. For a private one, ask Zylon support first.
 
 <Tabs>
 <Tab title="Console">
 
 <Steps>
-  <Step title="Name it">
-    Press **Edit** in the row of the model that yours replaces. In **Hugging Face id**, type its name, such as `acme/qwen3.8-27b-legal`.
+  <Step title="Add it">
+    On **Zylon › AI models**, press **Add a model**. At the end, under **Your own model**, type its **Hugging Face id**, such as `acme/qwen3.8-27b-legal`, choose **LLM** or **Embedding**, and press **Add**.
   </Step>
-  <Step title="Say which model it comes from">
-    Leave **Runs as** and **Prompt style** as they are if it comes from the same model. If not, choose the ones of its model.
+  <Step title="Fill in its settings">
+    Its page opens. Fill in at least **Context window**, **Requests at once** and **GPU memory share**, and turn on **Reasoning** and **Tools** if it has them.
+  </Step>
+  <Step title="Choose its prompt style">
+    In **Prompt style**, choose the one of its family. The [table below](#prompt-style) is also behind the "i" of the setting.
   </Step>
   <Step title="Check its tokenizer">
     If its repository has no tokenizer, type the original model in **Tokenizer repository**.
   </Step>
   <Step title="Download it and apply it">
-    Press **Done**, download it with the button at the top, and press **Apply changes** in the bar at the bottom.
+    Go back, download it with the button at the top, and press **Apply changes** in the bar at the bottom.
   </Step>
 </Steps>
 
 </Tab>
 <Tab title="Terminal">
 
-Choose it in the console and save it. Then:
+Add it in the console and save it. Then:
 
 ```bash
 zylonctl models download
@@ -78,8 +98,38 @@ zylonctl sync
 </Tabs>
 
 <Warning>
-The model that searches (`embed`) can be changed too, but then the documents that are already there have to be read again. **Vector size** has to be the one of the new model.
+An embedding model can be your own too. **Vector size** has to be the one that its page on Hugging Face says, and Zylon has to read every document again.
 </Warning>
+
+### Prompt style
+
+It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With the ones for other models, the chat can't use tools, so turn **Tools** off.
+
+| Model | Versions | Prompt style |
+|---|---|---|
+| DeepSeek | V4.1 | `deepseek_v41` |
+| Gemma | 4 | `gemma4` |
+|  | 3, 3n | `gemma` |
+| GLM | 5.3, 5.4 | `glm5` |
+|  | 4.5 to 5.2 | `glm4` |
+| gpt-oss | 20b, 120b | `openai` |
+| Granite | 4.2 | `qwen3_next` |
+| Inkling | All | `inkling` |
+| Kimi | K3, K3.1 | `kimi_k3` |
+|  | K2-Thinking to K2.7 | `kimi_k2` |
+| Laguna | All | `laguna` |
+| MiMo | V2 | `mimo_v2` |
+| MiniMax | M3.1 | `minimax_m31` |
+|  | M3 | `minimax_m3` |
+| Mistral | Mistral, Ministral, NemoChonk | `mistral` |
+| Muse | Glimmer | `muse` |
+| Nemotron | 3, 3.5 | `nano_v3` |
+| Qwen | 4 | `qwen4` |
+|  | 3.5 to 3.8, 3-Next | `qwen3_next` |
+|  | The same, if it always reasons | `qwen3_next_thinking` |
+|  | 2.5, 3, 3-VL, QwQ | `qwen` |
+| Others, without tools | Llama, Phi, Salamandra and the rest | `tokenizer` |
+|  | If its template fails with tokenizer | `chat` |
 
 ## Run several models at once
 
@@ -90,10 +140,10 @@ For example, one more that reads images or audio. They share the same GPUs, so e
 
 <Steps>
   <Step title="Add it">
-    Next to **Models**, press **Add a model**. Choose one that a preset already has, and zylonctl makes room for it and shows what changes in the others.
+    Press **Add a model** and choose it. If there isn't room for all of them as they are, zylonctl shows what changes in the others.
   </Step>
   <Step title="Adjust the memory">
-    Those values are a first guess. Look at **GPU memory**, and change **GPU memory share** and **Context window** until everything fits.
+    Those values are a first guess. Look at **GPU memory**, and change **GPU memory share** and **Context window** if you need to.
   </Step>
   <Step title="Download it and apply it">
     Download it with the button at the top, and press **Apply changes** in the bar at the bottom.
@@ -108,8 +158,8 @@ It is only in the console.
 </Tab>
 </Tabs>
 
-- The models `llm` and `embed` are always there. They can be changed, not removed.
-- Each model in **Runs as** can run once. A second copy of the same one isn't possible.
+- There has to be at least an LLM and an embedding model.
+- The first LLM of the list is the one that answers when nobody chooses.
 - If the shares add up to more than 1, Zylon makes all of them smaller to fit.
 
 ### If it doesn't fit
@@ -118,9 +168,10 @@ The weights of a model always take the same space. What is left of its share is 
 
 | The console says | What to do |
 |---|---|
-| "Doesn't fit" | Give the model a larger share, or choose a smaller one. Weights in awq or nvfp4 take about a quarter of the full ones |
+| "These models don't fit together" | Remove one, or choose a smaller one. The window says how much each one needs |
+| "Doesn't fit" | Press "Fit to the GPUs", or give the model a larger share |
 | "Doesn't start" | Lower its context window, or give it a larger share |
-| "The models ask for" more than 100% | Lower the shares, or remove a model |
+| "The models ask for" more than 100% | Press "Fit to the GPUs", or lower the shares |
 
 ## Several GPUs
 
@@ -132,12 +183,12 @@ Choosing the GPUs of a model hasn't been tried yet on a server with several GPUs
 
 ## Use them on another instance
 
-Save the models as a preset of your own, with their settings. It stays on your computer, and any instance can start from it.
+Save the models with their settings, as a preset of your own. It stays on your computer, and any instance can start from it.
 
 <Tabs>
 <Tab title="Console">
 
-Under **Start from**, press **Save as preset** and give it a name. In the other instance, choose it in **Preset**.
+Under **Saved presets**, on **Zylon › AI models**, press **Save these models** and give them a name. In the other instance, press **Use** beside it: they replace all its models.
 
 </Tab>
 <Tab title="Terminal">

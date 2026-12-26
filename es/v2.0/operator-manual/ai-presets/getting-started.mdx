@@ -3,17 +3,17 @@ title: "Elegir los modelos"
 description: "Los modelos de IA que usa Zylon, y cómo elegir otros."
 ---
 
-Un preset es un conjunto de modelos de IA pensado para una GPU: uno que responde y otro que busca en los documentos. Una instalación nueva encuentra tus GPU y elige el preset que les va bien. La mayoría de las instancias nunca necesitan otro.
+Zylon usa al menos dos modelos de IA en tus GPU: uno que responde, el LLM, y otro que busca en los documentos, el modelo de embedding. Tú eliges cada uno, y zylonctl reparte entre ellos la memoria de GPU.
 
 ## Ver qué modelos tienes
 
 <Tabs>
 <Tab title="Consola">
 
-Abre **Zylon › AI models**. Muestra el preset, sus modelos y si están en todos los servidores. En **On each node** están las GPU de cada servidor y su espacio libre en disco.
+Abre **Zylon › AI models**. Muestra los modelos, cuánta memoria de GPU ocupa cada uno y si están en todos los servidores. En **On each node** están las GPU de cada servidor y su espacio libre en disco.
 
 <Frame>
-  ![La página AI models, con los modelos y las GPU de cada servidor](/images/v2.0/console/acme-prod--models.png)
+  ![La página AI models, con los modelos y la memoria que ocupa cada uno](/images/v2.0/console/zylon-2--models.png)
 </Frame>
 
 </Tab>
@@ -26,25 +26,28 @@ zylonctl models status
 </Tab>
 </Tabs>
 
-## Elegir otro preset
+## Elegir otros modelos
 
 <Warning>
-Los modelos se reinician cuando aplicas el cambio. Nadie puede usar el chat durante unos minutos.
+Los modelos se reinician cuando aplicas el cambio. Nadie puede usar el chat durante unos minutos. Con otro modelo de embedding, además, Zylon tiene que volver a leer todos los documentos.
 </Warning>
 
 <Tabs>
 <Tab title="Consola">
 
 <Steps>
-  <Step title="Elígelo">
-    En **Zylon › AI models**, pulsa **Change models** y elige otro **Preset**. El que mejor va a tus GPU dice "suggested". [Qué tiene cada preset](/es/v2.0/operator-manual/ai-presets/presets).
+  <Step title="Añade un modelo">
+    En **Zylon › AI models**, pulsa **Add a model**, y después **Add** al lado del que quieras. Viene con sus ajustes, así que no hay nada que rellenar.
 
     <Frame>
-      ![Los presets, después de Change models](/images/v2.0/console/acme-prod--models--editor.png)
+      ![Add a model, con los que Zylon ha probado en esta GPU primero](/images/v2.0/console/zylon-2--models--add.png)
     </Frame>
   </Step>
-  <Step title="Mira la memoria">
-    **GPU memory**, debajo de los modelos, dice si caben en tus GPU.
+  <Step title="Hazle sitio">
+    Si no hay memoria de GPU para todos, zylonctl muestra qué cede cada uno y te pregunta antes.
+  </Step>
+  <Step title="Quita el modelo al que sustituye">
+    Abre el menú del final de su fila y elige **Remove**. Después pulsa **Fit to the GPUs**, para que los demás reciban su memoria.
   </Step>
   <Step title="Descarga los modelos">
     El botón de arriba dice cuánto hay que descargar. Púlsalo y espera a que termine. Zylon sigue funcionando.
@@ -57,7 +60,7 @@ Los modelos se reinician cuando aplicas el cambio. Nadie puede usar el chat dura
 </Tab>
 <Tab title="Terminal">
 
-Un preset solo se puede elegir en la consola. Si lo dejaste allí con "Save for later", descarga sus modelos y aplícalo con:
+Los modelos solo se pueden elegir en la consola. Si los dejaste allí con "Save for later", descárgalos y aplícalos con:
 
 ```bash
 zylonctl models download
@@ -69,14 +72,41 @@ zylonctl sync
 
 Si una descarga se corta, vuelve a empezarla: sigue donde se quedó.
 
+### Cuál elegir
+
+La consola ordena los modelos según lo que tus GPU pueden hacer con ellos:
+
+| Grupo | Qué significa |
+|---|---|
+| Verified | Zylon lo ha probado con esos ajustes en tu GPU, o en una de la misma arquitectura. Elige uno de estos si puedes |
+| Fits | Hay sitio para él, y Zylon no lo ha probado en tu GPU |
+| Not supported here | Zylon tiene ajustes para él, y tus GPU no pueden usarlo. Dice qué necesita |
+| Your own model | [Cualquier otro de Hugging Face](/es/v2.0/operator-manual/ai-presets/advanced-customization#usar-un-modelo-tuyo), con ajustes que rellenas tú |
+
+[Todos los modelos compatibles](/es/v2.0/operator-manual/ai-presets/presets), con las GPU que necesitan.
+
+## Una instalación nueva
+
+<Warning>
+Zylon 2.0 no elige los modelos por tu GPU. Si no eliges ninguno, instala `Qwen/Qwen3.5-35B-A3B` y `mixedbread-ai/mxbai-embed-large-v1`. El primero necesita una GPU Blackwell de 48 GB o más, y el segundo es para documentos en inglés.
+</Warning>
+
+Elige los tuyos después de la versión de Zylon y antes de instalar. El primer modelo que añades empieza una lista propia, que sustituye a esos dos, así que añade un LLM y un modelo de embedding.
+
+## Repartir la memoria de GPU
+
+**Fit to the GPUs**, en **Zylon › AI models**, da a cada modelo la memoria y el contexto que Zylon tiene para él. Si no caben todos así, los LLM reciben un poco menos. Antes de hacerlo muestra qué cambia. Úsalo después de quitar un modelo, o si te has perdido con los números.
+
+Si ves "These models don't fit together", no hay memoria ni para los ajustes más pequeños de cada uno. La ventana dice cuánta necesita cada uno. Quita uno, o elige uno más pequeño.
+
 ## Sin internet
 
-zylonctl no elige los modelos de una instancia sin internet. Instala los que trae la versión de Zylon, sean cuales sean tus GPU, y solo buscan en inglés.
+zylonctl tampoco elige los modelos de una instancia sin internet: instala los mismos dos.
 
 Para usar otros, elige primero la versión y después los modelos en la consola. Pulsa el botón de descarga de arriba: dice qué archivos faltan. Tráelos con `zylonctl fetch`, como en la [instalación sin internet](/es/v2.0/operator-manual/installation/airgap).
 
 ## Siguientes pasos
 
 - [Usar documentos en otros idiomas, varias GPU u otro servidor de inferencia](/es/v2.0/operator-manual/ai-presets/configuration)
-- [Usar tus propios modelos](/es/v2.0/operator-manual/ai-presets/advanced-customization)
+- [Cambiar cómo funciona un modelo, o usar uno tuyo](/es/v2.0/operator-manual/ai-presets/advanced-customization)
 - [Resolver un problema con los modelos](/es/v2.0/operator-manual/ai-presets/troubleshooting)

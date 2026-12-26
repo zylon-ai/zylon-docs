@@ -3,17 +3,17 @@ title: "Choose the models"
 description: "The AI models that Zylon runs, and how to choose others."
 ---
 
-A preset is a set of AI models sized for a GPU: one that answers, and one that searches the documents. A new installation finds your GPUs and chooses the preset that fits them. Most instances never need another one.
+Zylon runs at least two AI models on your GPUs: one that answers, the LLM, and one that searches the documents, the embedding model. You choose each one, and zylonctl shares the GPU memory out between them.
 
 ## See which models you have
 
 <Tabs>
 <Tab title="Console">
 
-Open **Zylon › AI models**. It shows the preset, its models and whether they are on every server. **On each node** has the GPUs of each server and its free disk space.
+Open **Zylon › AI models**. It shows the models, how much of the GPU memory each one takes, and whether they are on every server. **On each node** has the GPUs of each server and its free disk space.
 
 <Frame>
-  ![The AI models page, with the models and the GPUs of each server](/images/v2.0/console/acme-prod--models.png)
+  ![The AI models page, with the models and the memory that each one takes](/images/v2.0/console/zylon-2--models.png)
 </Frame>
 
 </Tab>
@@ -26,25 +26,28 @@ zylonctl models status
 </Tab>
 </Tabs>
 
-## Choose another preset
+## Choose other models
 
 <Warning>
-The models restart when you apply the change. Nobody can chat for a few minutes.
+The models restart when you apply the change. Nobody can chat for a few minutes. With another embedding model, Zylon also has to read every document again.
 </Warning>
 
 <Tabs>
 <Tab title="Console">
 
 <Steps>
-  <Step title="Choose it">
-    On **Zylon › AI models**, press **Change models** and choose another **Preset**. The one that fits your GPUs best says "suggested". [What each preset has](/en/v2.0/operator-manual/ai-presets/presets).
+  <Step title="Add a model">
+    On **Zylon › AI models**, press **Add a model**, and then **Add** beside the one that you want. It comes with its settings, so there is nothing to fill in.
 
     <Frame>
-      ![The presets, after Change models](/images/v2.0/console/acme-prod--models--editor.png)
+      ![Add a model, with the ones that Zylon tested on this GPU first](/images/v2.0/console/zylon-2--models--add.png)
     </Frame>
   </Step>
-  <Step title="Look at the memory">
-    **GPU memory**, under the models, says whether they fit in your GPUs.
+  <Step title="Make room for it">
+    If there isn't enough GPU memory for all of them, zylonctl shows what each one gives up and asks you first.
+  </Step>
+  <Step title="Remove the one that it replaces">
+    Open the menu at the end of its row and choose **Remove**. Then press **Fit to the GPUs**, so that the others get its memory.
   </Step>
   <Step title="Download the models">
     The button at the top says how much there is to download. Press it and wait until it ends. Zylon keeps working.
@@ -57,7 +60,7 @@ The models restart when you apply the change. Nobody can chat for a few minutes.
 </Tab>
 <Tab title="Terminal">
 
-A preset can only be chosen in the console. If you left it there with "Save for later", download its models and apply it with:
+The models can only be chosen in the console. If you left them there with "Save for later", download them and apply them with:
 
 ```bash
 zylonctl models download
@@ -69,14 +72,41 @@ zylonctl sync
 
 If a download is cut off, start it again: it goes on from there.
 
+### Which one to choose
+
+The console sorts the models by what your GPUs can do with them:
+
+| Group | What it means |
+|---|---|
+| Verified | Zylon tested it with these settings on your GPU, or on one of the same architecture. Choose one of these if you can |
+| Fits | There is room for it, and Zylon hasn't tested it on your GPU |
+| Not supported here | Zylon has settings for it, and your GPUs can't run it. It says what it needs |
+| Your own model | [Any other one of Hugging Face](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model), with settings that you fill in |
+
+[All the supported models](/en/v2.0/operator-manual/ai-presets/presets), with the GPUs that they need.
+
+## A new installation
+
+<Warning>
+Zylon 2.0 doesn't choose the models by your GPU. If you don't choose any, it installs `Qwen/Qwen3.5-35B-A3B` and `mixedbread-ai/mxbai-embed-large-v1`. The first one needs a Blackwell GPU with 48 GB or more, and the second one is for documents in English.
+</Warning>
+
+Choose yours after the Zylon version and before you install. The first model that you add starts a list of your own, which replaces those two, so add an LLM and an embedding model.
+
+## Share out the GPU memory
+
+**Fit to the GPUs**, on **Zylon › AI models**, gives each model the memory and the context that Zylon has for it. When they don't all fit like that, the LLMs get a little less. It shows what changes before it does it. Use it after you remove a model, or when you are lost with the numbers.
+
+If you see "These models don't fit together", there isn't enough memory even for the smallest settings of each one. The window says how much each one needs. Remove one, or choose a smaller one.
+
 ## Without internet
 
-zylonctl doesn't choose the models of an instance without internet. It installs the default ones of the Zylon version, whatever your GPUs are, and they search only in English.
+zylonctl doesn't choose the models of an instance without internet either: it installs the same two.
 
 To use others, choose the version first, and then the models in the console. Press the download button at the top: it says which files are missing. Bring them with `zylonctl fetch`, as in the [installation without internet](/en/v2.0/operator-manual/installation/airgap).
 
 ## Next steps
 
 - [Use documents in other languages, several GPUs or another inference server](/en/v2.0/operator-manual/ai-presets/configuration)
-- [Use your own models](/en/v2.0/operator-manual/ai-presets/advanced-customization)
+- [Change how a model runs, or use your own](/en/v2.0/operator-manual/ai-presets/advanced-customization)
 - [Solve a problem with the models](/en/v2.0/operator-manual/ai-presets/troubleshooting)

@@ -22,13 +22,23 @@ Desde la 2.0 gestionas Zylon con **zylonctl**, un programa y una consola en tu o
     Añade el servidor y elige **Finish migration**. Zylon sigue funcionando y se conservan todos los ajustes. Mira [Venir de zylon-cli](/es/v2.0/operator-manual/from-zylon-cli).
   </Step>
   <Step title="Actualiza a la 2.0">
-    Abre **Zylon › Zylon version**, elige la 2.0.0 y pulsa el botón de arriba. Primero hace una copia de seguridad y después todo lo que la versión necesita. Mira [Actualizar Zylon](/es/v2.0/operator-manual/operations/upgrade).
+    Abre **Zylon › Zylon version**, elige la 2.0.0, mira [tus modelos de IA](#tus-modelos-de-ia) y pulsa el botón de arriba. Primero hace una copia de seguridad y después todo lo que la versión necesita. Mira [Actualizar Zylon](/es/v2.0/operator-manual/operations/upgrade).
   </Step>
 </Steps>
 
 <Warning>
 No se puede volver a zylon-cli, ni de la 2.0 a la 1.59, si no es restaurando una copia de seguridad.
 </Warning>
+
+## Tus modelos de IA
+
+Zylon 2.0 no tiene presets. Cuando eliges la versión, zylonctl apunta cada modelo que usa tu servidor, con los mismos ajustes, y la página los muestra en "Your AI models" antes de que cambie nada.
+
+- **Tenías un preset, o modelos tuyos.** Se quedan como están. Desde entonces [cambias cada modelo por separado](/es/v2.0/operator-manual/ai-presets/getting-started).
+- **Nadie eligió nunca los modelos.** La página lo dice. Elígelos antes de actualizar, porque la 2.0 trae [otros, que muchas GPU no pueden usar](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva).
+- **zylonctl no puede dejar un modelo como está.** Dice cuál y qué hacer, y hasta entonces no elige la versión.
+
+Un modelo tiene [un nombre nuevo](/es/v2.0/operator-manual/ai-presets/advanced-customization#el-nombre-de-un-modelo) para las personas y para los programas que usan la API: el que tiene en Hugging Face, como `Qwen/Qwen3.8-27B`. Los programas que piden `default` o el nombre de antes siguen funcionando. En las respuestas, `model` es el nombre nuevo.
 
 ## Después
 

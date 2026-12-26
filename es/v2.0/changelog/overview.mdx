@@ -9,6 +9,14 @@ title: "Registro de cambios"
   ### ✨ Novedades
 
   - **zylonctl sustituye a zylon-cli**. Instala, actualiza y repara Zylon desde una consola o con el comando `zylonctl`. Consulta [Si vienes de zylon-cli](/es/v2.0/operator-manual/from-zylon-cli) y la [guía de actualización a 2.0](/es/v2.0/changelog/guides/2-0-0).
+  - **[Elige cada modelo de IA](/es/v2.0/operator-manual/ai-presets/getting-started)**. Ya no hay presets. Elige entre los [modelos compatibles](/es/v2.0/operator-manual/ai-presets/presets), ordenados por lo que Zylon ha probado en tu GPU y lo que cabe, o [añade uno tuyo de Hugging Face](/es/v2.0/operator-manual/ai-presets/advanced-customization#usar-un-modelo-tuyo). Una instancia actualizada conserva los modelos que tenía.
+  - **[Repartir la memoria de GPU](/es/v2.0/operator-manual/ai-presets/getting-started#repartir-la-memoria-de-gpu)**. El botón "Fit to the GPUs" la reparte entre los modelos.
+  - **[Vídeos](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo)**. Un modelo que entiende vídeo puede leerlos. Viene apagado.
+
+  ## 🔌 APIs para desarrolladores
+  ### ✨ Novedades
+
+  - **[Los nombres de los modelos](/es/v2.0/operator-manual/ai-presets/advanced-customization#el-nombre-de-un-modelo)**. La API llama a cada modelo por su nombre de Hugging Face, o por el que escribe el operador. `default` y los nombres de antes siguen funcionando.
 </Update>
 
 <Update label="1.59.0" description="21 de diciembre de 2026">
@@ -129,7 +137,7 @@ title: "Registro de cambios"
   - **Verificación de artefactos**: Las descargas de la CLI se comprueban con los checksums de la versión.
   - **Backup y restauración más seguros**: Las cargas de trabajo se detienen de forma ordenada antes de copiar o reemplazar los datos, y después se reanuda la programación. Consulta [backup y restauración](/es/v2.0/operator-manual/operations/backup).
   - **n8n actualizado**: Actualizado el despliegue de n8n incluido a 2.39.9 y corregida la compatibilidad del ingress MCP.
-  - **[Salamandra 7B Instruct](/es/v2.0/operator-manual/ai-presets/presets#presets-experimentales)** — El preset `experimental.salamandra-48g` permite trabajar con texto en varios idiomas, entre ellos español, catalán, gallego y euskera. No admite herramientas ni razonamiento.
+  - **[Salamandra 7B Instruct](/es/v2.0/operator-manual/ai-presets/presets)** — El preset `experimental.salamandra-48g` permite trabajar con texto en varios idiomas, entre ellos español, catalán, gallego y euskera. No admite herramientas ni razonamiento.
 
   ### 🐛 Correcciones
 
@@ -438,7 +446,7 @@ Esto desbloquea compatibilidad con:
 
   ### ✨ Novedades
 
-  - **Modelo GPT-OSS ahora disponible**: Ahora puedes acceder a nuestro modelo experimental GPT-OSS en configuraciones de 24GB y 48GB, dándote capacidades de IA más potentes para tareas complejas. Más información en [presets experimentales](/es/v2.0/operator-manual/ai-presets/presets#presets-experimentales).
+  - **Modelo GPT-OSS ahora disponible**: Ahora puedes acceder a nuestro modelo experimental GPT-OSS en configuraciones de 24GB y 48GB, dándote capacidades de IA más potentes para tareas complejas. Más información en [presets experimentales](/es/v2.0/operator-manual/ai-presets/presets).
 
   ### 🐛 Correcciones
 
@@ -489,7 +497,7 @@ escribir consultas SQL.
 
 ## 💼 Workspace
 ### ✨ Novedades
-- Extracción mejorada de contenido de diapositivas gracias a la ejecución de un Modelo de Lenguaje Visual (VLM) junto con un Modelo de Lenguaje Grande (LLM). Consulta los nuevos presets alternativos para entender [cómo configurarlo y habilitarlo](/es/v2.0/operator-manual/ai-presets/presets#presets-alternativos). Las nuevas capacidades añadidas son:
+- Extracción mejorada de contenido de diapositivas gracias a la ejecución de un Modelo de Lenguaje Visual (VLM) junto con un Modelo de Lenguaje Grande (LLM). Consulta los nuevos presets alternativos para entender [cómo configurarlo y habilitarlo](/es/v2.0/operator-manual/ai-presets/presets). Las nuevas capacidades añadidas son:
   - **Comprensión inteligente de contenido**: Extracción impulsada por VLM que puede analizar y entender contenido visual complejo incluyendo diapositivas, diagramas, gráficos e imágenes.
   - **Análisis contextual**: La integración de VLM permite mejor comprensión del contexto de diapositivas, relaciones entre elementos visuales y contenido textual dentro de imágenes.
 - Mostrar la última hora de actualización para Documentos AI.

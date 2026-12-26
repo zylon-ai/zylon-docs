@@ -36,6 +36,14 @@ Most instances didn't, and have nothing to do here. Look at your files in **Conf
 
 If a file has `features.codeExecution.useGptProxy: false`, take that line out. With it, 2.0 can't be installed.
 
+### If you turned on Bifrost
+
+You did if one of those files has `bifrost.enabled: true`. Bifrost came with the same password everywhere. Now Zylon generates one for each installation.
+
+- **The file has the password that Bifrost came with**, in `bifrost.authConfig.adminPassword`. Take that line out. With it, 2.0 can't be installed.
+- **You wrote a password of your own there.** It stays.
+- **The file has no password.** After the upgrade, [see the new one](/en/v2.0/operator-manual/operations/passwords#see-one).
+
 ## Upgrade
 
 <Steps>
@@ -102,6 +110,7 @@ Tell the people whose programs use the API. A program needs a change if it does 
 
 ## After it
 
+- Tell people that they have to sign in again once. Each installation now has a session key of its own, and the sessions from before stop working. While Zylon restarts, somebody may be asked twice.
 - If people signed in with Google or Microsoft, [connect them again](/en/v2.0/operator-manual/authentication/company-sign-in). Until then only a Zylon password works.
 - Run `zylonctl restart assistant` once. Then Zylon also knows the last documents that were read before the upgrade.
 - Tell people that Zylon no longer shortens long chats. When one fills what the AI model can read, they have to start a new one.

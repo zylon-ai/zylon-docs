@@ -36,6 +36,14 @@ La mayoría de las instancias no lo hizo, y aquí no tiene que hacer nada. Mira 
 
 Si un archivo tiene `features.codeExecution.useGptProxy: false`, quita esa línea. Con ella no se puede instalar la 2.0.
 
+### Si activaste Bifrost
+
+Lo hiciste si uno de esos archivos tiene `bifrost.enabled: true`. Bifrost traía la misma contraseña en todas partes. Ahora Zylon genera una para cada instalación.
+
+- **El archivo tiene la contraseña que traía Bifrost**, en `bifrost.authConfig.adminPassword`. Quita esa línea. Con ella no se puede instalar la 2.0.
+- **Escribiste ahí una contraseña tuya.** Se queda.
+- **El archivo no tiene contraseña.** Después de actualizar, [mira la nueva](/es/v2.0/operator-manual/operations/passwords#ver-una).
+
 ## Actualiza
 
 <Steps>
@@ -102,6 +110,7 @@ Avisa a las personas cuyos programas usan la API. Un programa necesita un cambio
 
 ## Después
 
+- Avisa a la gente de que tiene que volver a iniciar sesión una vez. Cada instalación tiene ahora su propia clave de las sesiones, y las sesiones de antes dejan de valer. Mientras Zylon se reinicia, puede que a alguien se lo pida dos veces.
 - Si la gente entraba con Google o Microsoft, [conéctalos otra vez](/es/v2.0/operator-manual/authentication/company-sign-in). Hasta entonces solo funciona la contraseña de Zylon.
 - Ejecuta `zylonctl restart assistant` una vez. Así Zylon conoce también los últimos documentos que se leyeron antes de actualizar.
 - Avisa a la gente de que Zylon ya no acorta los chats largos. Cuando uno llena lo que el modelo de IA puede leer, hay que empezar otro.

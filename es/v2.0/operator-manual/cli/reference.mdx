@@ -1724,11 +1724,39 @@ Ejemplos:
 zylonctl account reset-password ana@acme.example
 ```
 
+### passwords
+
+Show the passwords of the services inside Zylon
+
+#### passwords show
+
+List the services' users, or show one's password
+
+Without a service, list the ones inside Zylon that you can sign in to and their users. With one, show its user and its password. For the administrator of Zylon itself, use `zylonctl admin-access show`.
+
+```bash
+zylonctl passwords show [service]
+```
+
+| Argumento | Qué hace |
+|---|---|
+| `service` | the service whose password to show; an instance doesn't have all of them (choices: "postgres", "postgres-backend", "postgres-gpt", "postgres-n8n", "postgres-temporal", "rabbitmq", "redis", "minio", "app", "s3fs", "qdrant", "opensandbox", "flower", "bifrost") |
+
+Ejemplos:
+
+```bash
+zylonctl passwords show
+```
+
+```bash
+zylonctl passwords show postgres
+```
+
 ### rotate-passwords
 
 Replace the passwords of Zylon's internal services
 
-Replace the passwords Zylon's internal services use between them: databases, queues and storage. Nobody signs in with them. Zylon restarts to use the new ones. If it stops halfway, run it again to finish it.
+Replace the passwords Zylon's internal services use between them: databases, queues and storage. `zylonctl passwords show` shows them. Zylon restarts to use the new ones, and can't be used for a few minutes. When nothing but these change, just the parts of Zylon that use them restart: `session`, `bifrost`, `keycloak-client`, `keycloak-bootstrap`, `gpt-encryption`. From Zylon 2.0 on, everybody has to sign in again, unless `--only` leaves `session` out. If it stops halfway, run it again to finish it.
 
 También se llama `rotate-secrets`, `rotate-credentials`.
 
@@ -1738,7 +1766,7 @@ zylonctl rotate-passwords
 
 | Opción | Qué hace |
 |---|---|
-| `--only <ids>` | only these, separated by commas: postgres, postgres-backend, postgres-gpt, postgres-n8n, rabbitmq, redis, s3fs, app, flower, minio, opensandbox |
+| `--only <ids>` | only these, separated by commas: postgres, postgres-backend, postgres-gpt, postgres-n8n, postgres-temporal, rabbitmq, redis, qdrant, s3fs, app, flower, minio, opensandbox, temporal-tls, studio, keycloak-webhook, session, bifrost, keycloak-client, keycloak-bootstrap, gpt-encryption |
 | `-y, --yes` | go ahead without asking |
 
 Ejemplos:

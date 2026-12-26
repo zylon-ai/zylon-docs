@@ -13,7 +13,7 @@ Use Semantic Search when you want the assistant to retrieve information from pre
 ## Requirements
 
 - Tool spec: `{ "name": "semantic_search", "type": "semantic_search_v1" }`
-- `tool_context`: at least one `ingested_artifact` with a `context_filter`
+- `tool_context`: exactly one `ingested_artifact` with a `context_filter`. To search in several artifacts, put them all in its `artifacts`. With none, or with two, the request fails with `400`
 
 ## Basic request and response
 
@@ -71,17 +71,17 @@ Zylon runs this tool on the server. The response contains a `server_tool_use` bl
 ]
 ```
 
-`source` blocks are Zylon-specific. They are returned only when the Zylon extension is enabled.
+When the search finds something, the first block is `source`, with the parts of the documents that it found.
 
 Error:
 
 ```json
-{ "type": "server_tool_result", "tool_use_id": "srvtoolu_9c0d", "content": "context_filter is required", "is_error": true }
+{ "type": "server_tool_result", "tool_use_id": "srvtoolu_9c0d", "content": [{ "type": "text", "text": "..." }], "is_error": true }
 ```
 
 `is_error` is `true` when the tool fails, and `content` holds the error message.
 
-See [Migrating from 1.57 to 1.58](/en/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) for the full list of server tool blocks.
+See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned) for the blocks of every tool.
 
 ## Tips
 

@@ -61,10 +61,41 @@ zylonctl sync
 
 | Qué ves | Qué hacer |
 |---|---|
-| Hay peticiones que esperan | Un modelo responde a la vez las que dice su página en "Requests at once", y las demás esperan. Usa un [modelo más rápido](/es/v2.0/operator-manual/ai-presets/getting-started#cuál-elegir), o más GPU |
+| Hay peticiones que esperan | Hay dos límites: un modelo responde a la vez las que dice su página en "Requests at once", y Zylon escribe como mucho [16 respuestas del chat a la vez](#más-de-16-chats-a-la-vez), entre todos los modelos. Si el límite es el del modelo, usa un [modelo más rápido](/es/v2.0/operator-manual/ai-presets/getting-started#cuál-elegir), o más GPU |
 | Va lento con una sola persona | Elige un [modelo más rápido](/es/v2.0/operator-manual/ai-presets/getting-started#cuál-elegir) |
 | La GPU está ocupada y nadie usa Zylon | [Busca otro programa en la GPU](/es/v2.0/operator-manual/ai-presets/troubleshooting#otro-programa-usa-la-gpu) |
 | Antes iba más rápido | `zylonctl restart models assistant` |
+
+### Más de 16 chats a la vez
+
+Hazlo solo si los modelos pueden responder a tantos: suma sus "Requests at once". Escribe el límite nuevo en un archivo, `more-chats.yaml`, con el mismo número en los dos sitios:
+
+```yaml
+zylonGPT:
+  chat:
+    startWindow: 32
+  workers:
+    chat:
+      slots: 32
+```
+
+<Tabs>
+<Tab title="Consola">
+
+En **Configuration › Advanced**, pulsa **Add values file** y pégalo. Después pulsa **Apply changes** en la barra de abajo, cuando nadie use Zylon.
+
+</Tab>
+<Tab title="Terminal">
+
+Cuando nadie use Zylon:
+
+```bash
+zylonctl config advanced add more-chats --file more-chats.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>
 
 ## Mídelo
 
@@ -384,4 +415,4 @@ if __name__ == "__main__":
     asyncio.run(benchmark())
 ```
 
-Es normal que cada petición vaya más lenta cuando hay más a la vez: los modelos reparten la GPU para responder a todos. Si una petición sola va mucho más lenta de lo que dice la consola, [envía los resultados al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file) con el archivo de soporte.
+Es normal que cada petición vaya más lenta cuando hay más a la vez: los modelos reparten la GPU para responder a todos. Con más de 16 a la vez, las demás también esperan su turno, así que en la ronda de 32 la primera palabra tarda mucho más. Es el límite de Zylon, no un fallo de la GPU. Si una petición sola va mucho más lenta de lo que dice la consola, [envía los resultados al soporte de Zylon](/es/v2.0/operator-manual/troubleshooting/logs-and-support-file) con el archivo de soporte.

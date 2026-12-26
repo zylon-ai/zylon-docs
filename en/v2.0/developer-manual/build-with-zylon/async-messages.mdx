@@ -51,17 +51,31 @@ Example streamed events (truncated):
 
 ```text
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_4b5a3cd9158b41278e0cc5f8263ece39","type":"message","role":"assistant","content":[],"model":"private-gpt","usage":{}}}
+data: {"type":"message_start","message":{"id":"1cc8ed5e-fc7a-45e1-baf4-0b916ed32290","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{}}}
 
 event: ping
 data: {"type":"ping"}
 
-event: error
-data: {"type": "error", "error": {"type": "api_error", "message": "Api Error"}, "exception": {"type": "RuntimeError", "message": "<AioRpcError of RPC that terminated with:\n\tstatus = StatusCode.UNAVAILABLE\n\tdetails = \"failed to connect to all addresses; last error: UNKNOWN: ipv4:107.22.191.42:443: Failed to connect to remote host: Timeout occurred: FD Shutdown\"\n\tdebug_error_string = \"UNKNOWN:Error received from peer  {grpc_message:\"failed to connect to all addresses; last error: UNKNOWN: ipv4:107.22.191.42:443: Failed to connect to remote host: Timeout occurred: FD Shutdown\", grpc_status:14, created_time:\"2026-02-08T13:35:09.534948595+00:00\"}\"\n>"}}
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","delta":{"type":"text_delta","text":"async ok"}}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":88,"output_tokens":3}}
 
 event: message_stop
 data: {"type":"message_stop"}
 ```
+
+The `id` of the message is the `message_id` of the run.
+
+If the run fails, the last event is `error`, and there is no `message_stop`:
+
+```text
+event: error
+data: {"type":"error","error":{"type":"overloaded_error","message":"..."}}
+```
+
+Read the events while it runs, or up to 60 seconds after it ends. Later, the stream and the status return `404`. A run can take one hour at most, with the time that it waits for its turn. The operator can change both in a values file, with `zylonGPT.chat.replaySeconds` and `zylonGPT.chat.deadlineSeconds`.
 
 ## Polling status (optional)
 
@@ -81,16 +95,20 @@ Example response:
   "created_at": "2026-02-08T13:31:55.692228Z",
   "updated_at": "2026-02-08T13:32:16.267793Z",
   "completed_at": "2026-02-08T13:32:16.267793Z",
-  "error_message": "",
+  "error_message": null,
   "stream_type": "chat_completion",
   "metadata": {
     "message_count": 1,
-    "tools_enabled": false,
-    "thinking_enabled": false,
-    "citations_enabled": false
+    "thinking_enabled": false
   }
 }
 ```
+
+`status` is `pending`, `processing`, `completed`, `cancelled`, or `error`. A run that failed has `error`.
+
+## Use your own ID
+
+To choose the `message_id` yourself, write it in the address: `POST /messages/async?message_id=my-id`. It can't be one that Zylon still keeps.
 
 ## Cancel and delete
 
@@ -101,7 +119,7 @@ The following endpoints let you manage async runs (no request body required):
 
 ## Common mistakes
 
-- **Using the wrong ID**: the SSE `message_start` event includes the assistant message `id`, but the async endpoints use the `message_id` returned by `POST /messages/async`.
+- **Reading too late**: the result is kept for 60 seconds after the run ends.
 - **Forgetting the SSE header**: set `Accept: text/event-stream` on `.../stream`.
 - **Deleting too early**: once deleted, status/stream endpoints return `404`.
 

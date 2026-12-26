@@ -78,9 +78,15 @@ Error:
 
 Estos bloques no tienen campo `is_error`. Para detectar un fallo, comprueba si `content.type` termina en `_error` y lee `content.error_code`.
 
-Con la extensión Zylon activada (`system.extensions` incluye `zylon`), el resultado se devuelve como un bloque `tool_result` simple con contenido `text`.
+| `error_code` | Significado |
+| --- | --- |
+| `invalid_tool_input` | El modelo llamó a la herramienta sin una consulta válida |
+| `query_too_long` | La consulta es demasiado larga |
+| `too_many_requests` | El proveedor de búsqueda no acepta más por ahora. Espera e inténtalo otra vez |
+| `max_uses_exceeded` | La petición llegó al `max_uses` de la herramienta |
+| `unavailable` | La herramienta falló. Inténtalo otra vez |
 
-Consulta [Migración de 1.57 a 1.58](/es/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para ver la lista completa de bloques de herramientas de servidor.
+Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas) para ver los bloques de cada herramienta.
 
 ## Consejos
 

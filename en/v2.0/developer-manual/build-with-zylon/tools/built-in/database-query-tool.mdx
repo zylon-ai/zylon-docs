@@ -13,11 +13,11 @@ Use Database Query when you want the assistant to translate natural language int
 ## Requirements
 
 - Tool spec: `{ "name": "database_query", "type": "database_query_v1" }`
-- `tool_context`: one `sql_database` context with `connection_string`
+- `tool_context`: one or more `sql_database` contexts with `connection_string`. With none, the request fails with `400`
 
 ## Basic request and response
 
-This example validates a request that enables database query. For validation, it sets `tool_choice` to `none` so the validator doesn’t try to connect.
+This example validates a request that enables database query. The validator doesn't connect to the database.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -32,7 +32,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
     "tools": [
       { "name": "database_query", "type": "database_query_v1" }
     ],
-    "tool_choice": { "type": "none" },
+    "tool_choice": { "type": "auto" },
     "tool_context": [
       {
         "type": "sql_database",
@@ -50,7 +50,7 @@ Example response:
 { "valid": true, "errors": null }
 ```
 
-To run the request, send the same body to `POST /messages` and set `tool_choice` to `{ \"type\": \"auto\" }`.
+To run the request, send the same body to `POST /messages`.
 
 ## Response blocks
 
@@ -71,16 +71,16 @@ Zylon runs this tool on the server. The response contains a `server_tool_use` bl
 Error:
 
 ```json
-{ "type": "server_tool_result", "tool_use_id": "srvtoolu_5c6d", "content": "At least one SQL database artifact is required.", "is_error": true }
+{ "type": "server_tool_result", "tool_use_id": "srvtoolu_5c6d", "content": [{ "type": "text", "text": "..." }], "is_error": true }
 ```
 
 `is_error` is `true` when the tool fails, and `content` holds the error message.
 
-See [Migrating from 1.57 to 1.58](/en/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) for the full list of server tool blocks.
+See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned) for the blocks of every tool.
 
 ## Tips
 
-- Use a read-only database user.
+- Zylon only runs one statement at a time, and only if it reads. Use a read-only database user as well.
 - Limit schemas to reduce inspection time.
 
 ## Next steps

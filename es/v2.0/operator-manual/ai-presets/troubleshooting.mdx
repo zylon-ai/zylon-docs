@@ -34,7 +34,10 @@ zylonctl logs models --previous
 | No hay GPU, o falla su driver | `zylonctl drivers status`, y [drivers de NVIDIA](/es/v2.0/operator-manual/troubleshooting/nvidia-drivers) |
 | Hay más GPU elegidas de las que tiene el servidor | Baja [GPUs to use](/es/v2.0/operator-manual/ai-presets/configuration#varias-gpu) |
 | `Shared memory allocation failed` | Da más [memoria compartida](/es/v2.0/operator-manual/ai-presets/configuration#memoria-compartida) a los modelos |
-| `Unknown prompt_style` en `zylonctl logs assistant`, o respuestas sin sentido | Elige el [estilo de prompt](/es/v2.0/operator-manual/ai-presets/advanced-customization#estilo-de-prompt) del modelo |
+| Al aplicar los cambios hay un error, y el mensaje nombra un `promptStyle` que Zylon no tiene, o que tiene un nombre nuevo | En Zylon no ha cambiado nada. Elige el [estilo de prompt](/es/v2.0/operator-manual/ai-presets/advanced-customization#estilo-de-prompt) del modelo y vuelve a aplicar |
+| Respuestas sin sentido | Elige el [estilo de prompt](/es/v2.0/operator-manual/ai-presets/advanced-customization#estilo-de-prompt) del modelo |
+| `its response_template can't be used` en `zylonctl logs assistant`. Añade `--previous` si se reinicia una y otra vez | Elige el [estilo de prompt](/es/v2.0/operator-manual/ai-presets/advanced-customization#estilo-de-prompt) de su familia. Si no está en la tabla, escribe en **Tokenizer repository** un modelo con el mismo tokenizador y sin `response_template`, y apaga **Tools** y **Reasoning**. O usa otro modelo |
+| Un modelo con `generic` escribe lo que piensa, o las llamadas a herramientas, como texto en el chat | Zylon no sabe [cómo leer sus respuestas](/es/v2.0/operator-manual/ai-presets/advanced-customization#un-modelo-nuevo-con-generic). Escribe el modelo original en **Tokenizer repository**, o apaga **Tools** y **Reasoning**. Si el log dice `no tokenizer_config.json`, ejecuta `zylonctl models download` y después `zylonctl restart assistant` |
 | Un modelo dice en su log que no puede leer sus archivos, o NVFP4 | Sus archivos son para una GPU Blackwell. Elige [uno para la tuya](/es/v2.0/operator-manual/ai-presets/presets) |
 | Un modelo tuyo no arranca, y su log dice que no conoce su arquitectura | Es más nuevo que el vLLM de esta versión de Zylon. Usa uno que venga de un [modelo compatible](/es/v2.0/operator-manual/ai-presets/presets) |
 

@@ -15,11 +15,11 @@ En la lista `tools`, incluye:
 
 - `name`: nombre único
 - `description`: qué hace la herramienta
-- `inputSchema`: JSON Schema de la entrada
+- `input_schema` (o `inputSchema`): JSON Schema de la entrada
 
 ## Solicitud y respuesta básicas
 
-Este ejemplo valida una herramienta de calculadora y fuerza su uso.
+Este ejemplo valida una herramienta de calculadora y pide al modelo que la use.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -58,6 +58,8 @@ Ejemplo de respuesta:
 
 Para ejecutar, envía el mismo cuerpo a `POST /messages`. Cuando el asistente devuelva un `tool_use`, ejecuta la herramienta y responde con un bloque `tool_result`.
 
+`tool_choice` con un nombre pide al modelo que use esa herramienta, pero el modelo todavía puede responder con texto y `stop_reason: "end_turn"`. Comprueba que la respuesta tiene un bloque `tool_use` antes de leerlo.
+
 <Note>
-Solo las herramientas personalizadas usan `tool_use` y `tool_result`. Las herramientas integradas se ejecutan en el servidor y devuelven bloques `server_tool_use` seguidos de su resultado; no envíes resultados de vuelta para ellas. Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas).
+Solo las herramientas personalizadas usan `tool_use` y `tool_result`. Las herramientas integradas se ejecutan en el servidor y devuelven bloques `server_tool_use` seguidos de su resultado; no envíes resultados de vuelta para ellas. Si una respuesta llama a los dos tipos, envía el resultado de la tuya y Zylon ejecuta las demás. Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas).
 </Note>

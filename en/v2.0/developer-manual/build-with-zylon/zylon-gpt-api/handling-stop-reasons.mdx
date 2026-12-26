@@ -28,29 +28,32 @@ Example response (truncated):
 
 ## Stop reason values
 
-Only the six model-generation values below are `stop_reason` values.
+Only the seven model-generation values below are `stop_reason` values.
 
 | stop_reason | Why it happens | What to do |
 | --- | --- | --- |
 | `end_turn` | The model completed its response normally. Sometimes you’ll see an empty response after tool execution if you send extra user text with a `tool_result`. | Treat as complete. If empty, send only the `tool_result` block, or add a new user message like “Please continue.” |
 | `max_tokens` | The response hit your `max_tokens` limit. | Increase `max_tokens` or ask the model to continue. |
 | `stop_sequence` | The model generated one of your custom stop sequences. | Treat output as complete at the boundary or adjust/remove the sequence. |
-| `tool_use` | The model wants you to run one of your custom tools. Built-in tools never stop with `tool_use`: Zylon runs them and returns `server_tool_use` blocks. | Execute the tool and return a `tool_result` block. |
-| `pause_turn` | The model intentionally paused. | Resume the conversation when ready. |
+| `tool_use` | The model wants you to run one of your custom tools. Built-in tools alone never stop with `tool_use`: Zylon runs them and returns `server_tool_use` blocks. | Execute the tool and return a `tool_result` block. If the model asked for a built-in tool at the same time, its `server_tool_use` has no result yet: send the answer back unchanged with your `tool_result`, and Zylon runs it. |
+| `pause_turn` | Zylon called the model 100 times in this request, the most that it can. | To go on, send the conversation again with this answer at the end, unchanged, and the same tools. |
 | `refusal` | The model refused for safety or policy reasons. | Surface the refusal or re‑prompt with allowed content. |
+| `model_context_window_exceeded` | The conversation and the answer filled everything that the model can read. | Treat the answer as cut. Send a shorter conversation. |
 
 ## Interaction outcomes
 
-`interaction_stop_reason` is nullable and describes the overall interaction: `stop`, `error`, `cancelled`, or `refusal`. It is separate from the model stop reason. Optional `stop_details` contains required `type`, optional `category`, and optional `explanation`; use these details when explaining an outcome to the user.
+`interaction_stop_reason` is nullable and describes the overall interaction: `stop`, `error`, `cancelled`, or `refusal`. It is separate from the model stop reason.
 
 ## Errors
 
 Failures before generation may return an HTTP error envelope. During streaming, handle `error` events; completed message objects may also include an `errors` array. Error types below are **not** valid `stop_reason` values. Do not retry refusals or cancellations as transient server errors.
 
-| Error type | Why it happens | What to do |
-| --- | --- | --- |
-| `invalid_request_error` | The request inputs are invalid (e.g., artifacts not fully ingested, missing tool config, invalid IDs). | Fix inputs and retry. |
-| `permission_error` | The token lacks access to the referenced resource. | Check org/project membership and artifact visibility. |
-| `request_too_large` | Input size or token count exceeds model limits. | Reduce input, chunk content, or lower context size. |
-| `api_error` | An internal server error occurred. | Retry with exponential backoff. |
-| `overloaded_error` | The system is temporarily overloaded. | Retry with backoff and jitter. |
+| Error type | Status | Why it happens | What to do |
+| --- | --- | --- | --- |
+| `invalid_request_error` | 400 | Something in the request is wrong, such as a tool without its settings, or it has more tokens than the model can read. | Fix the request, or send less. |
+| `permission_error` | 403 | The token lacks access to the referenced resource. | Check org/project membership and artifact visibility. |
+| `not_found_error` | 404 | The model, the run or the artifact doesn't exist. | Check the name or the ID. |
+| `request_too_large` | 413 | The body of the request is larger than 300 MiB. | Send smaller files. |
+| `rate_limit_error` | 429 | Too many requests, or a quota is used up. | Wait and retry. |
+| `api_error` | 500 | Something failed inside, or a document that the request uses is still being read. | Wait and retry with exponential backoff. |
+| `overloaded_error` | 529 | The system is temporarily overloaded. | Retry with backoff and jitter. |

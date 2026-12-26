@@ -42,7 +42,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/embeddings" \
 ```json
 {
   "object": "list",
-  "model": "private-gpt",
+  "model": "mixedbread-ai/mxbai-embed-large-v1",
   "data": [
     {
       "index": 0,
@@ -82,7 +82,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/embeddings" \
 ```json
 {
   "object": "list",
-  "model": "private-gpt",
+  "model": "mixedbread-ai/mxbai-embed-large-v1",
   "data": [
     {
       "index": 0,
@@ -115,8 +115,11 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/embeddings" \
   </Tab>
 </Tabs>
 
+`model` es el nombre del modelo de embedding que ha respondido.
+
 ## Errores y casos límite
 
 - **401/403**: token faltante o inválido.
-- **413**: input demasiado grande.
-- **400**: JSON inválido o tipo de input incorrecto.
+- **400**: JSON inválido, un texto vacío, más de 2.048 textos, o un texto más largo de lo que puede leer el modelo.
+- **413**: el cuerpo de la petición ocupa más de 300 MiB.
+- **529**: los modelos están ocupados. Espera y reintenta.

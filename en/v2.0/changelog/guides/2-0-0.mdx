@@ -11,6 +11,24 @@ From 2.0 on, you manage Zylon with **zylonctl**, a program and a console on your
 - [ ] You can log in to the server over SSH with a key, and use `sudo`
 - [ ] If people sign in with Google or Microsoft: somebody who can change the application there. If they sign in with an LDAP directory, [talk to Zylon support first](/en/v2.0/operator-manual/authentication/ldap)
 - [ ] A time when nobody uses Zylon: it stops during the upgrade
+- [ ] No document waiting to be read. Look at the [Knowledge Base of each project](/en/v2.0/user-manual/uploading-files#filter-files-by-ingestion-status): no file is still **Pending**
+
+<Warning>
+From that moment until the upgrade ends, nobody should upload, change or delete documents. Zylon 2.0 reads them in another way, and what 1.58 or 1.59 had not finished is lost. If you use the [scheduled sync](/en/v2.0/operator-manual/configuration/cron-tasks/sync), upgrade far from its hour.
+</Warning>
+
+### If you changed how many documents or chats run at once
+
+Most instances didn't, and have nothing to do here. Look at your files in **Configuration › Advanced**. Zylon 2.0 has other names for these settings, and the old ones do nothing. Change them in the same upgrade:
+
+| Before | In 2.0 |
+|---|---|
+| `workers.ingestion.concurrency` | `zylonGPT.workers.ingestion.slots` |
+| `workers.chat.concurrency` | `zylonGPT.workers.chat.slots` |
+| Anything else in `workers` | Take it out, or ask Zylon support |
+| `zylonGPTWorker` | `zylonGPT.workerDefaults` |
+
+If a file has `features.codeExecution.useGptProxy: false`, take that line out. With it, 2.0 can't be installed.
 
 ## Upgrade
 
@@ -35,13 +53,27 @@ There is no way back to zylon-cli, or from 2.0 to 1.59, other than to restore a 
 Zylon 2.0 has no presets. When you choose the version, zylonctl writes down each model that your server runs, with the same settings, and the page shows them under "Your AI models" before anything changes.
 
 - **You had a preset, or models of your own.** They stay as they are. From then on you [change each model on its own](/en/v2.0/operator-manual/ai-presets/getting-started).
-- **Nobody ever chose the models.** The page says so. Choose them before the upgrade, because 2.0 brings [other ones, which many GPUs can't run](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation).
+- **Nobody ever chose the models.** The page says so. Choose the LLM before the upgrade, because 2.0 brings [other models, which many GPUs can't run](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation). For the embedding model, choose the one that runs now.
 - **zylonctl can't keep a model as it is.** It says which one and what to do, and it doesn't choose the version until then.
+- **You have DeepSeek V4.** It can't run in 2.0. Choose another model in the same upgrade, such as `deepseek-ai/DeepSeek-V4.1-Flash`.
+
+<Warning>
+Keep the embedding model that you have, and only one, until the upgrade ends. With another one, or with two, Zylon may not start or may not find the documents. [Change it afterwards](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages).
+</Warning>
 
 A model has [a new name](/en/v2.0/operator-manual/ai-presets/advanced-customization#the-name-of-a-model) for people and for the programs that use the API: the one that it has on Hugging Face, such as `Qwen/Qwen3.8-27B`. Programs that ask for `default` or for the name from before keep working. In the answers, `model` is the new name.
+
+Tell the people whose programs use the API. A program needs a change if it:
+
+- Compares the `model` of the answer with the name that it asked for.
+- Goes through the list of models with `after_id` or `before_id`, using a name from before.
+- Asks for the result of an asynchronous task from before the upgrade. Those can't be asked for any more.
+- Uses the `tabular_analysis_v1` or `summarize_v1` tools. They are gone: use [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
 
 ## After it
 
 - If people signed in with Google or Microsoft, [connect them again](/en/v2.0/operator-manual/authentication/company-sign-in). Until then only a Zylon password works.
+- Run `zylonctl restart assistant` once. Then Zylon also knows the last documents that were read before the upgrade.
 - Look at **Overview**: it says whether Zylon works, and what to do if something doesn't.
+- If a file is still **Pending** a long time after, delete it and upload it again. The other documents, the chats and the Skills are as before, and Zylon doesn't read anything again.
 - **Zylon version** lists what this version leaves for you to do once, if anything.

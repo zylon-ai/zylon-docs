@@ -215,7 +215,7 @@ curl -v telnet://tu-servidor-db:puerto
 ```
 * Connected to tu-servidor-db (xxx.xxx.xxx.xxx) port xxxx
 ```
-La conectividad de red funciona correctamente. Si los problemas persisten, contacta a soporte.
+El servidor llega a la base de datos. Si Zylon todavía no puede, pide a tu administrador que [permita la dirección de la base de datos](/es/v2.0/operator-manual/configuration/network/private-databases): por defecto, Zylon no se conecta a direcciones de tu propia red. Si los problemas persisten, contacta a soporte.
 
 **Timeout de conexión:**
 ```
@@ -231,6 +231,7 @@ El servidor de base de datos no está escuchando en ese puerto. Verifica que la 
 
 ### Causas comunes
 
+- La base de datos está en tu propia red y [su dirección no está permitida en Zylon](/es/v2.0/operator-manual/configuration/network/private-databases)
 - Firewall bloqueando tráfico saliente desde el host de Zylon
 - Security groups/ACLs bloqueando el puerto de la base de datos
 - Hostname o puerto incorrecto

@@ -11,6 +11,24 @@ Desde la 2.0 gestionas Zylon con **zylonctl**, un programa y una consola en tu o
 - [ ] Puedes entrar en el servidor por SSH con una clave, y usar `sudo`
 - [ ] Si la gente entra con Google o Microsoft: alguien que pueda cambiar la aplicación allí. Si entra con un directorio LDAP, [habla antes con el soporte de Zylon](/es/v2.0/operator-manual/authentication/ldap)
 - [ ] Un momento en el que nadie use Zylon: se para durante la actualización
+- [ ] Ningún documento esperando a que lo lean. Mira la [**Base de Datos** de cada proyecto](/es/v2.0/user-manual/uploading-files#filtrar-archivos-por-estado-de-ingesta): ningún archivo sigue en **Pendientes**
+
+<Warning>
+Desde ese momento hasta que termine la actualización, nadie debe subir, cambiar ni eliminar documentos. Zylon 2.0 los lee de otra manera, y se pierde lo que la 1.58 o la 1.59 no había terminado. Si usas la [sincronización programada](/es/v2.0/operator-manual/configuration/cron-tasks/sync), actualiza lejos de su hora.
+</Warning>
+
+### Si cambiaste cuántos documentos o chats se atienden a la vez
+
+La mayoría de las instancias no lo hizo, y aquí no tiene que hacer nada. Mira tus archivos en **Configuration › Advanced**. Zylon 2.0 tiene otros nombres para estos ajustes, y los de antes no hacen nada. Cámbialos en la misma actualización:
+
+| Antes | En la 2.0 |
+|---|---|
+| `workers.ingestion.concurrency` | `zylonGPT.workers.ingestion.slots` |
+| `workers.chat.concurrency` | `zylonGPT.workers.chat.slots` |
+| Lo demás que haya en `workers` | Quítalo, o pregunta al soporte de Zylon |
+| `zylonGPTWorker` | `zylonGPT.workerDefaults` |
+
+Si un archivo tiene `features.codeExecution.useGptProxy: false`, quita esa línea. Con ella no se puede instalar la 2.0.
 
 ## Actualiza
 
@@ -35,13 +53,27 @@ No se puede volver a zylon-cli, ni de la 2.0 a la 1.59, si no es restaurando una
 Zylon 2.0 no tiene presets. Cuando eliges la versión, zylonctl apunta cada modelo que usa tu servidor, con los mismos ajustes, y la página los muestra en "Your AI models" antes de que cambie nada.
 
 - **Tenías un preset, o modelos tuyos.** Se quedan como están. Desde entonces [cambias cada modelo por separado](/es/v2.0/operator-manual/ai-presets/getting-started).
-- **Nadie eligió nunca los modelos.** La página lo dice. Elígelos antes de actualizar, porque la 2.0 trae [otros, que muchas GPU no pueden usar](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva).
+- **Nadie eligió nunca los modelos.** La página lo dice. Elige el LLM antes de actualizar, porque la 2.0 trae [otros modelos, que muchas GPU no pueden usar](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva). Como modelo de embedding, elige el que funciona ahora.
 - **zylonctl no puede dejar un modelo como está.** Dice cuál y qué hacer, y hasta entonces no elige la versión.
+- **Tienes DeepSeek V4.** No funciona en la 2.0. Elige otro modelo en la misma actualización, como `deepseek-ai/DeepSeek-V4.1-Flash`.
+
+<Warning>
+Conserva el modelo de embedding que tienes, y solo uno, hasta que termine la actualización. Con otro, o con dos, puede que Zylon no arranque o que no encuentre los documentos. [Cámbialo después](/es/v2.0/operator-manual/ai-presets/configuration#documentos-en-otros-idiomas).
+</Warning>
 
 Un modelo tiene [un nombre nuevo](/es/v2.0/operator-manual/ai-presets/advanced-customization#el-nombre-de-un-modelo) para las personas y para los programas que usan la API: el que tiene en Hugging Face, como `Qwen/Qwen3.8-27B`. Los programas que piden `default` o el nombre de antes siguen funcionando. En las respuestas, `model` es el nombre nuevo.
+
+Avisa a las personas cuyos programas usan la API. Un programa necesita un cambio si:
+
+- Compara el `model` de la respuesta con el nombre que pidió.
+- Recorre la lista de modelos con `after_id` o `before_id`, con un nombre de antes.
+- Pide el resultado de una tarea asíncrona de antes de la actualización. Esos ya no se pueden pedir.
+- Usa las herramientas `tabular_analysis_v1` o `summarize_v1`. Ya no existen: usa la [ejecución de código](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool).
 
 ## Después
 
 - Si la gente entraba con Google o Microsoft, [conéctalos otra vez](/es/v2.0/operator-manual/authentication/company-sign-in). Hasta entonces solo funciona la contraseña de Zylon.
+- Ejecuta `zylonctl restart assistant` una vez. Así Zylon conoce también los últimos documentos que se leyeron antes de actualizar.
 - Mira **Overview**: dice si Zylon funciona, y qué hacer si algo falla.
+- Si un archivo sigue en **Pendientes** mucho después, elimínalo y súbelo otra vez. Los demás documentos, los chats y las Skills están como antes, y Zylon no vuelve a leer nada.
 - **Zylon version** muestra lo que esta versión te deja por hacer una vez, si hay algo.

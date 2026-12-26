@@ -23,7 +23,6 @@ Para ejecutar esto simplemente necesitarás:
 Guarda el siguiente script como `main.py` y ejecútalo con
 
 ```python main.py lines icon="python" expandable
-import base64
 import json
 import os
 from typing import Dict, List, Optional
@@ -76,21 +75,19 @@ def _ingest_artifact(
     return http_post(f"{API_HOST}/v1/artifacts/ingest", body, TOKEN)
 
 
-def ingest_from_file(
-    artifact_id: str, file_path: str, stock_name: str, token: str = TOKEN
-) -> list[str]:
-    """Ingest a local file to Zylon."""
+def upload_to_container(container: str, file_path: str, token: str = TOKEN) -> str:
+    """Upload a local file to a sandbox, and return its path there."""
     filename = file_path.split("/")[-1]
     with open(file_path, "rb") as f:
-        file_bytes = f.read()
-    file_base64 = base64.b64encode(file_bytes).decode("utf-8")
-    metadata = {"file_name": filename, "stock_name": stock_name}
-    return _ingest_artifact(
-        artifact_id=artifact_id,
-        input_type="file",
-        input_value=file_base64,
-        metadata=metadata,
-    )
+        req = urllib.request.Request(
+            f"{API_HOST}/v1/files/{filename}?scope_id={container}",
+            data=f.read(),
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "text/csv"},
+            method="PUT",
+        )
+    print(f"Uploading file {filename}")
+    with urllib.request.urlopen(req, timeout=300):
+        return f"/mnt/user-data/uploads/{filename}"
 
 def ingest_from_uri(
     artifact_id: str, file_uri: str, stock_name: str, token: str = TOKEN
@@ -110,6 +107,7 @@ def send_chat_message(
     collection_name: Optional[str] = None,
     artifact_ids: Optional[List[str]] = None,
     tools: Optional[List[Dict]] = None,
+    container: Optional[str] = None,
 ) -> Dict:
     """
     Send a chat message to Zylon using tools.
@@ -127,6 +125,8 @@ def send_chat_message(
         body["tool_context"] = tool_context
     if tools:
         body["tools"] = tools
+    if container:
+        body["container"] = container
 
     return http_post(f"{API_HOST}/v1/messages", body, TOKEN)
     
@@ -203,10 +203,10 @@ if __name__ == '__main__':
         documents_artifact_ids.append(artifact_id)
         ingest_from_uri(artifact_id, file_url, ticker)
 
-    # Generate, ingest and remove price CSV
+    # Generate, upload and remove price CSV
     price_csv_path = generate_price_csv(ticker)
-    price_artifact_id = str(uuid.uuid4())
-    ingest_from_file(price_artifact_id, price_csv_path, ticker)
+    price_container = str(uuid.uuid4())
+    price_path = upload_to_container(price_container, price_csv_path)
     remove_price_csv(ticker)
 
     # Query documents
@@ -238,11 +238,10 @@ if __name__ == '__main__':
     responses_price = []
     for question in questions_price:
         response = send_chat_message(
-        artifact_ids=[price_artifact_id],
-        collection_name=VECTOR_COLLECTION,
-        query=question,
+        container=price_container,
+        query=f"{question} Use the prices in {price_path}.",
         tools=[
-            {"name": "tabular_analysis", "type": "tabular_analysis_v1"},
+            {"name": "code_execution", "type": "code_execution_v1"},
         ])
         responses_price.append(format_tool_response(question, response))
 
@@ -278,7 +277,7 @@ Ingesting file FY25_Q2_Consolidated_Financial_Statements.pdf
 Ingesting file FY25_Q3_Consolidated_Financial_Statements.pdf
 [*********************100%***********************]  1 of 1 completed
 Price data for AAPL saved to ./AAPL_price.csv
-Ingesting file AAPL_price.csv
+Uploading file AAPL_price.csv
 Removed local price CSV file: ./AAPL_price.csv
 ========= Document Responses: =========
 

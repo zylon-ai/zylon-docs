@@ -13,11 +13,11 @@ Usa Database Query para traducir lenguaje natural a SQL sobre una conexión conf
 ## Requisitos
 
 - Especificación de la herramienta: `{ "name": "database_query", "type": "database_query_v1" }`
-- `tool_context`: un contexto `sql_database` con `connection_string`
+- `tool_context`: uno o más contextos `sql_database` con `connection_string`. Sin ninguno, la petición falla con `400`
 
 ## Solicitud y respuesta básicas
 
-Este ejemplo valida el cuerpo de la petición y usa `tool_choice: none` para no conectar durante la validación.
+Este ejemplo valida el cuerpo de la petición. La validación no se conecta a la base de datos.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -32,7 +32,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
     "tools": [
       { "name": "database_query", "type": "database_query_v1" }
     ],
-    "tool_choice": { "type": "none" },
+    "tool_choice": { "type": "auto" },
     "tool_context": [
       {
         "type": "sql_database",
@@ -50,7 +50,7 @@ Ejemplo de respuesta:
 { "valid": true, "errors": null }
 ```
 
-Para ejecutar, envía el mismo cuerpo a `POST /messages` y cambia `tool_choice` a `{ \"type\": \"auto\" }`.
+Para ejecutar, envía el mismo cuerpo a `POST /messages`.
 
 ## Bloques de respuesta
 
@@ -71,16 +71,16 @@ Zylon ejecuta esta herramienta en el servidor. La respuesta contiene un bloque `
 Error:
 
 ```json
-{ "type": "server_tool_result", "tool_use_id": "srvtoolu_5c6d", "content": "At least one SQL database artifact is required.", "is_error": true }
+{ "type": "server_tool_result", "tool_use_id": "srvtoolu_5c6d", "content": [{ "type": "text", "text": "..." }], "is_error": true }
 ```
 
 `is_error` es `true` cuando la herramienta falla, y `content` contiene el mensaje de error.
 
-Consulta [Migración de 1.57 a 1.58](/es/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para ver la lista completa de bloques de herramientas de servidor.
+Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas) para ver los bloques de cada herramienta.
 
 ## Consejos
 
-- Usa un usuario de solo lectura.
+- Zylon solo ejecuta una sentencia cada vez, y solo si es de lectura. Usa además un usuario de solo lectura.
 - Limita los esquemas (`schemas`) para acelerar la inspección.
 
 ## Próximos pasos

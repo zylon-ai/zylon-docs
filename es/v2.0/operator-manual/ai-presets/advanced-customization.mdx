@@ -29,7 +29,7 @@ En **Models**, pulsa **Edit** en la fila del modelo. **GPU memory**, arriba, cam
 | **Hugging Face id** | Los archivos que descarga |
 | **Name** | [Cómo lo llaman las personas y los programas](#el-nombre-de-un-modelo) |
 | **Context window** | Cuánto lee en una petición, con la pregunta y la respuesta juntas. Con más, responde a menos personas a la vez |
-| **Requests at once** | Cuántas responde a la vez. Las demás esperan |
+| **Requests at once** | Cuántas responde a la vez. Las demás esperan. Zylon escribe como mucho 16 respuestas del chat a la vez, entre todos los modelos: para usar más, [sube también ese límite](/es/v2.0/operator-manual/troubleshooting/ai#más-de-16-chats-a-la-vez) |
 | **GPU memory share** | Su parte de cada GPU, de 0 a 1. Entre todos los modelos pueden sumar 1 |
 | **Reasoning** | Si piensa antes de responder. Algunos modelos lo hacen siempre |
 | **Tools** | Si puede usar herramientas, como la búsqueda web |
@@ -77,7 +77,7 @@ Por ejemplo, uno que has entrenado a partir de un modelo compatible con Zylon. N
     En **Prompt style**, elige el de su familia. La [tabla de abajo](#estilo-de-prompt) también está en la "i" del ajuste.
   </Step>
   <Step title="Revisa su tokenizador">
-    Si su repositorio no tiene tokenizador, escribe el modelo original en **Tokenizer repository**.
+    Escribe el modelo original en **Tokenizer repository** si su repositorio no tiene tokenizador, o si has elegido `generic` y [no tiene `response_template`](#un-modelo-nuevo-con-generic).
   </Step>
   <Step title="Descárgalo y aplícalo">
     Vuelve atrás, descárgalo con el botón de arriba y pulsa **Apply changes** en la barra de abajo.
@@ -103,7 +103,7 @@ El modelo de embedding también puede ser tuyo. **Vector size** tiene que ser el
 
 ### Estilo de prompt
 
-Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con `generic`, `gemma3` y `gemma3n`, el chat no puede usar herramientas, así que apaga **Tools**.
+Es cómo escribe Zylon los prompts para el modelo. Con uno equivocado, las respuestas salen mal. Un modelo entrenado a partir de otro tiene el estilo de ese otro. Con `gemma3` y `gemma3n`, el chat no puede usar herramientas: apaga **Tools**, o las peticiones que las necesitan fallan. Con `generic`, [depende del modelo](#un-modelo-nuevo-con-generic).
 
 Algunos modelos no pueden responder sin pensar antes, como QwQ. Enciende **Always reasons** en ellos. Aparece cuando **Reasoning** está encendido.
 
@@ -131,6 +131,24 @@ Algunos modelos no pueden responder sin pensar antes, como QwQ. Enciende **Alway
 |  | 3.5 a 3.8, 3-Next | `qwen3.5` |
 |  | 2.5, 3, 3-VL, QwQ | `qwen3` |
 | Otros | Llama, Phi y los demás | `generic` |
+
+### Un modelo nuevo con `generic`
+
+Úsalo solo con un modelo cuya familia no esté en la tabla. Escribe los prompts como dice el propio repositorio del modelo. Para usar herramientas, y para separar lo que el modelo piensa de lo que responde, Zylon necesita además un `response_template`, que dice cómo leer las respuestas. No todos los modelos lo tienen.
+
+1. En Hugging Face, abre el archivo `tokenizer_config.json` del modelo y busca `response_template`.
+2. Si está, deja vacío **Tokenizer repository**, y enciende **Tools** y **Reasoning** si el modelo los tiene.
+3. Si no está, búscalo en el modelo original. Muchas copias más pequeñas, como las de FP8, NVFP4 o AWQ, no lo llevan. Si el original lo tiene, escribe su nombre en **Tokenizer repository**, como `acme/new-model`.
+4. Si el original tampoco lo tiene, apaga **Tools** y **Reasoning**. El modelo responde igual, pero solo con texto: lo que piensa y las herramientas que pide aparecerían como texto en el chat.
+
+Descarga el modelo antes de pulsar **Apply changes**. Zylon lee este archivo al arrancar, de lo que se ha descargado.
+
+Para ver qué ha encontrado Zylon, mira en `zylonctl logs assistant`:
+
+| El log dice | Significa |
+|---|---|
+| `the model's answers are read by its own response_template` | Las herramientas y el razonamiento funcionan |
+| `its answers are read as plain text` | No hay `response_template`, o el archivo no está descargado |
 
 ## Tener varios modelos a la vez
 

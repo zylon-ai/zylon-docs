@@ -12,6 +12,8 @@ Cambian dos cosas: el modelo que busca por significado, y los idiomas de la bús
 
 <Warning>
 Hazlo antes de que la gente añada documentos. Con otro modelo de búsqueda, hay que volver a leer los documentos que ya están.
+
+Si vienes de la 1.58 o la 1.59, actualiza primero con el modelo de búsqueda que tienes, y cámbialo después. Si haces las dos cosas a la vez, puede que Zylon no arranque.
 </Warning>
 
 <Tabs>
@@ -80,7 +82,7 @@ zylonctl drivers status
 
 ## Los modelos en otro servidor
 
-Si tus servidores no tienen una GPU de NVIDIA, Zylon puede usar un servidor de inferencia Triton en otra máquina. Ese servidor lo instalas y lo cuidas tú. Tiene que servir los modelos de **Zylon › AI models**, con los mismos nombres.
+Si tus servidores no tienen una GPU de NVIDIA, Zylon puede usar un servidor de inferencia Triton en otra máquina. Ese servidor lo instalas y lo cuidas tú. Tiene que servir los modelos de **Zylon › AI models**. En la página de cada modelo, escribe en **Runs as** el nombre que tiene en ese servidor. Puede ser distinto del que ve la gente.
 
 <Tabs>
 <Tab title="Consola">
@@ -94,7 +96,7 @@ Si tus servidores no tienen una GPU de NVIDIA, Zylon puede usar un servidor de i
     </Frame>
   </Step>
   <Step title="Revisa el resto">
-    Cambia los puertos, **Encrypt the connection (TLS)** y la **API key** solo si tu servidor lo necesita.
+    Cambia los puertos y **Encrypt the connection (TLS)** solo si tu servidor lo necesita.
   </Step>
   <Step title="Aplícalo">
     Pulsa **Apply changes** en la barra de abajo.
@@ -109,14 +111,12 @@ zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=
 zylonctl sync
 ```
 
-Si el servidor pide una clave, añádela antes de `zylonctl sync`. El comando pregunta su valor:
-
-```bash
-zylonctl config set ai.inference_server.api_key=-
-```
-
 </Tab>
 </Tabs>
+
+<Warning>
+Zylon no puede enviar una clave al otro servidor, aunque rellenes **API key**. Protégelo con tu red: solo deben llegar a él los servidores de Zylon.
+</Warning>
 
 <Note>
 zylonctl no comprueba que el otro servidor responda ni que tenga los modelos. Envía un mensaje en el chat para probarlo.

@@ -50,3 +50,30 @@ Para un servidor con 48 núcleos. Haz las mismas cuentas con el tuyo.
 | Muchos y pequeños | 16 | 32 | **Table extraction**: Fast. **Table cell matching**: desactivado |
 | Pocos y grandes, con muchas tablas | 4 | 32 | Nada |
 | Escaneos | 4 | 40 | **Full-page OCR**: activado |
+
+### Más de 4 workers
+
+Zylon toma 4 ficheros a la vez. Con más workers, como los 16 del ejemplo, sube también ese número, o los demás no tienen nada que hacer. Escríbelo en un archivo, `more-documents.yaml`:
+
+```yaml
+zylonGPT:
+  workers:
+    ingestion:
+      slots: 16
+```
+
+<Tabs>
+<Tab title="Consola">
+
+En **Configuration › Advanced**, pulsa **Add values file** y pégalo. Después pulsa **Apply changes** en la barra de abajo.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl config advanced add more-documents --file more-documents.yaml
+zylonctl sync
+```
+
+</Tab>
+</Tabs>

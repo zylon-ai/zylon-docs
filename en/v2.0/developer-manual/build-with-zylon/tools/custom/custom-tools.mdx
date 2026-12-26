@@ -15,11 +15,11 @@ In the `tools` array, provide:
 
 - `name`: unique tool name
 - `description`: what the tool does
-- `inputSchema`: JSON Schema describing the tool input
+- `input_schema` (or `inputSchema`): JSON Schema describing the tool input
 
 ## Basic request and response
 
-This example validates a request that defines a tiny calculator tool and forces its use.
+This example validates a request that defines a tiny calculator tool and asks the model to use it.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -58,6 +58,8 @@ Example response:
 
 To run the request, send the same body to `POST /messages`. When the assistant returns a `tool_use` block, execute your tool and include a `tool_result` block in the next message.
 
+`tool_choice` with a name asks the model to use that tool, but the model can still answer with text and `stop_reason: "end_turn"`. Check that the answer has a `tool_use` block before you read it.
+
 <Note>
-Only custom tools use `tool_use` and `tool_result`. Built-in tools run on the server and return `server_tool_use` blocks followed by their result; don't send results back for them. See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned).
+Only custom tools use `tool_use` and `tool_result`. Built-in tools run on the server and return `server_tool_use` blocks followed by their result; don't send results back for them. If one answer calls both kinds, send the result of yours and Zylon runs the others. See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned).
 </Note>

@@ -65,12 +65,10 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   "content": [
     {
       "type": "text",
-      "start_timestamp": "2026-02-06T13:23:16.876744Z",
-      "stop_timestamp": "2026-02-06T13:23:16.975362Z",
       "text": "Deployed the new billing dashboard and resolved three bugs successfully."
     }
   ],
-  "model": "private-gpt",
+  "model": "Qwen/Qwen3.8-27B",
   "stop_reason": "end_turn",
   "usage": {
     "input_tokens": 95,
@@ -84,35 +82,36 @@ To render plain text, concatenate the `text` values from any blocks where `type`
 
 ## Messages shape
 
-The same message body is used by ZylonGPT and by the `pgpt` field in Workspace chat/interaction requests. Send conversation content; the selected model or gateway determines which optional settings it supports. `model` and `max_tokens` are nullable options, rather than universally required fields. Keeping them explicit makes model selection and output limits predictable; validate requests against your gateway.
+The same message body is used by ZylonGPT and by the `pgpt` field in Workspace chat/interaction requests. `model` and `max_tokens` can be left out, but writing them makes it clear which model answers and how long the answer can be. See [Models](#models) for the names.
 
 <Accordion title="Request body">
 
 | Field | Type / default | Description |
 | --- | --- | --- |
 | `messages` | message[]; `[]` | Conversation history. Each message has `role` (`user` or `assistant`) and `content` (string or content-block array). Workspace interaction creation requires exactly one user message. |
-| `model` | string or null | Model name, commonly `default`; validate omission against the selected gateway. |
-| `max_tokens` | integer or null | Output token limit, subject to model validation. |
+| `model` | string or null | Name of the model, or `default`. See [Models](#models). |
+| `max_tokens` | integer or null | Longest answer, in tokens. Without it, the limit is the one that the operator set for the model, or none. |
 | `stream` | boolean; `false` | ZylonGPT Messages returns JSON by default and SSE when `true`. Current `/app/chat` and Workspace interaction routes stream regardless of this flag. |
 | `system` | string, object, object[], or null | System text and configuration; nested fields below. |
 | `tools` | object[] or null | Tool definitions. See [Tools](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools). |
 | `tool_choice` | object or null | Tool selection and validation settings below. |
 | `tool_context` | object[] or null | Typed context, such as `ingested_artifact` or `sql_database`; see the relevant tool guide. |
-| `mcp_servers` | object[] or null | MCP server configurations. Each requires `url`; `name` and `tool_configuration` are optional. |
-| `thinking` | object or null | `enabled` defaults to `false`; `type` (string) and `budget_tokens` (integer) are optional. |
-| `output_config` | object or null | `effort`: `low`, `medium`, `high`, or `max`; optional `format` described below. |
-| `cache_control` | object or null | When supplied, requires string `type`. Support depends on the model. |
-| `temperature`, `min_p`, `top_p` | number or null | Sampling options; supported ranges depend on the model. |
+| `mcp_servers` | object[] or null | Accepted, with no effect. The model doesn't get the tools of these servers. |
+| `thinking` | object or null | `enabled` is `false` by default. `budget_tokens` (integer) says how much it can think; less than 1,024 counts as 1,024. Zylon uses the closest level that the model has. A model that can't reason ignores it. |
+| `output_config` | object or null | `effort`: `low`, `medium`, `high`, or `max`. Zylon uses the closest level that the model has. Optional `format`, described below. |
+| `cache_control` | object or null | Accepted, with no effect. |
+| `temperature`, `top_p` | number or null | Sampling options, from 0 to 1. Any other value fails with `400`. |
+| `min_p` | number or null | Sampling option. |
 | `top_k` | integer or null | Sampling option. |
 | `repetition_penalty`, `presence_penalty`, `frequency_penalty` | number or null | Token penalty options. |
 | `seed` | integer or null | Optional sampling seed. |
-| `priority` | integer or null | Optional request priority. |
+| `priority` | integer or null | Send `2` for work that can wait, so that the chats of people go first. |
 | `stop_sequences` | string[]; `[]` | Custom generation boundaries. |
 | `metadata` | object; `{}` | Optional nullable string `ws_member_id`. Use a workspace-member ID, not an account ID. Version 1.59 removes the `user_id` alias. |
-| `service_tier` | string; `auto` | `auto` or `standard_only`. |
-| `inference_geo` | string or null | Optional inference location preference. |
-| `container` | string or null | Optional existing container identifier. |
-| `message_id`, `correlation_id` | string or null | Optional message and correlation identifiers. |
+| `service_tier` | string; `auto` | `auto` or `standard_only`. Accepted, with no effect. |
+| `inference_geo` | string or null | Accepted, with no effect. |
+| `container` | string or null | The sandbox where [code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool) keeps its files. You choose the name. |
+| `correlation_id` | string or null | Your own name for this conversation or job. |
 
 Nullable fields can be omitted. A non-nullable option with a default can be omitted but should not be sent as `null`.
 
@@ -123,10 +122,8 @@ Nullable fields can be omitted. A non-nullable option with a default can be omit
 | Object | Field | Type / default |
 | --- | --- | --- |
 | `system` | `text` | Optional string. |
-| `system` | `citations` | Object; `enabled` defaults to `false`, `known_citations` is an optional citation array. |
-| `system` | `blob_visibility` | Optional `binary`, `internal`, or `public`. |
 | `system` | `extensions` | Optional string[]; currently supports `zylon`. |
-| `system` | `prompt` | Object with boolean `tools`, `citations`, `thinking`, `code_execution`, and `skills`; each defaults to `false`. |
+| `system` | `citations`, `blob_visibility`, `prompt`, `use_default_prompt` | Accepted, with no effect. |
 | `tool_choice` | `type` | String; `auto`. |
 | `tool_choice` | `name` | Optional string identifying a tool. |
 | `tool_choice` | `disable_parallel_tool_use` | Boolean; `false`. |
@@ -134,7 +131,7 @@ Nullable fields can be omitted. A non-nullable option with a default can be omit
 | `output_config.format` | `type` | Required `json_schema`. |
 | `output_config.format` | `schema` | Required JSON Schema object. |
 
-`response_format` is deprecated; use `output_config.format`. Move deprecated `thinking.effort` to `output_config.effort`. Replace `system.use_default_prompt` with the individual `system.prompt` flags; setting the old flag to `true` enables all prompt categories.
+`response_format` is deprecated; use `output_config.format`. Move deprecated `thinking.effort` to `output_config.effort`.
 
 </Accordion>
 
@@ -142,23 +139,34 @@ Nullable fields can be omitted. A non-nullable option with a default can be omit
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id`, `type`, `role`, `model` | string | Message identity, `message` type, `assistant` role, and selected model. |
+| `id`, `type`, `role`, `model` | string | Message identity, `message` type, `assistant` role, and the name of the model that answered, also when you asked for `default`. |
 | `created` | integer | Epoch milliseconds. |
-| `content` | object[] | Content blocks. See the [1.58 server tool blocks](/en/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58#server-tool-content-blocks). |
-| `stop_reason` | string or null | `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, or `refusal`. |
+| `content` | object[] | Content blocks. See [how the results of the tools are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned). |
+| `stop_reason` | string or null | `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, or `model_context_window_exceeded`. |
 | `interaction_stop_reason` | string or null | Overall interaction outcome: `stop`, `error`, `cancelled`, or `refusal`. |
-| `stop_details` | object or null | Required `type`, optional `category` and `explanation`. |
-| `container` | object or null | Required `id`, optional `expires_at` string. |
-| `usage` | object | `input_tokens` and `output_tokens` (default `0`); optional cache and server-tool usage below. |
+| `usage` | object | `input_tokens` and `output_tokens`. |
 | `errors` | object[] | Error details when available. |
 
-`usage` may include `cache_creation_input_tokens`, `cache_read_input_tokens`, `inference_geo`, `service_tier`, `cache_creation` (`ephemeral_1m_input_tokens`, `ephemeral_1h_input_tokens`, `ephemeral_5m_input_tokens`), and `server_tool_use` (`web_fetch_requests`, `web_search_requests`). Counts in the nested usage objects default to `0`. Nullable response fields may be omitted. There is no top-level `stop_sequence` field; use `stop_reason: "stop_sequence"`. See [Handling stop reasons](/en/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons).
+Other fields of `usage`, such as the ones of the cache, are always `null`. Nullable response fields may be omitted. There is no top-level `stop_sequence` field; use `stop_reason: "stop_sequence"`. See [Handling stop reasons](/en/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons).
 
 </Accordion>
 
+## Models
+
+This lists the models that you can use:
+
+```bash
+curl "https://{BASE_URL}/api/gpt/v1/models" \
+  -H "Authorization: Bearer {API_TOKEN}"
+```
+
+Write in `model` the `id` of one of them, or `default` for the first LLM that the operator chose. The names from before 2.0 still work, but in the answer `model` is always the name of today, such as `Qwen/Qwen3.8-27B`. If your program checks it, compare it with that one.
+
+To ask for a single model with `GET /api/gpt/v1/models/{id}`, use `default` or its name from before 2.0, such as `qwen-3-8-27b`: the `/` of the name of today doesn't work in an address.
+
 ## Validate a request
 
-Use `/messages/validate` to check payload shape before sending a real request. It returns `valid: true` or a list of validation errors.
+Use `/messages/validate` to check payload shape before sending a real request. If the request is right, it returns `200` and `valid: true`. If it isn't, it returns `400`, with `valid: false` and the list of `errors`.
 
 ```bash
 curl -X POST "https://{BASE_URL}/api/gpt/v1/messages/validate" \
@@ -209,12 +217,10 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   "content": [
     {
       "type": "text",
-      "start_timestamp": "2026-02-06T10:34:12.924887Z",
-      "stop_timestamp": "2026-02-06T10:34:12.974785Z",
       "text": "Ada"
     }
   ],
-  "model": "private-gpt",
+  "model": "Qwen/Qwen3.8-27B",
   "stop_reason": "end_turn",
   "usage": { "input_tokens": 135, "output_tokens": 2 }
 }
@@ -255,12 +261,10 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   "content": [
     {
       "type": "text",
-      "start_timestamp": "2026-02-06T13:37:36.368426Z",
-      "stop_timestamp": "2026-02-06T13:37:36.446733Z",
       "text": "Mobile login button not working"
     }
   ],
-  "model": "private-gpt",
+  "model": "Qwen/Qwen3.8-27B",
   "stop_reason": "end_turn",
   "usage": { "input_tokens": 100, "output_tokens": 6 }
 }
@@ -321,12 +325,10 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   "content": [
     {
       "type": "text",
-      "start_timestamp": "2026-02-06T13:39:44.864978Z",
-      "stop_timestamp": "2026-02-06T13:39:45.412991Z",
       "text": "{\"status\":\"success\",\"next_step\":\"Monitor adoption and collect feedback.\"}"
     }
   ],
-  "model": "private-gpt",
+  "model": "Qwen/Qwen3.8-27B",
   "stop_reason": "end_turn",
   "usage": { "input_tokens": 98, "output_tokens": 16 }
 }
@@ -356,10 +358,10 @@ curl -N -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
 <Accordion title="Example streamed events">
 ```text
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"private-gpt","usage":{}}}
+data: {"type":"message_start","message":{"id":"msg_b55d29718361410bad4f80f8f67c6b72","type":"message","role":"assistant","content":[],"model":"Qwen/Qwen3.8-27B","usage":{}}}
 
 event: content_block_start
-data: {"type":"content_block_start","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","content_block":{"type":"text","start_timestamp":"2026-02-06T13:18:37.331257Z","text":""}}
+data: {"type":"content_block_start","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","content_block":{"type":"text","text":""}}
 
 event: content_block_delta
 data: {"type":"content_block_delta","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","delta":{"type":"text_delta","text":"Focus"}}
@@ -368,7 +370,7 @@ event: content_block_delta
 data: {"type":"content_block_delta","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044","delta":{"type":"text_delta","text":" fast daily"}}
 
 event: content_block_stop
-data: {"type":"content_block_stop","stop_timestamp":"2026-02-06T13:18:37.417617Z","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044"}
+data: {"type":"content_block_stop","index":0,"block_id":"block_019c331ac11375cea03f7e0fb7a2a044"}
 
 event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":90,"output_tokens":3}}
@@ -398,12 +400,10 @@ Async messages use the **same request body** as sync messages—you just call a 
   "content": [
     {
       "type": "text",
-      "start_timestamp": "2026-02-06T13:23:16.876744Z",
-      "stop_timestamp": "2026-02-06T13:23:16.975362Z",
       "text": "Deployed the new billing dashboard and resolved three bugs successfully."
     }
   ],
-  "model": "private-gpt",
+  "model": "Qwen/Qwen3.8-27B",
   "stop_reason": "end_turn",
   "usage": {
     "input_tokens": 95,

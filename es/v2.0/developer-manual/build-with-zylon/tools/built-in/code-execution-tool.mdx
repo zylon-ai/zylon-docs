@@ -10,7 +10,7 @@ Sigue el mismo modelo que la [herramienta de ejecución de código de Anthropic]
 ## Requisitos previos
 
 - Un token de API. Ver [Backoffice Developer Console](/es/v2.0/developer-manual/get-started/developer-console).
-- Un proveedor de ejecución de código configurado, incluido por defecto en los despliegues estándar de Zylon 1.58. Para las solicitudes de la API del Workspace, también debe estar habilitada la funcionalidad del Workspace. Consulta [Ejecución de código](/es/v2.0/operator-manual/configuration/features/feat-code-execution) para la configuración y el comportamiento al desactivarla.
+- Un proveedor de ejecución de código configurado, incluido por defecto en los despliegues estándar de Zylon. Para las solicitudes de la API del Workspace, también debe estar habilitada la funcionalidad del Workspace. Consulta [Ejecución de código](/es/v2.0/operator-manual/configuration/features/feat-code-execution) para la configuración y el comportamiento al desactivarla.
 
 ## Requisitos
 
@@ -49,7 +49,6 @@ Cuando añades la herramienta de ejecución de código a una solicitud:
    - `text_editor_code_execution`: ve, crea y edita archivos.
 3. Cada operación se ejecuta en el servidor dentro de un contenedor aislado, y los resultados se devuelven al asistente dentro de la misma solicitud.
 4. La respuesta contiene cada llamada a herramienta (`server_tool_use`) y su resultado, seguidos de la respuesta final del asistente.
-5. La respuesta también contiene un objeto `container` de nivel superior. Pasa su `id` en solicitudes posteriores para seguir trabajando en el mismo sandbox.
 
 <Tip>
 En solicitudes dudosas, pídelo explícitamente (por ejemplo, "ejecuta código para verificarlo") para que el asistente use el sandbox en lugar de responder de memoria.
@@ -62,7 +61,7 @@ En solicitudes dudosas, pídelo explícitamente (por ejemplo, "ejecuta código p
 | Parámetro | Tipo | Descripción |
 |-----------|------|-------------|
 | `command` | string | Obligatorio. El comando de shell que se ejecuta. |
-| `timeout` | integer | Opcional. Tiempo de espera en segundos (por defecto `60`). |
+| `timeout` | integer | Opcional. Tiempo máximo en segundos. Sin él, el comando no tiene un límite propio. |
 | `restart` | boolean | Opcional. Reinicia el espacio de trabajo. |
 
 Cada llamada se ejecuta en una shell nueva. Los archivos persisten entre llamadas; las variables de entorno y `cd`, no.
@@ -80,7 +79,7 @@ Las rutas relativas se resuelven respecto al espacio de trabajo (`/home/agent/wo
 
 ## Contenedores
 
-Un contenedor es un sandbox aislado con su propio sistema de archivos. El contenedor se identifica con un ID de tipo cadena que eliges tú o que asigna el servidor.
+Un contenedor es un sandbox aislado con su propio sistema de archivos. Su ID lo eliges tú, y la respuesta no lo repite: guárdalo en tu programa. No puede ser `.` ni `..`, ni contener `/`.
 
 ### Seleccionar un contenedor
 
@@ -97,28 +96,8 @@ Establece el campo `container` de nivel superior con el ID que quieras usar. Si 
 ```
 
 <Warning>
-Si omites `container`, el sandbox se asocia al usuario autenticado, de modo que todas las solicitudes de ese usuario sin `container` comparten el mismo sandbox. Usa un ID de `container` explícito y único por conversación o tarea para mantener el trabajo aislado.
+Si omites `container`, la solicitud usa su `correlation_id` como nombre del sandbox. Sin ese tampoco, recibe un sandbox nuevo y vacío, y después no puedes recuperar sus archivos. Usa tu propio ID de `container` en cada conversación o tarea.
 </Warning>
-
-### Leer el contenedor desde la respuesta
-
-Cuando se ejecuta código, la respuesta incluye el contenedor que se ha usado:
-
-```json
-{
-  "id": "msg_...",
-  "type": "message",
-  "role": "assistant",
-  "content": [ ... ],
-  "stop_reason": "end_turn",
-  "container": {
-    "id": "sales-analysis-2026-q3",
-    "expires_at": "2026-10-08T12:30:00Z"
-  }
-}
-```
-
-En streaming, el objeto `container` llega en el evento final `message_delta` como `delta.container`.
 
 ### Reutilizar un contenedor
 
@@ -154,7 +133,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   }'
 ```
 
-`expires_at` es un valor móvil que se renueva con cada solicitud. Cuando un contenedor está inactivo, su sandbox se apaga para liberar recursos, pero sus archivos se conservan. La siguiente solicitud con el mismo ID arranca un sandbox nuevo con los mismos archivos. Los paquetes instalados, los procesos en ejecución y el estado de la shell no se conservan.
+Cuando un contenedor está inactivo, su sandbox se apaga para liberar recursos, pero sus archivos se conservan. La siguiente solicitud con el mismo ID arranca un sandbox nuevo con los mismos archivos. Los paquetes instalados, los procesos en ejecución y el estado de la shell no se conservan.
 
 Para empezar desde cero, usa un ID de `container` nuevo o [elimina los archivos](#eliminar-archivos).
 
@@ -522,29 +501,25 @@ Cuando una herramienta no puede ejecutarse, su resultado contiene un bloque de e
 
 ```json
 {
-  "type": "bash_code_execution_tool_result",
+  "type": "text_editor_code_execution_tool_result",
   "tool_use_id": "srvtoolu_01VfmxgZ46TiHbmXgy928hQR",
   "content": {
-    "type": "bash_code_execution_tool_result_error",
-    "error_code": "unavailable",
-    "detail": {
-      "code": "unavailable",
-      "explanation": "File not found: /home/agent/workspace/missing.txt"
-    }
+    "type": "text_editor_code_execution_tool_result_error",
+    "error_code": "invalid_tool_input"
   }
 }
 ```
 
-`detail.explanation` contiene el motivo subyacente. Es una extensión de Zylon y se omite en las respuestas compatibles con Anthropic.
+El bloque solo tiene `type` y `error_code`. El asistente recibe el motivo, y normalmente lo explica en su respuesta.
 
 | Situación | Comportamiento |
 |-----------|----------|
-| El comando supera su tiempo de espera | `return_code: 124`, `stderr: "Command timed out after 60s."` |
-| Salida mayor que el límite (1 MiB por defecto) | La salida se trunca y termina en `...[truncated]` |
-| El archivo no existe, o `old_str` no aparece o no es único | Bloque de error con el motivo en `detail.explanation` |
-| Escritura en una carpeta de solo lectura (`uploads`, `skills`) | Bloque de error: `Path '...' is in a read-only mount` |
-| Ruta fuera de las carpetas del sandbox | Bloque de error: `Path '...' does not match any session mount` |
-| No hay un proveedor de ejecución de código configurado en GPT | Bloque de error: `code_execution provider is not configured.` |
+| El comando supera su tiempo máximo | `return_code: -1`, y `stderr` termina en `Command timed out after 60s.` |
+| Más de 40 KiB en `stdout` o en `stderr` | Se quita la parte del medio, y una línea lo dice |
+| El archivo no existe, o `old_str` no aparece o no es único | Bloque de error con `invalid_tool_input` |
+| Escritura en una carpeta de solo lectura (`uploads`, `skills`), o fuera de las carpetas del sandbox | Bloque de error con `invalid_tool_input` |
+| El sandbox no arranca o deja de responder | Bloque de error con `unavailable` |
+| El operador ha desactivado la ejecución de código | No hay error: el asistente responde sin la herramienta |
 
 ## Consejos
 

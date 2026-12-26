@@ -5,6 +5,17 @@ title: "Registro de cambios"
 <Update label="2.0.0" description="Por confirmar">
   <Badge color="purple" size="xs">Próxima versión</Badge> Esta versión aún no está disponible públicamente.
 
+  <Warning>
+    **Antes de actualizar a la 2.0**
+
+    Espera a que Zylon haya leído todos los documentos, y conserva el modelo de embedding que tienes. Consulta la [guía de actualización a 2.0](/es/v2.0/changelog/guides/2-0-0#antes-de-empezar).
+  </Warning>
+
+  ## 💼 Workspace
+  ### ✨ Novedades
+
+  - **La [ejecución de código](/es/v2.0/user-manual/tools/code-execution) sustituye al análisis numérico**. Calcula, hace gráficos y crea archivos a partir de tus archivos CSV y Excel.
+
   ## 🛠️ Plataforma
   ### ✨ Novedades
 
@@ -12,11 +23,14 @@ title: "Registro de cambios"
   - **[Elige cada modelo de IA](/es/v2.0/operator-manual/ai-presets/getting-started)**. Ya no hay presets. Elige entre los [modelos compatibles](/es/v2.0/operator-manual/ai-presets/presets), ordenados por lo que Zylon ha probado en tu GPU y lo que cabe, o [añade uno tuyo de Hugging Face](/es/v2.0/operator-manual/ai-presets/advanced-customization#usar-un-modelo-tuyo). Una instancia actualizada conserva los modelos que tenía.
   - **[Repartir la memoria de GPU](/es/v2.0/operator-manual/ai-presets/getting-started#repartir-la-memoria-de-gpu)**. El botón "Fit to the GPUs" la reparte entre los modelos.
   - **[Vídeos](/es/v2.0/operator-manual/ai-presets/advanced-customization#cambiar-cómo-funciona-un-modelo)**. Un modelo que entiende vídeo puede leerlos. Viene apagado.
+  - **Un motor de IA nuevo**. Lleva los chats, lee los documentos y responde a la API de IA. Tus documentos, chats y Skills se quedan, y no hay que volver a leer nada.
+  - **Un reparto más justo al leer documentos**. Una carpeta grande de un cliente ya no hace esperar a los documentos de los demás.
 
   ## 🔌 APIs para desarrolladores
   ### ✨ Novedades
 
   - **[Los nombres de los modelos](/es/v2.0/operator-manual/ai-presets/advanced-customization#el-nombre-de-un-modelo)**. La API llama a cada modelo por su nombre de Hugging Face, o por el que escribe el operador. `default` y los nombres de antes siguen funcionando.
+  - **La [ejecución de código](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool) sustituye a dos herramientas**. Las peticiones con `tabular_analysis_v1` o `summarize_v1` ahora fallan con `400`.
 </Update>
 
 <Update label="1.59.0" description="21 de diciembre de 2026">

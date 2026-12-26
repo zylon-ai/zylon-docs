@@ -10,7 +10,7 @@ It follows the same model as the [Anthropic code execution tool](https://platfor
 ## Prerequisites
 
 - An API token. See [Backoffice Developer Console](/en/v2.0/developer-manual/get-started/developer-console).
-- A configured code-execution provider, included by default in standard Zylon 1.58 deployments. For Workspace API requests, the Workspace code-execution feature must also be enabled. See [Code Execution](/en/v2.0/operator-manual/configuration/features/feat-code-execution) for configuration and disabled behavior.
+- A configured code-execution provider, included by default in standard Zylon deployments. For Workspace API requests, the Workspace code-execution feature must also be enabled. See [Code Execution](/en/v2.0/operator-manual/configuration/features/feat-code-execution) for configuration and disabled behavior.
 
 ## Requirements
 
@@ -49,7 +49,6 @@ When you add the code execution tool to a request:
    - `text_editor_code_execution`: view, create, and edit files.
 3. Every operation runs server-side in a sandboxed container, and the results are fed back to the assistant within the same request.
 4. The response contains each tool call (`server_tool_use`) and its result, followed by the assistant's final answer.
-5. The response also contains a top-level `container` object. Pass its `id` back in later requests to keep working in the same sandbox.
 
 <Tip>
 For borderline requests, ask explicitly (for example, "run code to verify this") so the assistant uses the sandbox instead of answering from memory.
@@ -62,7 +61,7 @@ For borderline requests, ask explicitly (for example, "run code to verify this")
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `command` | string | Required. The shell command to run. |
-| `timeout` | integer | Optional. Timeout in seconds (default `60`). |
+| `timeout` | integer | Optional. Timeout in seconds. Without it, the command has no limit of its own. |
 | `restart` | boolean | Optional. Resets the workspace. |
 
 Each call runs in a new shell. Files persist between calls; environment variables and `cd` do not.
@@ -80,7 +79,7 @@ Relative paths resolve against the workspace (`/home/agent/workspace/`).
 
 ## Containers
 
-A container is an isolated sandbox with its own file system. The container is identified by a string ID that you choose or that the server assigns.
+A container is an isolated sandbox with its own file system. You choose its ID, and the response doesn't repeat it: keep it in your program. It can't be `.` or `..`, or contain `/`.
 
 ### Select a container
 
@@ -97,28 +96,8 @@ Set the top-level `container` field to the ID you want to use. If the container 
 ```
 
 <Warning>
-If you omit `container`, the sandbox is keyed on the authenticated user, so every request from that user without a `container` shares the same sandbox. Use an explicit, unique `container` ID per conversation or task to keep work isolated.
+If you omit `container`, the request uses its `correlation_id` as the name of the sandbox. Without that one either, it gets a new, empty sandbox, and you can't get its files afterwards. Use your own `container` ID for each conversation or task.
 </Warning>
-
-### Read the container from the response
-
-When code runs, the response includes the container that was used:
-
-```json
-{
-  "id": "msg_...",
-  "type": "message",
-  "role": "assistant",
-  "content": [ ... ],
-  "stop_reason": "end_turn",
-  "container": {
-    "id": "sales-analysis-2026-q3",
-    "expires_at": "2026-10-08T12:30:00Z"
-  }
-}
-```
-
-When streaming, the `container` object arrives in the final `message_delta` event as `delta.container`.
 
 ### Reuse a container
 
@@ -154,7 +133,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/messages" \
   }'
 ```
 
-`expires_at` is a rolling value that is refreshed on every request. When a container is idle, its sandbox is shut down to free resources, but its files are kept. The next request with the same ID starts a fresh sandbox with the same files. Installed packages, running processes, and shell state aren't kept.
+When a container is idle, its sandbox is shut down to free resources, but its files are kept. The next request with the same ID starts a fresh sandbox with the same files. Installed packages, running processes, and shell state aren't kept.
 
 To start clean, use a new `container` ID or [delete the files](#delete-files).
 
@@ -522,29 +501,25 @@ When a tool can't run, its result contains an error block:
 
 ```json
 {
-  "type": "bash_code_execution_tool_result",
+  "type": "text_editor_code_execution_tool_result",
   "tool_use_id": "srvtoolu_01VfmxgZ46TiHbmXgy928hQR",
   "content": {
-    "type": "bash_code_execution_tool_result_error",
-    "error_code": "unavailable",
-    "detail": {
-      "code": "unavailable",
-      "explanation": "File not found: /home/agent/workspace/missing.txt"
-    }
+    "type": "text_editor_code_execution_tool_result_error",
+    "error_code": "invalid_tool_input"
   }
 }
 ```
 
-`detail.explanation` holds the underlying reason. It's a Zylon extension and is omitted in Anthropic-compatible responses.
+The block only has `type` and `error_code`. The assistant gets the reason, and usually explains it in its answer.
 
 | Situation | Behavior |
 |-----------|----------|
-| Command exceeds its timeout | `return_code: 124`, `stderr: "Command timed out after 60s."` |
-| Output larger than the limit (1 MiB by default) | Output is truncated and ends with `...[truncated]` |
-| File doesn't exist, `old_str` missing or not unique | Error block with the reason in `detail.explanation` |
-| Writing to a read-only folder (`uploads`, `skills`) | Error block: `Path '...' is in a read-only mount` |
-| Path outside the sandbox folders | Error block: `Path '...' does not match any session mount` |
-| No code-execution provider configured in GPT | Error block: `code_execution provider is not configured.` |
+| Command exceeds its timeout | `return_code: -1`, and `stderr` ends with `Command timed out after 60s.` |
+| More than 40 KiB in `stdout` or in `stderr` | The middle is left out, and a line says so |
+| File doesn't exist, `old_str` missing or not unique | Error block with `invalid_tool_input` |
+| Writing to a read-only folder (`uploads`, `skills`), or outside the sandbox folders | Error block with `invalid_tool_input` |
+| The sandbox doesn't start or stops answering | Error block with `unavailable` |
+| The operator turned code execution off | No error: the assistant answers without the tool |
 
 ## Tips
 

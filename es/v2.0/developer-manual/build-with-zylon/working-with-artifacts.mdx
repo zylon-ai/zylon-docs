@@ -72,7 +72,6 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest" \
 | `data` | object[] | Referencias de documentos ingeridos. |
 | `data[].object`, `data[].artifact` | string | Tipo de documento e ID del artefacto. |
 | `data[].doc_metadata` | object | Campos opcionales de tipo string que admiten null: `window`, `original_text`, `page_label`, `file_name`, `doc_id`. |
-| `callback.properties` | JSON o null | Metadatos devueltos opcionales; es una clave literal del nivel superior, no un objeto anidado. |
 
 Los campos que admiten null pueden omitirse. La respuesta de ingesta síncrona no incluye metadatos arbitrarios del documento devueltos por el proveedor.
 
@@ -80,14 +79,16 @@ Los campos que admiten null pueden omitirse. La respuesta de ingesta síncrona n
 
 ## Ingesta asíncrona
 
-Usa `POST /artifacts/ingest/async` para cuerpos de petición más grandes o cuando la ingesta pueda tardar. Envuelve el cuerpo de ingesta síncrona en `ingest_body` e incluye el objeto obligatorio `callback`. Usa `callback: {}` si consultas el estado sin configurar callbacks. La respuesta devuelve un `task_id` que puedes consultar.
+Usa `POST /artifacts/ingest/async` para cuerpos de petición más grandes o cuando la ingesta pueda tardar. Envuelve el cuerpo de ingesta síncrona en `body`. La respuesta devuelve un `task_id` que puedes consultar.
+
+Los nombres de antes de la 2.0, `ingest_body`, `delete_body` y `callback`, siguen funcionando.
 
 <Accordion title="Parametros del endpoint">
 
 | Tipo | Nombre | Obligatorio | Notas |
 | --- | --- | --- | --- |
-| Body | `ingest_body` | Si | Cuerpo de ingesta síncrona con `collection`, `artifact` e `input` obligatorios; `metadata` opcional. |
-| Body | `callback` | Si | Objeto de callback; se acepta `{}`. El campo opcional `properties` contiene datos de correlación. |
+| Body | `body` | Si | Cuerpo de ingesta síncrona con `collection`, `artifact` e `input` obligatorios; `metadata` opcional. |
+| Body | `hook` | No | Para recibir un aviso cuando termine. `ids` son los webhooks a los que llamar, creados antes con `POST /v1/hooks`, y `metadata` son datos tuyos, que vuelven en la llamada. |
 
 </Accordion>
 
@@ -98,7 +99,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -109,8 +110,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "release_notes.txt",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -121,7 +121,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -132,8 +132,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "onboarding_checklist.txt",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -144,7 +143,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -155,8 +154,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "example.html",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -181,7 +179,7 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async/{task_id}" \
 ```json
 {
   "task_id": "f04e0709-131a-4a9d-b884-78872a4e63d7",
-  "task_status": "PENDING",
+  "task_status": "STARTED",
   "task_result": null
 }
 ```
@@ -305,7 +303,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "delete_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}"
     }
@@ -331,22 +329,23 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 ```json
 {
   "task_id": "2d48e74f-3eff-474e-b338-a931390ac218",
-  "task_status": "PENDING",
+  "task_status": "STARTED",
   "task_result": null
 }
 ```
 </Accordion>
 
 <Tip>
-  Sigue consultando hasta que `task_status` sea `"SUCCESS"` o `"FAILURE"`.
+  Sigue consultando hasta que `task_status` sea `"SUCCESS"`, `"FAILURE"` o `"REVOKED"` (cancelada).
   Si falla mientras el índice se completa, reintenta luego.
 </Tip>
 
 ## Errores y casos límite
 
 - **401/403**: token ausente o permisos insuficientes.
-- **404**: colección o artefacto no encontrado.
-- **409**: tarea de ingesta/eliminación ya en progreso.
+- **400**: algo de la petición está mal. El mensaje dice qué.
+- **404**: colección, artefacto o tarea no encontrados.
 - **413**: entrada demasiado grande para una ingesta.
 - **422**: cuerpo de la petición inválido.
-- **Fallos asíncronos**: cuando `task_status` es `FAILURE`, revisa `task_result` (por ejemplo `routing_key_error: "ingest.failed"` o `delete.failed`) y reintenta tras corregir la entrada.
+- **529**: Zylon está ocupado. Espera y reintenta.
+- **Fallos asíncronos**: cuando `task_status` es `FAILURE`, `task_result` es un texto que dice el motivo. Corrige la entrada y reintenta.

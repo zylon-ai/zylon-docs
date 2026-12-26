@@ -383,6 +383,10 @@ Esta operación devuelve un booleano. Consulta [validar credenciales de filesyst
 
 ## Bloques de herramientas de servidor
 
+<Note>
+Esta sección es sobre la 1.58. En la 2.0 ya no existen las herramientas `summarize` y `tabular_analysis`, y el `content` de un `server_tool_result` es siempre una lista. Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas).
+</Note>
+
 En 1.57, cada llamada a herramienta de un mensaje se devolvía como un bloque `tool_use` seguido de un bloque `tool_result`, tanto si la ejecutaba Zylon como si la ejecutaba tu aplicación. En 1.58, las herramientas que **Zylon ejecuta en el servidor** usan el formato de herramientas de servidor de la API de Mensajes de Anthropic. Las herramientas que **ejecuta tu aplicación** (herramientas personalizadas) no cambian y siguen usando `tool_use` y `tool_result`.
 
 Esto afecta al contenido de los mensajes en los eventos en streaming, en las interacciones guardadas de los hilos y en las respuestas de `/messages`. Actualiza cualquier código que detecte llamadas a herramientas comprobando `type == "tool_use"` o `type == "tool_result"`.
@@ -1359,6 +1363,10 @@ Nada cambia para las herramientas que define y ejecuta tu aplicación. La respue
 </AccordionGroup>
 
 ### Peticiones con la extensión de Zylon activada
+
+<Note>
+En la 2.0 la extensión no cambia los bloques de resultado, y los errores no tienen `detail`.
+</Note>
 
 Si una petición activa la extensión de Zylon (`system.extensions` incluye `zylon`):
 

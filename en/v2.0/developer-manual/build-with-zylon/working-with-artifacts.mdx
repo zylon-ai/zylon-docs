@@ -72,7 +72,6 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest" \
 | `data` | object[] | Ingested document references. |
 | `data[].object`, `data[].artifact` | string | Document kind and artifact ID. |
 | `data[].doc_metadata` | object | Optional nullable string fields: `window`, `original_text`, `page_label`, `file_name`, `doc_id`. |
-| `callback.properties` | JSON or null | Optional returned metadata; this is a literal top-level key, not a nested object. |
 
 Nullable fields may be omitted. Arbitrary upstream document metadata is not included in the synchronous ingest response.
 
@@ -80,14 +79,16 @@ Nullable fields may be omitted. Arbitrary upstream document metadata is not incl
 
 ## Async ingest
 
-Use `POST /artifacts/ingest/async` for larger payloads or when ingest may take longer. Wrap the sync ingest payload in `ingest_body` and include the required `callback` object. Use `callback: {}` when polling without callback configuration. The response returns a `task_id` you can poll.
+Use `POST /artifacts/ingest/async` for larger payloads or when ingest may take longer. Wrap the sync ingest payload in `body`. The response returns a `task_id` you can poll.
+
+The names from before 2.0, `ingest_body`, `delete_body` and `callback`, still work.
 
 <Accordion title="Endpoint parameters">
 
 | Type | Name | Required | Notes |
 | --- | --- | --- | --- |
-| Body | `ingest_body` | Yes | Sync ingest body with required `collection`, `artifact`, and `input`; optional `metadata`. |
-| Body | `callback` | Yes | Callback object; `{}` is accepted. Optional `properties` carries correlation data. |
+| Body | `body` | Yes | Sync ingest body with required `collection`, `artifact`, and `input`; optional `metadata`. |
+| Body | `hook` | No | To be told when it ends. `ids` are the webhooks to call, made before with `POST /v1/hooks`, and `metadata` is your own data, which comes back in the call. |
 
 </Accordion>
 
@@ -98,7 +99,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -109,8 +110,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "release_notes.txt",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -121,7 +121,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -132,8 +132,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "onboarding_checklist.txt",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -144,7 +143,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "ingest_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}",
       "input": {
@@ -155,8 +154,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async" \
         "file_name": "example.html",
         "source": "docs"
       }
-    },
-    "callback": {}
+    }
   }'
 ```
   </Tab>
@@ -181,7 +179,7 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/ingest/async/{task_id}" \
 ```json
 {
   "task_id": "f04e0709-131a-4a9d-b884-78872a4e63d7",
-  "task_status": "PENDING",
+  "task_status": "STARTED",
   "task_result": null
 }
 ```
@@ -309,7 +307,7 @@ curl -X POST "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async" \
   -H "Authorization: Bearer {API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "delete_body": {
+    "body": {
       "collection": "{collectionID}",
       "artifact": "{artifactID}"
     }
@@ -335,22 +333,23 @@ curl "https://{BASE_URL}/api/gpt/v1/artifacts/delete/async/{task_id}" \
 ```json
 {
   "task_id": "2d48e74f-3eff-474e-b338-a931390ac218",
-  "task_status": "PENDING",
+  "task_status": "STARTED",
   "task_result": null
 }
 ```
 </Accordion>
 
 <Tip>
-  Keep polling until `task_status` becomes `"SUCCESS"` or `"FAILURE"`.
+  Keep polling until `task_status` becomes `"SUCCESS"`, `"FAILURE"` or `"REVOKED"` (cancelled).
   If deletion fails while an index is still being populated, retry after a short delay.
 </Tip>
 
 ## Errors and edge cases
 
 - **401/403**: missing token or insufficient permissions.
-- **404**: collection or artifact not found.
-- **409**: ingest/delete task already in progress.
+- **400**: something in the request is wrong. The message says what.
+- **404**: collection, artifact, or task not found.
 - **413**: input too large for a single ingest.
 - **422**: invalid payload shape.
-- **Async failures**: when `task_status` becomes `FAILURE`, check `task_result` (for example `routing_key_error: "ingest.failed"` or `delete.failed`) and retry after fixing the input.
+- **529**: Zylon is busy. Wait and retry.
+- **Async failures**: when `task_status` becomes `FAILURE`, `task_result` is a text that says why. Fix the input and retry.

@@ -77,9 +77,19 @@ Error:
 
 Estos bloques no tienen campo `is_error`. Para detectar un fallo, comprueba si `content.type` termina en `_error` y lee `content.error_code`.
 
-Con la extensión Zylon activada (`system.extensions` incluye `zylon`), el resultado se devuelve como un bloque `tool_result` simple con contenido `text`.
+| `error_code` | Significado |
+| --- | --- |
+| `invalid_tool_input` | El modelo llamó a la herramienta sin una URL válida |
+| `url_too_long` | La URL tiene más de 250 caracteres |
+| `url_not_allowed` | Zylon no tiene permiso para abrir esa dirección |
+| `url_not_accessible` | La página no existe, pide iniciar sesión o no responde |
+| `unsupported_content_type` | No es una página ni un documento que Zylon pueda leer |
+| `max_uses_exceeded` | La petición llegó al `max_uses` de la herramienta |
+| `unavailable` | La herramienta falló. Inténtalo otra vez |
 
-Consulta [Migración de 1.57 a 1.58](/es/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para ver la lista completa de bloques de herramientas de servidor.
+Un PDF se devuelve con `source.type: "base64"` y `media_type: "application/pdf"`, en lugar de texto.
+
+Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas) para ver los bloques de cada herramienta.
 
 ## Consejos
 

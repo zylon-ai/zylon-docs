@@ -13,7 +13,7 @@ Usa Semantic Search cuando quieras recuperar información de artefactos ingerido
 ## Requisitos
 
 - Especificación de la herramienta: `{ "name": "semantic_search", "type": "semantic_search_v1" }`
-- `tool_context`: al menos un `ingested_artifact` con `context_filter`.
+- `tool_context`: exactamente un `ingested_artifact` con `context_filter`. Para buscar en varios artefactos, ponlos todos en su `artifacts`. Sin ninguno, o con dos, la petición falla con `400`.
 
 ## Solicitud y respuesta básicas
 
@@ -71,17 +71,17 @@ Zylon ejecuta esta herramienta en el servidor. La respuesta contiene un bloque `
 ]
 ```
 
-Los bloques `source` son específicos de Zylon. Solo se devuelven cuando la extensión Zylon está activada.
+Cuando la búsqueda encuentra algo, el primer bloque es `source`, con las partes de los documentos que ha encontrado.
 
 Error:
 
 ```json
-{ "type": "server_tool_result", "tool_use_id": "srvtoolu_9c0d", "content": "context_filter is required", "is_error": true }
+{ "type": "server_tool_result", "tool_use_id": "srvtoolu_9c0d", "content": [{ "type": "text", "text": "..." }], "is_error": true }
 ```
 
 `is_error` es `true` cuando la herramienta falla, y `content` contiene el mensaje de error.
 
-Consulta [Migración de 1.57 a 1.58](/es/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) para ver la lista completa de bloques de herramientas de servidor.
+Consulta [Cómo se devuelven los resultados de las herramientas integradas](/es/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#cómo-se-devuelven-los-resultados-de-las-herramientas-integradas) para ver los bloques de cada herramienta.
 
 ## Consejos
 

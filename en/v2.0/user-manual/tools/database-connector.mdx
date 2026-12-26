@@ -215,7 +215,7 @@ curl -v telnet://your-db-host:port
 ```
 * Connected to your-db-host (xxx.xxx.xxx.xxx) port xxxx
 ```
-Network connectivity is working correctly. If issues persist, contact support.
+The server can reach the database. If Zylon still can't, ask your administrator to [allow the address of the database](/en/v2.0/operator-manual/configuration/network/private-databases): by default Zylon doesn't connect to addresses of your own network. If it persists, contact support.
 
 **Connection timeout:**
 ```
@@ -231,6 +231,7 @@ The database server is not listening on that port. Verify the database is runnin
 
 ### Common causes
 
+- The database is in your own network and [its address isn't allowed in Zylon](/en/v2.0/operator-manual/configuration/network/private-databases)
 - Firewall blocking outbound traffic from the Zylon host
 - Security groups / ACLs blocking the database port
 - Incorrect hostname or port

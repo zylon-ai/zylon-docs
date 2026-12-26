@@ -79,9 +79,19 @@ Error:
 
 These blocks have no `is_error` field. To detect a failure, check whether `content.type` ends in `_error`, then read `content.error_code`.
 
-With the Zylon extension enabled (`system.extensions` includes `zylon`), the result is returned as a plain `tool_result` block with `text` content instead.
+| `error_code` | Meaning |
+| --- | --- |
+| `invalid_tool_input` | The model called the tool without a valid URL |
+| `url_too_long` | The URL has more than 250 characters |
+| `url_not_allowed` | Zylon isn't allowed to open that address |
+| `url_not_accessible` | The page doesn't exist, needs a sign-in, or doesn't answer |
+| `unsupported_content_type` | It isn't a page or a document that Zylon can read |
+| `max_uses_exceeded` | The request reached the tool's `max_uses` |
+| `unavailable` | The tool failed. Try again |
 
-See [Migrating from 1.57 to 1.58](/en/v2.0/developer-manual/build-with-zylon/workspace-api/api-migration-1-57-to-1-58) for the full list of server tool blocks.
+A PDF comes back with `source.type: "base64"` and `media_type: "application/pdf"`, instead of text.
+
+See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned) for the blocks of every tool.
 
 ## Tips
 

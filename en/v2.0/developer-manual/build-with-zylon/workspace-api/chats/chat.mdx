@@ -110,11 +110,7 @@ Returns `200` with `valid: true`, or `400` with `valid: false` and the validatio
 ```json
 {
   "valid": true,
-  "request_summary": {
-    "message_count": 1,
-    "has_tools": false,
-    "stream_enabled": false
-  }
+  "errors": null
 }
 ```
 </Accordion>
@@ -123,12 +119,6 @@ Returns `200` with `valid: true`, or `400` with `valid: false` and the validatio
 | --- | --- | --- |
 | `valid` | boolean | Whether validation succeeded. |
 | `errors` | string[] or null | Validation errors. |
-| `warnings` | string[] or null | Nonfatal warnings. |
-| `request_summary` | object or null | Optional summary of the checked request. |
-| `request_summary.message_count` | integer or null | Number of input messages. |
-| `request_summary.has_tools` | boolean or null | Whether tools were supplied. |
-| `request_summary.stream_enabled` | boolean or null | Requested stream flag. |
-| `request_summary.tool_choice` | string or null | Requested tool selection mode. |
 
 ## Errors and edge cases
 

@@ -383,6 +383,10 @@ This operation returns a boolean. See [filesystem validation](/en/v2.0/developer
 
 ## Server tool content blocks
 
+<Note>
+This section is about 1.58. In 2.0 the `summarize` and `tabular_analysis` tools are gone, and the `content` of a `server_tool_result` is always a list. See [How built-in tool results are returned](/en/v2.0/developer-manual/build-with-zylon/tools/introduction-to-tools#how-built-in-tool-results-are-returned).
+</Note>
+
 In 1.57, every tool call in a message came back as a `tool_use` block followed by a `tool_result` block. That was true whether Zylon ran the tool or your application did. In 1.58, tools that **Zylon runs on the server** use the Anthropic Messages API server tool format instead. Tools that **your application runs** (custom tools) have not changed and still use `tool_use` and `tool_result`.
 
 The change affects message content in streamed events, stored thread interactions, and `/messages` responses. Update any code that finds tool calls by checking `type == "tool_use"` or `type == "tool_result"`.
@@ -1359,6 +1363,10 @@ Nothing changes for tools that your application defines and runs. The response s
 </AccordionGroup>
 
 ### Requests with the Zylon extension enabled
+
+<Note>
+In 2.0 the extension doesn't change the result blocks, and errors have no `detail`.
+</Note>
 
 When a request enables the Zylon extension (`system.extensions` includes `zylon`):
 

@@ -3,7 +3,7 @@ title: "Visión general"
 description: "Habilita herramientas integradas y personalizadas en la API de mensajes."
 ---
 
-Las herramientas permiten que el asistente ejecute operaciones específicas (como buscar artefactos, analizar datos tabulares o extraer una página web) como parte de una respuesta.
+Las herramientas permiten que el asistente ejecute operaciones específicas (como buscar artefactos, ejecutar código o extraer una página web) como parte de una respuesta.
 
 Puedes habilitar herramientas añadiendo tres campos a una petición `POST /messages`:
 
@@ -11,7 +11,7 @@ Puedes habilitar herramientas añadiendo tres campos a una petición `POST /mess
 | Campo | Propósito |
 | --- | --- |
 | `tools` | Qué herramientas están permitidas. |
-| `tool_choice` | Cómo debe elegir herramientas el asistente (`auto`, forzar una herramienta o `none`). |
+| `tool_choice` | Cómo debe elegir herramientas el asistente (`auto`, pedir una herramienta concreta o `none`). |
 | `tool_context` | Contexto opcional (documentos o conexiones de BD). |
 
 ## Requisitos previos
@@ -58,16 +58,14 @@ Zylon incluye herramientas integradas:
 | Tipo de herramienta | Qué hace | Requiere `tool_context` |
 | --- | --- | --- |
 | `semantic_search_v1` | Buscar artefactos ingeridos | Sí (`ingested_artifact`) |
-| `tabular_analysis_v1` | Analizar artefactos tabulares | Sí (`ingested_artifact`) |
 | `web_extract_v1` | Extraer una URL del mensaje | No |
 | `web_search_v1` | Buscar en la web | No |
 | `database_query_v1` | Consultar una BD SQL | Sí (`sql_database`) |
-| `code_execution_v1` | Ejecutar comandos bash y editar archivos en un contenedor aislado | No |
+| `code_execution_v1` | Ejecutar comandos bash y editar archivos en un contenedor aislado, por ejemplo para calcular con un archivo CSV o Excel | No |
 
 Guías:
 
 - [Herramienta de búsqueda semántica](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/semantic-search-tool)
-- [Herramienta de análisis tabular](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/tabular-analysis-tool)
 - [Herramienta Web Fetch](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/web-fetch-tool)
 - [Herramienta Web Search](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/web-search-tool)
 - [Herramienta de consulta a base de datos](/es/v2.0/developer-manual/build-with-zylon/tools/built-in/database-query-tool)
@@ -79,7 +77,7 @@ Zylon ejecuta las herramientas integradas en el servidor, dentro de la misma sol
 
 | Herramienta | Bloque de resultado |
 | --- | --- |
-| `semantic_search`, `tabular_analysis`, `database_query`, `summarize`, `present_files`, skills, herramientas MCP | `server_tool_result` (`content`, `is_error`) |
+| `semantic_search`, `database_query`, `present_files`, `present_server`, skills | `server_tool_result` (`content`, `is_error`) |
 | `web_search` | `web_search_tool_result` |
 | `web_fetch` | `web_fetch_tool_result` |
 | Ejecución de código: `bash_code_execution` | `bash_code_execution_tool_result` |
@@ -97,7 +95,7 @@ Zylon ejecuta las herramientas integradas en el servidor, dentro de la misma sol
 ]
 ```
 
-No envíes resultados de vuelta para las herramientas integradas: Zylon ya las ha ejecutado. `stop_reason: "tool_use"` y los bloques `tool_result` solo se aplican a las [herramientas personalizadas](#herramientas-personalizadas). Cada guía de herramienta muestra su formato de resultado.
+No envíes resultados de vuelta para las herramientas integradas: Zylon ya las ha ejecutado. La excepción es una respuesta que también llama a una herramienta tuya: entonces las integradas esperan, y Zylon las ejecuta cuando [envías el resultado de la tuya](/es/v2.0/developer-manual/build-with-zylon/zylon-gpt-api/handling-stop-reasons#valores-de-stop_reason). `stop_reason: "tool_use"` y los bloques `tool_result` solo se aplican a las [herramientas personalizadas](#herramientas-personalizadas). Cada guía de herramienta muestra su formato de resultado.
 
 ## Herramientas personalizadas
 
@@ -107,8 +105,7 @@ Ver: [Herramientas personalizadas](/es/v2.0/developer-manual/build-with-zylon/to
 
 ## Errores comunes
 
-- **Nombre de campo**: usa `inputSchema` (no `input_schema`).
-- **Falta de contexto**: algunas herramientas requieren `tool_context`.
+- **Falta de contexto**: `semantic_search_v1` y `database_query_v1` necesitan `tool_context`.
 - **Autenticación**: incluye `Authorization: Bearer ...` en cada petición.
 
 ## Próximos pasos

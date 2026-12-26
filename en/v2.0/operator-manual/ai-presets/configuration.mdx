@@ -12,6 +12,8 @@ Two things change: the model that searches by meaning, and the languages of the 
 
 <Warning>
 Do it before people add documents. With another search model, the documents that are already there have to be read again.
+
+If you come from 1.58 or 1.59, upgrade first with the search model that you have, and change it afterwards. If you do both at once, Zylon may not start.
 </Warning>
 
 <Tabs>
@@ -80,7 +82,7 @@ zylonctl drivers status
 
 ## Models on another server
 
-If your servers have no NVIDIA GPU, Zylon can use a Triton inference server on another machine. You install and look after that server. It has to run the models of **Zylon › AI models**, with the same names.
+If your servers have no NVIDIA GPU, Zylon can use a Triton inference server on another machine. You install and look after that server. It has to run the models of **Zylon › AI models**. On the page of each model, write in **Runs as** the name that it has on that server. It can be different from the name that people see.
 
 <Tabs>
 <Tab title="Console">
@@ -94,7 +96,7 @@ If your servers have no NVIDIA GPU, Zylon can use a Triton inference server on a
     </Frame>
   </Step>
   <Step title="Check the rest">
-    Change the ports, **Encrypt the connection (TLS)** and the **API key** only if your server needs it.
+    Change the ports and **Encrypt the connection (TLS)** only if your server needs it.
   </Step>
   <Step title="Apply it">
     Press **Apply changes** in the bar at the bottom.
@@ -109,14 +111,12 @@ zylonctl config set ai.inference_server.embedded=false ai.inference_server.host=
 zylonctl sync
 ```
 
-If the server asks for a key, add it before `zylonctl sync`. The command asks for its value:
-
-```bash
-zylonctl config set ai.inference_server.api_key=-
-```
-
 </Tab>
 </Tabs>
+
+<Warning>
+Zylon can't send a key to the other server, even if you fill in **API key**. Protect it with your network: only the servers of Zylon should reach it.
+</Warning>
 
 <Note>
 zylonctl doesn't check that the other server answers or has the models. Send a message in the chat to try it.

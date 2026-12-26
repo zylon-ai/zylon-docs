@@ -5,6 +5,17 @@ title: "Changelog"
 <Update label="2.0.0" description="TBD">
   <Badge color="purple" size="xs">Upcoming release</Badge> This release is not yet publicly available.
 
+  <Warning>
+    **Before you upgrade to 2.0**
+
+    Wait until Zylon has read every document, and keep the embedding model that you have. See the [2.0 upgrade guide](/en/v2.0/changelog/guides/2-0-0#before-you-start).
+  </Warning>
+
+  ## 💼 Workspace
+  ### ✨ Features
+
+  - **[Code execution](/en/v2.0/user-manual/tools/code-execution) replaces Numeric Analysis**. It calculates, makes charts and creates files from your CSV and Excel files.
+
   ## 🛠️ Platform
   ### ✨ Features
 
@@ -12,11 +23,14 @@ title: "Changelog"
   - **[Choose each AI model](/en/v2.0/operator-manual/ai-presets/getting-started)**. There are no presets any more. Pick from the [supported models](/en/v2.0/operator-manual/ai-presets/presets), sorted by what Zylon tested on your GPU and what fits, or [add your own from Hugging Face](/en/v2.0/operator-manual/ai-presets/advanced-customization#use-your-own-model). An upgraded instance keeps the models that it had.
   - **[Fit to the GPUs](/en/v2.0/operator-manual/ai-presets/getting-started#share-out-the-gpu-memory)**. One button shares the GPU memory out between the models.
   - **[Videos](/en/v2.0/operator-manual/ai-presets/advanced-customization#change-how-a-model-runs)**. A model that understands video can read them. It is off by default.
+  - **A new AI engine**. It runs the chats, reads the documents and answers the AI API. Your documents, chats and Skills stay, and nothing has to be read again.
+  - **Fairer reading of documents**. A large folder of one customer no longer keeps everybody else's documents waiting.
 
   ## 🔌 Developer APIs
   ### ✨ Features
 
   - **[Names of the models](/en/v2.0/operator-manual/ai-presets/advanced-customization#the-name-of-a-model)**. The API calls each model by its Hugging Face name, or by the one that the operator writes. `default` and the names from before keep working.
+  - **[Code execution](/en/v2.0/developer-manual/build-with-zylon/tools/built-in/code-execution-tool) replaces two tools**. Requests with `tabular_analysis_v1` or `summarize_v1` now fail with `400`.
 </Update>
 
 <Update label="1.59.0" description="December 21, 2026">

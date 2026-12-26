@@ -29,7 +29,7 @@ Under **Models**, press **Edit** in the row of the model. **GPU memory**, at the
 | **Hugging Face id** | The files that it downloads |
 | **Name** | [What people and programs call it](#the-name-of-a-model) |
 | **Context window** | How much it reads in one request, question and answer together. With more, it answers fewer people at once |
-| **Requests at once** | How many it answers at the same time. The others wait |
+| **Requests at once** | How many it answers at the same time. The others wait. Zylon writes at most 16 chat answers at once, all the models together: to use more, [raise that limit too](/en/v2.0/operator-manual/troubleshooting/ai#more-than-16-chats-at-once) |
 | **GPU memory share** | Its part of each GPU, from 0 to 1. All the models together can have up to 1 |
 | **Reasoning** | Whether it thinks before it answers. Some models always do |
 | **Tools** | Whether it can call tools, such as the web search |
@@ -77,7 +77,7 @@ For example, one that you trained from a model that Zylon supports. It needs:
     In **Prompt style**, choose the one of its family. The [table below](#prompt-style) is also behind the "i" of the setting.
   </Step>
   <Step title="Check its tokenizer">
-    If its repository has no tokenizer, type the original model in **Tokenizer repository**.
+    Type the original model in **Tokenizer repository** if its repository has no tokenizer, or if you chose `generic` and it [has no `response_template`](#a-new-model-with-generic).
   </Step>
   <Step title="Download it and apply it">
     Go back, download it with the button at the top, and press **Apply changes** in the bar at the bottom.
@@ -103,7 +103,7 @@ An embedding model can be your own too. **Vector size** has to be the one that i
 
 ### Prompt style
 
-It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With `generic`, `gemma3` and `gemma3n`, the chat can't use tools, so turn **Tools** off.
+It is how Zylon writes the prompts for the model. With the wrong one, the answers are broken. A model trained from another one has the style of that one. With `gemma3` and `gemma3n`, the chat can't use tools: turn **Tools** off, or the requests that need them fail. With `generic`, [it depends on the model](#a-new-model-with-generic).
 
 Some models can't answer without thinking first, such as QwQ. Turn **Always reasons** on for them. It appears when **Reasoning** is on.
 
@@ -131,6 +131,24 @@ Some models can't answer without thinking first, such as QwQ. Turn **Always reas
 |  | 3.5 to 3.8, 3-Next | `qwen3.5` |
 |  | 2.5, 3, 3-VL, QwQ | `qwen3` |
 | Others | Llama, Phi and the rest | `generic` |
+
+### A new model with `generic`
+
+Use it only for a model whose family isn't in the table. It writes the prompts as the model's own repository says. To use tools, and to keep what the model thinks apart from the answer, Zylon also needs a `response_template`, which says how to read the answers. Not every model has one.
+
+1. On Hugging Face, open the file `tokenizer_config.json` of the model and look for `response_template`.
+2. If it is there, leave **Tokenizer repository** empty, and turn on **Tools** and **Reasoning** if the model has them.
+3. If it isn't, look in the original model. Many smaller copies, such as the ones in FP8, NVFP4 or AWQ, leave it out. If the original has it, type its name in **Tokenizer repository**, such as `acme/new-model`.
+4. If the original doesn't have it either, turn **Tools** and **Reasoning** off. The model still answers, but only with plain text: what it thinks and the tools that it asks for would appear as text in the chat.
+
+Download the model before you press **Apply changes**. Zylon reads this file when it starts, from what was downloaded.
+
+To see what Zylon found, look in `zylonctl logs assistant`:
+
+| The log says | It means |
+|---|---|
+| `the model's answers are read by its own response_template` | Tools and reasoning work |
+| `its answers are read as plain text` | There is no `response_template`, or the file isn't downloaded |
 
 ## Run several models at once
 

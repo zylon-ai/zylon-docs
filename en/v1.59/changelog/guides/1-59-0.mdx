@@ -46,6 +46,8 @@ Before upgrading, review [private database connections](/en/v1.59/operator-manua
 
 Follow the steps for your installation type.
 
+Always install the latest 1.59 patch. Run `sudo zylon-cli list-versions` to find it, then replace `1.59.X` in the commands below with that version.
+
 <Tabs>
   <Tab title="Online">
 
@@ -69,13 +71,14 @@ Follow the steps for your installation type.
         If you are upgrading from a version prior to 1.58, download the NVIDIA driver used by 1.59:
 
         ```bash
-        sudo zylon-cli download 1.59.0 --drivers
+        sudo zylon-cli list-versions
+        sudo zylon-cli download 1.59.X --drivers
         ```
       </Step>
       <Step title="Install 1.59">
         ```bash
         sudo zylon-cli list-versions
-        sudo zylon-cli install 1.59.0
+        sudo zylon-cli install 1.59.X
         ```
       </Step>
     </Steps>
@@ -122,13 +125,14 @@ Follow the steps for your installation type.
         If you are upgrading from a version prior to 1.58:
 
         ```bash
-        sudo zylon-cli download 1.59.0 --drivers
+        sudo zylon-cli list-versions
+        sudo zylon-cli download 1.59.X --drivers
         ```
       </Step>
       <Step title="Install 1.59">
         ```bash
         sudo zylon-cli list-versions
-        sudo zylon-cli install 1.59.0
+        sudo zylon-cli install 1.59.X
         ```
       </Step>
       <Step title="Re-enable offline mode">
@@ -184,10 +188,10 @@ Follow the steps for your installation type.
         sudo zylon-cli list-versions
 
         # Use --from if your current version is known (smaller bundle)
-        sudo zylon-cli export 1.59.0 --from CURRENT_VERSION
+        sudo zylon-cli export 1.59.X --from CURRENT_VERSION
 
         # Otherwise export a full bundle
-        sudo zylon-cli export 1.59.0
+        sudo zylon-cli export 1.59.X
         ```
       </Step>
       <Step title="Transfer artifacts to the offline machine">
@@ -222,7 +226,7 @@ Follow the steps for your installation type.
       </Step>
       <Step title="Offline machine: install 1.59">
         ```bash
-        sudo zylon-cli install 1.59.0 --airgap
+        sudo zylon-cli install 1.59.X --airgap
         ```
       </Step>
     </Steps>

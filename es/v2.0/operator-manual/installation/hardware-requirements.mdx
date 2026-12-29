@@ -1,34 +1,38 @@
 ---
-title: Requisitos de hardware
+title: "Requisitos de hardware"
+description: "El servidor que necesita Zylon, según el uso y el número de personas."
 ---
 
-Zylon solo tiene un requisito estricto con respecto al hardware: **debe tener acceso a una GPU con capacidades NVIDIA CUDA y suficiente VRAM para los modelos más grandes**. En la práctica, eso significa planificar **80GB a 96GB de VRAM o más**, según la configuración de GPU. Dependiendo del hardware, algunos modelos de IA pueden estar restringidos. zylonctl instala el driver de NVIDIA, que necesita una GPU de la generación Turing o más nueva, y Secure Boot desactivado en el firmware (BIOS o UEFI).
+Zylon usa modelos de IA en tu propio servidor, con una GPU de NVIDIA. Elige el servidor según lo que hará la gente con él, y cuántas personas son.
 
-Nuestras especificaciones recomendadas para la mejor experiencia son:
+## Servidores recomendados
 
-- Sistema operativo: Ubuntu **SERVER** 22.04 LTS o 24.04 LTS, instalación limpia, sin controladores adicionales o software instalado.
-- CPU: Mínimo de 12 núcleos de CPU arquitectura amd64 (x86_64), pero se recomiendan 16 núcleos
-- RAM: Mínimo de 64GB, pero se recomiendan 128GB
-- Almacenamiento: Sin límite, mínimo de 4TB de almacenamiento rápido, pero se recomiendan 8TB
-- GPU:
-    - Bare metal
-        - GPU de servidor (se requiere refrigeración externa ⚠️)
-            - NVIDIA H200 (141 GB)
-            - NVIDIA RTX PRO 6000 Server Edition (96 GB)
-            - NVIDIA H100 (80 / 96 GB)
-            - NVIDIA A100 (80 GB)
-        - GPU de estación de trabajo (sistema de refrigeración integrado)
-            - NVIDIA RTX PRO 6000 (Workstation) (96 GB)
-    - AWS
-        - g7e.2xlarge https://instances.vantage.sh/aws/ec2/g7e.2xlarge
-    - Azure Cloud
-        - Elige una SKU de GPU de Azure que proporcione suficiente VRAM total para los modelos más grandes (normalmente 80GB a 96GB de VRAM total o más).
-        - NVv3 (Requiere modelos cuantizados) https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nvv3-series?tabs=sizebasic
+| Uso | GPU | Servidor |
+|---|---|---|
+| **Chat y documentos**<br/>De 1 a 3 personas | DGX Spark (128 GB) | Es un ordenador completo |
+| **Chat y documentos**<br/>Hasta 150 personas | 1 × RTX PRO 6000 (96 GB) | 16 núcleos, 128 GB de RAM, 8 TB NVMe |
+| **Chat y documentos**<br/>Hasta 300 personas | 2 × RTX PRO 6000 (192 GB) | 16 núcleos o más, 256 GB de RAM, 8 TB NVMe |
+| **Programar con modelos grandes,** como DeepSeek o GLM | 8 × RTX PRO 6000 (768 GB) o 4 × H200 NVL (564 GB) | Servidor de rack, en una sala con suficiente potencia y refrigeración |
 
+El número de personas es una estimación, no una garantía. Depende de los modelos que elijas y de cómo use la gente Zylon.
+
+Para programar, o para más personas, [habla con nosotros](/es/v2.0/customer-support-manual/zendesk-client-manual) antes de comprar.
+
+## Requisitos
+
+| | Mínimo | Recomendado |
+|---|---|---|
+| Memoria de GPU | 80 GB | 96 GB o más |
+| CPU (x86_64) | 12 núcleos | 16 núcleos o más |
+| RAM | 64 GB | 128 GB o más |
+| Almacenamiento | 4 TB, SSD o NVMe | 8 TB o más, NVMe |
+
+- **Sistema operativo:** Ubuntu Server 24.04 LTS, recién instalado, sin otros drivers ni programas. Ubuntu 22.04 queda obsoleto después de Zylon 2.0.0.
+- **Secure Boot:** desactivado en el firmware (BIOS o UEFI).
 
 ### Comprueba un servidor
 
-zylonctl dice si una máquina es lo bastante grande para Zylon, antes de instalar nada en ella:
+zylonctl dice si un servidor cumple los requisitos, antes de instalar nada en él:
 
 <Tabs>
 <Tab title="Consola">
@@ -45,51 +49,25 @@ zylonctl check ubuntu@192.0.2.10
 </Tab>
 </Tabs>
 
-## ¿Qué GPU debo comprar?
+## GPU compatibles
 
-Encontrar la GPU adecuada para tu sistema puede ser un proceso complicado. Por ejemplo, dos GPUs con la misma vRAM pueden no tener el mismo rendimiento:
+| GPU | Memoria |
+|---|---|
+| NVIDIA RTX PRO 6000 Blackwell (Workstation, Max-Q o Server Edition) | 96 GB |
+| NVIDIA H200 | 141 GB |
+| NVIDIA H100 | 80 GB o 94 GB |
+| NVIDIA A100 | 80 GB |
+| NVIDIA DGX Spark | 128 GB |
 
-- H100 (servidor) y A100 80GB son opciones representativas con esa memoria. [Qué modelos puede usar cada GPU](/es/v2.0/operator-manual/ai-presets/presets) depende también de su generación.
+La GPU decide [qué modelos de IA puedes usar](/es/v2.0/operator-manual/ai-presets/presets). Si pones varias, que sean todas del mismo modelo, y dos, cuatro u ocho.
 
-Por otro lado, dependiendo de la GPU que elijas, se habilitarán otras características que pueden afectar la calidad de la IA, si alguna de ellas es relevante para tus casos de uso, tenlo en cuenta para tu decisión:
+La Server Edition y la H200 NVL no tienen ventiladores propios: necesitan un servidor que las refrigere.
 
-|  | A100 / H100 |
-| --- | --- |
-| Requiere Estación de Trabajo | ✅ |
-| LLM | ✅ |
-| Reranker* | ✅ |
-| Multi-modelo (imágenes)* | ✅ |
+## Nube
 
-*Actualmente en desarrollo o en pruebas — sujeto a cambios en el futuro.
+| Nube | Máquina |
+|---|---|
+| AWS | `g7e.4xlarge` o mayor |
+| Azure | `Standard_NC40ads_H100_v5` o `Standard_NC144ds_xl_RTXPRO6000BSE_v6` |
 
-Para **entornos bare metal on-premise** (el escenario habitual para clientes de Zylon), un factor importante sería tu capacidad para refrigerar adecuadamente la GPU instalada en tu máquina. Si no quieres ocuparte de ello o careces de experiencia, opta por una opción de hardware de escritorio. Pero ten en cuenta que en caso de que quieras ejecutar modelos más grandes o proporcionar servicio a varios cientos de usuarios, es posible que necesites instalar un rack con un par en paralelo o verse obligado a cambiar a modelos de hardware de servidor.
-
-Otro factor importante sería la inversión, especialmente con respecto a la GPU. Los rangos de precios del 5 de mayo de 2025 para los modelos mencionados son:
-
-| **Modelo de GPU** | **vRAM (GB)** | **Precio (USD)** |
-| --- | --- | --- |
-| NVIDIA RTX PRO 6000 (Workstation) | 96 | Pendiente |
-| NVIDIA H100 (PCIe) | 80 | $25,000 – $30,000 |
-| NVIDIA H100 (SXM) | 80 | $35,000 – $40,000 |
-| NVIDIA H100 (NVL) | 96 | $40,000 - $45,000 |
-| NVIDIA A100 (PCIe) | 80 | $18,000 - $20,000 |
-| NVIDIA A100 (SXM) | 80 | $20,000 - $25,000 |
-| NVIDIA H200 | 141 | $30,000 - $32,000 |
-
-En cualquier caso, como respuesta directa a la pregunta de qué GPU debes comprar, nuestra recomendación base actual es una configuración para los **modelos más grandes**, lo que en la práctica normalmente significa **80GB a 96GB de VRAM total o más**.
-
-## Hardware de referencia para organización de tamaño medio
-
-Si vas a montar un equipo nuevo, consulta la [configuración de hardware recomendada el 4 de diciembre de 2026](https://pcpartpicker.com/user/pablo.zylon/saved/csWVD3).
-
-![Equipo de referencia y precios de los componentes a 4 de diciembre de 2026](/images/operator-manual/hardware-requirements-images/basic.png)
-
-Esta configuración de referencia debe adaptarse para cumplir con la base actual de GPU para los **modelos más grandes**. En la práctica, esto significa usar una GPU como la **NVIDIA RTX PRO 6000 (Workstation) (96 GB)**, una **A100 80GB**, una **H100** o una configuración multi-GPU que alcance un nivel similar, junto con una CPU potente (16 núcleos), 128 GB de RAM, suficiente capacidad de almacenamiento para operar Zylon con margen para crecer, una solución de refrigeración robusta y una placa base adecuada para la disposición de GPU elegida.
-
-Ten en cuenta que esto es solo una recomendación, así que siéntete libre de adaptarla a tus preferencias mientras mantienes capacidades similares para un rendimiento ideal. Hemos usado Amazon como proveedor considerando que puedes ensamblar todas las partes tú mismo, pero cualquier proveedor con el que normalmente trabajes debería poder obtener un hardware similar y ensamblarlo para ti.
-
-## Hardware de referencia para organización de gran tamaño
-
-En estos escenarios, no proporcionamos una configuración de hardware de referencia hasta que entendamos los requisitos no solo con respecto al número de usuarios, sino también qué tipo de operaciones internas se ejecutarán en paralelo aprovechando la API de la plataforma.
-
-Si estás en esta situación, es probable que ya estemos discutiendo sobre esto.
+Añade un disco de 4 TB o más, porque el que trae la máquina es temporal. En Azure, desactiva Secure Boot al crearla.

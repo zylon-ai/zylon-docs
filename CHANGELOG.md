@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.0](https://github.com/zylon-ai/zylon-docs/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+
+### Documentation
+
+* describe log export access as an Operator key created in a gateway ([057cb38](https://github.com/zylon-ai/zylon-docs/commit/057cb38b03c1cc670acdd99329e2801136ddb1d5))
+* explain the 401 for gateway keys of non-members (1.58, 1.59) ([61b781c](https://github.com/zylon-ai/zylon-docs/commit/61b781c5d88a52ead0adcfd533bcd067e3a925f4))
+* install the latest 1.59 patch in the upgrade guide (EN/ES) ([#151](https://github.com/zylon-ai/zylon-docs/issues/151)) ([50c2e11](https://github.com/zylon-ai/zylon-docs/commit/50c2e114b8fc19fc6402e3bd9e2ca16594116611))
+* require a SuperAdmin token for the Backoffice API (1.57-1.59) ([df2dfb1](https://github.com/zylon-ai/zylon-docs/commit/df2dfb1e44a1e9d542a05ae4abac453511fdaa97))
+* state that the Operator must be a member of the gateway ([4f85713](https://github.com/zylon-ai/zylon-docs/commit/4f857130654d3596ef2dd8df96fa0a46bc442392))
+* update the 1.59 usage and activity log API and clarify Backoffice API access ([5f86a07](https://github.com/zylon-ai/zylon-docs/commit/5f86a0772da64318afddec92a78e0d4dba98843d))
+* update the 1.59 usage and activity log API reference ([35d4c7d](https://github.com/zylon-ai/zylon-docs/commit/35d4c7d147edd35d491c419ba28586cd195b7ed5))
+* use an Operator gateway key for the Backoffice API (1.58, 1.59) ([38bc8d5](https://github.com/zylon-ai/zylon-docs/commit/38bc8d56a5d119d57a4b66e87bc3be3f57241624))
+* warn that API log export requires special access (1.57-1.59) ([6c51446](https://github.com/zylon-ai/zylon-docs/commit/6c51446349fcf6ca0b36c6163252b8a3e991b4a4))
+
 ## [1.2.0](https://github.com/zylon-ai/zylon-docs/compare/v1.1.1...v1.2.0) (2026-12-21)
 
 

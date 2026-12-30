@@ -19,24 +19,22 @@ Zylon runs AI models on your own server, with an NVIDIA GPU. The right server de
 | **Automations and API workloads** | Based on volume, not users | Starts at 1 × RTX PRO 6000 (96 GB) | Sized with you |
 
 <Tip>
-**Not sure which server you need?** [Book a call with us](https://cal.com/zylon/demo?source=docs) before you buy. We'll check your configuration and help you estimate the budget. We recommend it above all for agentic coding, high-volume processing, applications built on the Zylon API and larger teams.
+**Not sure which server you need?** [Book a call with us](https://cal.com/zylon/demo?source=docs) before you buy. We'll check your configuration and help you estimate the budget. Especially recommended for agentic coding, high-volume processing, applications built on the Zylon API and larger teams.
 </Tip>
 
 **Which RTX PRO 6000 should you order?** For a rack server, the Server Edition. For a tower, the Workstation Edition, or Max-Q if it has several GPUs.
 
-User numbers are total users. They are estimates, not limits. Actual capacity depends on the models you choose and how people use Zylon. These configurations are starting points: Zylon uses all the GPUs of a server, so more GPUs make room for more users and larger models.
+User numbers are total enabled users, not concurrent users. They are estimates, not limits. Actual capacity depends on the models you choose and how people use Zylon. These configurations are starting points: Zylon uses all the GPUs of a server, so more GPUs make room for more users and larger models.
 
 For agentic coding, what counts is how many sessions are active at the same time. If not everyone works at once, the same server can serve a larger team. If each person runs several sessions, it serves a smaller one.
 
-The default model can also run coding agents on a single GPU, but the quality of its results isn't enough for demanding work. For agentic coding, we recommend large models.
+The default model can run coding agents on a single GPU for lighter tasks. For demanding development work, we recommend larger models.
 
 Automations and API workloads share GPU capacity with your users. Light use, such as a few scheduled workflows, usually fits in the configurations above.
 
-**Evaluating Zylon or a very small team?** An NVIDIA DGX Spark (128 GB) supports everyday business use for 1 to 3 users. It's a complete system, so no separate server is needed.
+**Evaluating Zylon or a very small team?** An NVIDIA DGX Spark (128 GB) supports everyday business use for a handful of users. It's a complete system, so no separate server is needed.
 
 ## Requirements
-
-The rest of this page is for your IT team.
 
 | | Minimum | Recommended |
 |---|---|---|
@@ -50,7 +48,7 @@ The rest of this page is for your IT team.
 - **Other software:** antivirus, monitoring agents and security hardening are allowed, but they can reduce performance. Don't install NVIDIA drivers, except as described in Secure Boot.
 - **Secure Boot:** turned off by default, in the firmware settings (BIOS or UEFI). The NVIDIA driver that zylonctl installs has no signature that Secure Boot accepts, so it can't load with Secure Boot on. To keep Secure Boot on, install a signed NVIDIA driver, version 590.44.01 or newer, before Zylon. zylonctl keeps a driver that already works.
 - **Kubernetes:** Zylon runs on Kubernetes, and zylonctl sets it up on the new server. You can also [install Zylon on a cluster you already have](/en/v2.0/operator-manual/installation/existing-cluster).
-- **Maintenance:** you're responsible for the server, including its hardware, updates and repairs. Plan your [backups](/en/v2.0/operator-manual/operations/backup) from the start.
+- **Maintenance:** in self-managed deployments, your team maintains the server, including hardware, updates and [backups](/en/v2.0/operator-manual/operations/backup).
 - **DGX Spark:** an exception to the CPU and the operating system above. It has an ARM processor and comes with DGX OS, NVIDIA's own system based on Ubuntu 24.04. Keep that system, and choose the version with 4 TB of storage.
 
 ## Supported GPUs
@@ -66,8 +64,6 @@ The rest of this page is for your IT team.
 The GPU determines [which AI models you can use](/en/v2.0/operator-manual/ai-presets/presets). For multi-GPU servers, use 2, 4 or 8 identical GPUs.
 
 The default model needs a Blackwell GPU. With an H200, H100 or A100, [choose the models](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation) before you install Zylon.
-
-The default search model is for documents in English. If yours are in other languages, [change it](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages) before people add documents.
 
 Data center GPUs (H200, H100, A100 and the RTX PRO 6000 Server Edition) have no fans of their own. They require a server chassis designed for passively cooled GPUs.
 

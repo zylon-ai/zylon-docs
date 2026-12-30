@@ -151,7 +151,7 @@ curl -X POST "https://{BASE_URL}/api/v1/account/token" \
 | `gateway_id` | string | No | Required when `scopes` includes `PrivateGPT.Read.All` or `PrivateGPT.ReadWrite.All`. |
 </Accordion>
 
-Scopes on the same token are combined, then intersected with the owner account's role permissions. A token cannot elevate its owner, including a SuperAdmin token. Scope restrictions apply to API tokens only and do not change interactive sessions. See [Token Management](/en/v1.58/developer-manual/get-started/token-management) for the access provided by each scope.
+Scopes on the same token are combined, then intersected with the owner account's role permissions. A token cannot elevate its owner. Scope restrictions apply to API tokens only and do not change interactive sessions. See [Token Management](/en/v1.58/developer-manual/get-started/token-management) for the access provided by each scope.
 
 `Read.All` can be created without `gateway_id`, but its ZylonGPT read grants are usable only when the token carries that gateway context. In contrast, account-token creation returns `400` when either dedicated `PrivateGPT.*` scope is requested without `gateway_id`.
 

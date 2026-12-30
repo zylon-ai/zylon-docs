@@ -111,7 +111,7 @@ La creación de tokens de cuenta acepta estos seis valores serializados de scope
 | `PrivateGPT.Read.All` | Solo la allowlist de ZylonGPT de lectura para el gateway seleccionado. |
 | `PrivateGPT.ReadWrite.All` | Operaciones de lectura y escritura de ZylonGPT para el gateway seleccionado. |
 
-Si un token tiene varios scopes, sus permisos se combinan. Después, los permisos efectivos se limitan a los permisos de la cuenta y el rol propietarios del token. Un scope amplio no puede elevar a su propietario y un token de API de solo lectura sigue restringido aunque su propietario sea SuperAdmin. Estas restricciones de scope solo se aplican a tokens de API; las sesiones interactivas no cambian.
+Si un token tiene varios scopes, sus permisos se combinan. Después, los permisos efectivos se limitan a los permisos de la cuenta y el rol propietarios del token. Un scope amplio no puede elevar a su propietario. Estas restricciones de scope solo se aplican a tokens de API; las sesiones interactivas no cambian.
 
 <Note>
   Si una solicitud de token de cuenta omite `scopes`, se usa `Workspace.ReadWrite.All` por defecto. Enviar un array `scopes` vacío de forma explícita devuelve `400`. Tanto `PrivateGPT.Read.All` como `PrivateGPT.ReadWrite.All` requieren `gateway_id`.

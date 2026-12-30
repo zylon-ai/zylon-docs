@@ -7,24 +7,30 @@ La Backoffice API ofrece endpoints a nivel de plataforma para operadores autoriz
 
 ## URL base
 
-Los endpoints de Backoffice se sirven desde la raíz de la plataforma:
+Los endpoints de Backoffice se sirven bajo `/api`:
 
 ```http
-https://{BASE_URL}
+https://{BASE_URL}/api
 ```
 
-A diferencia de la Workspace API, estos endpoints no usan el prefijo de workspace `/api/v1/app`.
+Por ejemplo, `GET /v1/platform/logs` está disponible en `https://{BASE_URL}/api/v1/platform/logs`. Estos endpoints no usan el prefijo `/api/v1/app` de la Workspace API.
 
 ## Autenticación y permisos
 
-Las solicitudes requieren un token de cuenta o una sesión de cuenta con, al menos, el rol `operator`.
+<Warning>
+**Exportar registros mediante la API requiere una clave de API creada por un Operator, en la Consola de desarrollo de Backoffice, dentro de un gateway del que sea miembro. Estas claves dan acceso a los registros desde v1.58.**
+
+En v1.57, las claves de API creadas por un Operator, en un gateway o en Workspace, devuelven `403 PermissionDenied` por falta del permiso `meta.backoffice`. Para exportar registros con una clave de API, actualiza a v1.58 o posterior y crea una clave nueva. Para enviar registros a un sistema externo desde v1.57, usa la [entrega de registros](/es/v1.57/operator-manual/configuration/features/log-delivery-storage).
+</Warning>
+
+El acceso con clave de API requiere v1.58 o posterior y una clave creada por un Operator dentro de un gateway del que sea miembro. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
 
 ```bash
 -H "Authorization: Bearer {API_TOKEN}"
 ```
 
 <Note>
-Los tokens exclusivos de Workspace no son suficientes para los endpoints de Backoffice.
+Los usuarios Operator pueden ver los registros en Backoffice porque las sesiones interactivas usan el rol de la cuenta. En v1.57, esto no se aplica a las claves de API que crean.
 </Note>
 
 Consulta [Gestión de tokens](/es/v1.57/developer-manual/get-started/token-management) para elegir el flujo de autenticación adecuado.

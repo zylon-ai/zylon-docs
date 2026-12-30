@@ -10,7 +10,7 @@ Los tokens generados en Developer Console son la opción recomendada cuando nece
 
 - Workspace API
 - ZylonGPT API
-- Backoffice API
+- Backoffice API, si el token lo crea un **Operator** que sea miembro del gateway. Consulta [Crear una clave para la Backoffice API](#crear-una-clave-para-la-backoffice-api).
 
 Está disponible para:
 
@@ -19,7 +19,7 @@ Está disponible para:
 
 Los tokens de API se crean dentro de gateways y quedan asociados tanto al gateway como a la cuenta que los crea.
 
-La creación de tokens de gateway acepta `PrivateGPT.Read.All` y `PrivateGPT.ReadWrite.All`. Una lista de scopes legacy vacía explícita se convierte en `PrivateGPT.ReadWrite.All`; cualquier otro scope solicitado devuelve `400`. Consulta [Gestión de tokens](/es/v1.58/developer-manual/get-started/token-management) para ver el modelo de scopes y la allowlist de solo lectura.
+La Consola de desarrollo ofrece dos ámbitos: **Lectura** (`Read.All`) y **Lectura y escritura** (`ReadWrite.All`, la opción predeterminada). La API también acepta los demás scopes de token y convierte una lista de scopes vacía explícita en `ReadWrite.All`. Un scope nunca concede más permisos que el rol de la cuenta que crea el token. Consulta [Gestión de tokens](/es/v1.58/developer-manual/get-started/token-management) para ver el modelo de scopes y la allowlist de solo lectura.
 
 <Info>
 Si solo necesitas acceso a Workspace API, puedes usar el flujo de [Gestión de tokens de Workspace](/es/v1.58/developer-manual/get-started/token-management).
@@ -30,12 +30,13 @@ Para el detalle de acceso por rol, consulta [Roles y permisos](/es/v1.58/operato
 ## Crear token de API
 Para crear un token de API:
 
-1. Abre **Developer Console**.
+1. Abre la **Consola de desarrollo**.
 2. Selecciona el gateway de destino.
-3. Haz clic en **Create API Token**.
-4. Introduce un nombre para el token.
-5. Genera el token.
-6. Copia el secreto del token mostrado en el modal.
+3. Pulsa **Nueva clave de API**.
+4. Introduce un nombre para la clave.
+5. Elige el ámbito **Lectura** o **Lectura y escritura**.
+6. Establece la fecha de caducidad y crea la clave.
+7. Copia el valor secreto que aparece en el diálogo.
 
 <iframe
   src="https://www.youtube.com/embed/pDVi1KfesMI"
@@ -48,6 +49,40 @@ Para crear un token de API:
 
 <Warning>
 El secreto del token solo se muestra una vez. Después de cerrar el modal no se puede recuperar. Guárdalo de inmediato en un gestor de secretos seguro.
+</Warning>
+
+## Crear una clave para la Backoffice API
+
+Usa este flujo para llamar a la [Backoffice API](/es/v1.58/developer-manual/build-with-zylon/backoffice-api/overview), por ejemplo para exportar registros.
+
+Antes de empezar, comprueba que tu cuenta:
+
+- Tiene el rol **Operator**.
+- Es miembro activo del gateway. Un Operator puede crear una clave en un gateway al que no pertenece, pero las solicitudes hechas con ella devuelven `401`. Para añadir la cuenta, abre el gateway y selecciona **Miembros** > **Añadir miembro**.
+
+Después, crea la clave:
+
+1. Abre la **Consola de desarrollo** y selecciona el gateway.
+2. Pulsa **Nueva clave de API** e introduce un nombre.
+3. Elige el ámbito **Lectura**. Es suficiente para exportar registros.
+4. Establece la fecha de caducidad, crea la clave y copia el valor secreto.
+5. Verifica la clave:
+
+```bash
+curl "https://{BASE_URL}/api/v1/platform/logs?first=1" \
+  -H "Authorization: Bearer {GATEWAY_API_KEY}"
+```
+
+Si la solicitud devuelve `401` con el cuerpo vacío, comprueba que la cuenta que creó la clave sea miembro activo del gateway. Después de añadirla, la misma clave funciona. Si ya lo es, la clave no es válida, ha caducado o se ha eliminado.
+
+Si la solicitud devuelve `403 PermissionDenied` por falta del permiso `meta.backoffice`, revisa estas causas:
+
+- La clave se creó en Workspace, en **API Tokens**. Esas claves solo cubren la Workspace API.
+- La cuenta que creó la clave no tiene el rol **Operator**.
+- La clave se creó en la Consola de desarrollo antes de v1.58. Tras actualizar, conserva su scope original, limitado a ZylonGPT, así que debes crear una nueva.
+
+<Warning>
+Esta clave puede leer registros de toda la plataforma, no solo de su gateway, y los registros pueden incluir contenido de chat. Guárdala en un gestor de secretos.
 </Warning>
 
 ## Uso y propiedad del token

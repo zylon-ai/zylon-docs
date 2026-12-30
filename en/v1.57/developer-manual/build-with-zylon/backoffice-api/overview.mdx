@@ -7,25 +7,23 @@ The Backoffice API exposes platform-level endpoints for authorized operators and
 
 ## Base URL
 
-Backoffice endpoints are served from the platform root:
+Backoffice endpoints are served under `/api`:
 
 ```http
-https://{BASE_URL}
+https://{BASE_URL}/api
 ```
 
-Unlike Workspace API routes, Backoffice routes documented here do not use the `/api/v1/app` workspace prefix.
+For example, `GET /v1/platform/logs` is available at `https://{BASE_URL}/api/v1/platform/logs`. Backoffice routes do not use the `/api/v1/app` prefix of the Workspace API.
 
 ## Authentication and permissions
 
-Backoffice API requests require an account token or account session with at least the `operator` role.
+Access with an API key requires v1.58 or later and a key created by an Operator, in the Backoffice Developer Console, inside a gateway that the Operator is a member of. In v1.57, API keys created by an Operator are rejected with `403 PermissionDenied`. Interactive account sessions require at least the `operator` role.
 
 ```bash
 -H "Authorization: Bearer {API_TOKEN}"
 ```
 
-<Note>
-Workspace-only tokens are not enough for Backoffice endpoints.
-</Note>
+See [Logging](/en/v1.57/developer-manual/build-with-zylon/backoffice-api/logging#authentication-and-permissions) for the requirements and alternatives.
 
 ## Available sections
 

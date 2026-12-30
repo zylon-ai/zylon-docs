@@ -194,6 +194,6 @@ curl -X DELETE "https://{BASE_URL}/api/v1/account/token/{token_hash}" \
 ## Errors and edge cases
 
 - **401/403**: missing or invalid API token.
-- **400**: `scopes` is explicitly empty, a PrivateGPT scope has no `gateway_id`, or a gateway token request contains a non-PrivateGPT scope.
+- **400**: `scopes` is explicitly empty or a PrivateGPT scope has no `gateway_id`.
 - **429**: too many login attempts.
 - **400**: register payload missing required account roles, email, or password.

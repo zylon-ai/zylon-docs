@@ -18,21 +18,19 @@ Por ejemplo, `GET /v1/platform/logs` está disponible en `https://{BASE_URL}/api
 ## Autenticación y permisos
 
 <Warning>
-**Exportar registros mediante la API requiere un token de SuperAdmin.** Un token de API de Workspace creado por un Operator devuelve `403 PermissionDenied` por falta del permiso `meta.backoffice`, aunque esa misma cuenta pueda ver los registros en Backoffice.
+**Exportar registros mediante la API requiere una clave de API de un Operator creada dentro de un gateway, en la Consola de desarrollo de Backoffice. Estas claves dan acceso a los registros desde v1.58.**
 
-Para crear un token válido, inicia sesión en Workspace con la cuenta integrada `admin@zylon.ai` y [crea un token de API](/es/v1.57/developer-manual/get-started/token-management). Si tienes acceso al servidor, también puedes ejecutar [`sudo zylon-cli create-api-token`](/es/v1.57/operator-manual/configuration/cli#create-api-token), pero ese comando invalida los tokens de API existentes de `admin@zylon.ai`.
-
-Trata un token de SuperAdmin como acceso completo a la plataforma: guárdalo en un gestor de secretos y no lo compartas.
+En v1.57, las claves de API creadas por un Operator, en un gateway o en Workspace, devuelven `403 PermissionDenied` por falta del permiso `meta.backoffice`. Para exportar registros con una clave de API, actualiza a v1.58 o posterior y crea una clave nueva. Para enviar registros a un sistema externo desde v1.57, usa la [entrega de registros](/es/v1.57/operator-manual/configuration/features/log-delivery-storage).
 </Warning>
 
-Los tokens de API deben pertenecer a la cuenta SuperAdmin, `admin@zylon.ai`. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
+El acceso con clave de API requiere v1.58 o posterior y una clave de un Operator creada dentro de un gateway. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
 
 ```bash
 -H "Authorization: Bearer {API_TOKEN}"
 ```
 
 <Note>
-Los usuarios Operator pueden ver los registros en Backoffice porque las sesiones interactivas usan el rol de la cuenta. Esto no se aplica a los tokens de API que crean en Workspace.
+Los usuarios Operator pueden ver los registros en Backoffice porque las sesiones interactivas usan el rol de la cuenta. En v1.57, esto no se aplica a las claves de API que crean.
 </Note>
 
 Consulta [Gestión de tokens](/es/v1.57/developer-manual/get-started/token-management) para elegir el flujo de autenticación adecuado.

@@ -14,24 +14,22 @@ These endpoints are read-only. The documented API exposes `GET` operations for r
 ## Authentication and permissions
 
 <Warning>
-**Exporting logs through the API requires a SuperAdmin token.** A Workspace API token created by an Operator returns `403 PermissionDenied` with the missing permission `meta.backoffice`, even though the same account can view logs in Backoffice.
+**Exporting logs through the API requires a gateway key created by an Operator.** In **Developer Console**, open a gateway that you are a member of and create an API key with the **Read** scope. See [Create a key for the Backoffice API](/en/v1.59/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api).
 
-To create a suitable token, sign in to Workspace as the built-in `admin@zylon.ai` account and [create an API token](/en/v1.59/developer-manual/get-started/token-management). If you have access to the server, you can run [`sudo zylon-cli create-api-token`](/en/v1.59/operator-manual/configuration/cli#create-api-token) instead, but that command invalidates the existing API tokens of `admin@zylon.ai`.
-
-Treat a SuperAdmin token as full access to the platform: store it in a secret manager and do not share it.
+Keys created in Workspace under **API Tokens** do not work, even when an Operator creates them. They return `403 PermissionDenied` with the missing permission `meta.backoffice`.
 </Warning>
 
 | Requirement | Value |
 | --- | --- |
-| API token | Owned by the SuperAdmin account, `admin@zylon.ai` |
+| API token | Gateway key with the `Read.All` or `ReadWrite.All` scope, created by an account with the `operator` role that is an active member of the gateway |
 | Account session | Signed in with at least the `operator` role |
 
 ```bash
 curl "https://{BASE_URL}/api/v1/platform/logs?page=0&page_size=50" \
-  -H "Authorization: Bearer {API_TOKEN}"
+  -H "Authorization: Bearer {GATEWAY_API_KEY}"
 ```
 
-<Note>Operators can view logs in Backoffice because interactive sessions use the role of the signed-in account. This does not extend to the API tokens they create in Workspace.</Note>
+<Note>The key is created in a gateway, but `/v1/platform/logs` and `/v1/platform/usage` return data for the whole platform. Use the gateway filters to limit the results.</Note>
 
 See [Token Management](/en/v1.59/developer-manual/get-started/token-management) for the complete scope model.
 

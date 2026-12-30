@@ -21,13 +21,13 @@ For example, `GET /v1/platform/logs` is available at `https://{BASE_URL}/api/v1/
 
 ## Authentication and permissions
 
-API tokens must belong to the SuperAdmin account, `admin@zylon.ai`. Workspace API tokens created by other accounts, including Operators, are rejected with `403 PermissionDenied`. Interactive account sessions require at least the `operator` role.
+Use a gateway key with the `Read.All` or `ReadWrite.All` scope, created in Developer Console by an account with the `operator` role. Keys created in Workspace under **API Tokens** are rejected with `403 PermissionDenied`. Interactive account sessions also require at least the `operator` role.
 
 ```bash
--H "Authorization: Bearer {API_TOKEN}"
+-H "Authorization: Bearer {GATEWAY_API_KEY}"
 ```
 
-See [Logging](/en/v1.59/developer-manual/build-with-zylon/backoffice-api/logging#authentication-and-permissions) for how to create a SuperAdmin token.
+See [Create a key for the Backoffice API](/en/v1.59/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api) for the steps.
 
 See [Token Management](/en/v1.59/developer-manual/get-started/token-management) for the complete scope model.
 

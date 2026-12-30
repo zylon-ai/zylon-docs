@@ -14,7 +14,7 @@ These endpoints are read-only. The documented API exposes `GET` operations for l
 ## Authentication and permissions
 
 <Warning>
-**Exporting logs through the API requires a gateway key created by an Operator.** In **Developer Console**, open a gateway that you are a member of and create an API key with the **Read** scope. See [Create a key for the Backoffice API](/en/v1.58/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api).
+**Exporting logs through the API requires a gateway key created by an Operator.** In **Developer Console**, create an API key with the **Read** scope in a gateway that your account belongs to. If your account is not a member of the gateway, requests return `401`. See [Create a key for the Backoffice API](/en/v1.58/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api).
 
 Keys created in Workspace under **API Tokens** do not work, even when an Operator creates them. They return `403 PermissionDenied` with the missing permission `meta.backoffice`.
 </Warning>
@@ -334,7 +334,7 @@ curl "https://{BASE_URL}/api/v1/platform/usage?gatewayId={GATEWAY_ID}&tokenId={T
 
 | Case | Result |
 | --- | --- |
-| Missing or invalid authentication | Request is rejected by authentication middleware. |
+| Missing or invalid authentication, or a gateway key whose creator is not an active member of the gateway | `401`. |
 | Token without the `meta.backoffice` permission, or session without at least the `operator` role | `403 PermissionDenied`. |
 | Invalid UUID, enum value, or pagination combination | Request is rejected before logs are returned. |
 | Internal storage disabled | New logs are not persisted to Zylon log storage. Manual retrieval returns only already stored records. |

@@ -58,7 +58,7 @@ Use this flow to call the [Backoffice API](/en/v1.58/developer-manual/build-with
 Before you start, check that your account:
 
 - Has the **Operator** role.
-- Is an active member of the gateway. Otherwise, requests made with the key are rejected.
+- Is an active member of the gateway. Operators can create a key in a gateway that they do not belong to, but requests made with that key return `401`. To add the account, open the gateway and select **Members** > **Add member**.
 
 Then create the key:
 
@@ -72,6 +72,8 @@ Then create the key:
 curl "https://{BASE_URL}/api/v1/platform/logs?first=1" \
   -H "Authorization: Bearer {GATEWAY_API_KEY}"
 ```
+
+If the request returns `401` with an empty body, check that the account that created the key is an active member of the gateway. After you add it, the same key works. If it is already a member, the key is invalid, expired, or deleted.
 
 If the request returns `403 PermissionDenied` with the missing permission `meta.backoffice`, check these causes:
 

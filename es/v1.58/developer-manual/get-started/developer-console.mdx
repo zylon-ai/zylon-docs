@@ -58,7 +58,7 @@ Usa este flujo para llamar a la [Backoffice API](/es/v1.58/developer-manual/buil
 Antes de empezar, comprueba que tu cuenta:
 
 - Tiene el rol **Operator**.
-- Es miembro activo del gateway. De lo contrario, se rechazan las solicitudes hechas con la clave.
+- Es miembro activo del gateway. Un Operator puede crear una clave en un gateway al que no pertenece, pero las solicitudes hechas con ella devuelven `401`. Para añadir la cuenta, abre el gateway y selecciona **Miembros** > **Añadir miembro**.
 
 Después, crea la clave:
 
@@ -72,6 +72,8 @@ Después, crea la clave:
 curl "https://{BASE_URL}/api/v1/platform/logs?first=1" \
   -H "Authorization: Bearer {GATEWAY_API_KEY}"
 ```
+
+Si la solicitud devuelve `401` con el cuerpo vacío, comprueba que la cuenta que creó la clave sea miembro activo del gateway. Después de añadirla, la misma clave funciona. Si ya lo es, la clave no es válida, ha caducado o se ha eliminado.
 
 Si la solicitud devuelve `403 PermissionDenied` por falta del permiso `meta.backoffice`, revisa estas causas:
 

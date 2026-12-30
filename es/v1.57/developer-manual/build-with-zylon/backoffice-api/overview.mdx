@@ -7,30 +7,32 @@ La Backoffice API ofrece endpoints a nivel de plataforma para operadores autoriz
 
 ## URL base
 
-Los endpoints de Backoffice se sirven desde la raíz de la plataforma:
+Los endpoints de Backoffice se sirven bajo `/api`:
 
 ```http
-https://{BASE_URL}
+https://{BASE_URL}/api
 ```
 
-A diferencia de la Workspace API, estos endpoints no usan el prefijo de workspace `/api/v1/app`.
+Por ejemplo, `GET /v1/platform/logs` está disponible en `https://{BASE_URL}/api/v1/platform/logs`. Estos endpoints no usan el prefijo `/api/v1/app` de la Workspace API.
 
 ## Autenticación y permisos
 
 <Warning>
-**Exportar registros mediante la API requiere un acceso especial.** Los tokens de Workspace y los de cuentas Developer no permiten recuperar registros. Usa un token de SuperAdmin o un token con el scope necesario cuyo propietario sea una cuenta Operator.
+**Exportar registros mediante la API requiere un token de SuperAdmin.** Un token de API de Workspace creado por un Operator devuelve `403 PermissionDenied` por falta del permiso `meta.backoffice`, aunque esa misma cuenta pueda ver los registros en Backoffice.
 
-Para generar un token de SuperAdmin, ejecuta [`sudo zylon-cli create-api-token`](/es/v1.57/operator-manual/configuration/cli#create-api-token) en el servidor de Zylon. El comando invalida los tokens de API existentes de la cuenta integrada `admin@zylon.ai`, así que actualiza las integraciones que los usen. El token nuevo tiene acceso completo a la plataforma: guárdalo en un gestor de secretos y no lo compartas.
+Para crear un token válido, inicia sesión en Workspace con la cuenta integrada `admin@zylon.ai` y [crea un token de API](/es/v1.57/developer-manual/get-started/token-management). Si tienes acceso al servidor, también puedes ejecutar [`sudo zylon-cli create-api-token`](/es/v1.57/operator-manual/configuration/cli#create-api-token), pero ese comando invalida los tokens de API existentes de `admin@zylon.ai`.
+
+Trata un token de SuperAdmin como acceso completo a la plataforma: guárdalo en un gestor de secretos y no lo compartas.
 </Warning>
 
-Las solicitudes requieren un token de cuenta o una sesión de cuenta con, al menos, el rol `operator`.
+Los tokens de API deben pertenecer a la cuenta SuperAdmin, `admin@zylon.ai`. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
 
 ```bash
 -H "Authorization: Bearer {API_TOKEN}"
 ```
 
 <Note>
-Los tokens exclusivos de Workspace no son suficientes para los endpoints de Backoffice.
+Los usuarios Operator pueden ver los registros en Backoffice porque las sesiones interactivas usan el rol de la cuenta. Esto no se aplica a los tokens de API que crean en Workspace.
 </Note>
 
 Consulta [Gestión de tokens](/es/v1.57/developer-manual/get-started/token-management) para elegir el flujo de autenticación adecuado.

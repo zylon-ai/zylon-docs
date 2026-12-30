@@ -14,28 +14,32 @@ These endpoints are read-only. The documented API exposes `GET` operations for l
 ## Authentication and permissions
 
 <Warning>
-**Exporting logs through the API requires special access.** Workspace tokens and tokens owned by Developer accounts cannot retrieve logs. Use a SuperAdmin token, or a token with the required scope owned by an Operator account.
+**Exporting logs through the API requires a SuperAdmin token.** A Workspace API token created by an Operator returns `403 PermissionDenied` with the missing permission `meta.backoffice`, even though the same account can view logs in Backoffice.
 
-To generate a SuperAdmin token, run [`sudo zylon-cli create-api-token`](/en/v1.58/operator-manual/configuration/cli#create-api-token) on the Zylon server. The command invalidates the existing API tokens of the built-in `admin@zylon.ai` account, so update any integration that uses them. The new token has full access to the platform: store it in a secret manager and do not share it.
+To create a suitable token, sign in to Workspace as the built-in `admin@zylon.ai` account and [create an API token](/en/v1.58/developer-manual/get-started/token-management). If you have access to the server, you can run [`sudo zylon-cli create-api-token`](/en/v1.58/operator-manual/configuration/cli#create-api-token) instead, but that command invalidates the existing API tokens of `admin@zylon.ai`.
+
+Treat a SuperAdmin token as full access to the platform: store it in a secret manager and do not share it.
 </Warning>
 
 | Requirement | Value |
 | --- | --- |
-| Authentication | Account token with `Read.All` or `ReadWrite.All`, or an account session |
-| Role | The token or session owner must have at least the `operator` role |
+| API token | Owned by the SuperAdmin account, `admin@zylon.ai` |
+| Account session | Signed in with at least the `operator` role |
 
 ```bash
-curl "https://{BASE_URL}/v1/platform/logs?page=0&page_size=50" \
+curl "https://{BASE_URL}/api/v1/platform/logs?page=0&page_size=50" \
   -H "Authorization: Bearer {API_TOKEN}"
 ```
 
-<Note>`Read.All` permits these read-only endpoints only when the owner role also grants the corresponding Backoffice permission. It does not elevate its owner, including a SuperAdmin token. Workspace-only tokens are not enough for these endpoints; interactive sessions are unaffected by token scopes.</Note>
+<Note>Operators can view logs in Backoffice because interactive sessions use the role of the signed-in account. This does not extend to the API tokens they create in Workspace.</Note>
 
 See [Token Management](/en/v1.58/developer-manual/get-started/token-management) for the complete scope model.
 
 For operator-facing guidance on governance, evidence preservation, and SIEM delivery, see [Auditability & AI Governance: Logging, Evidence, and SIEM Delivery](/en/v1.58/operator-manual/backoffice/log-delivery-storage).
 
 ## Endpoints
+
+Paths are relative to the [Backoffice API base URL](/en/v1.58/developer-manual/build-with-zylon/backoffice-api/overview#base-url), `https://{BASE_URL}/api`.
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -205,7 +209,7 @@ Retrieves stored logs across gateway, workspace, backoffice, and security event 
 ### Example request
 
 ```bash
-curl "https://{BASE_URL}/v1/platform/logs?event=zylon.workspace&action=ws.project.create&organizationId={ORG_ID}&page=0&page_size=50&total_count=true&include=Data,Payload" \
+curl "https://{BASE_URL}/api/v1/platform/logs?event=zylon.workspace&action=ws.project.create&organizationId={ORG_ID}&page=0&page_size=50&total_count=true&include=Data,Payload" \
   -H "Authorization: Bearer {API_TOKEN}"
 ```
 
@@ -266,7 +270,7 @@ Retrieves stored logs for one gateway. The `{gatewayId}` path parameter is appli
 ### Example request
 
 ```bash
-curl "https://{BASE_URL}/v1/platform/gateway/{GATEWAY_ID}/logs?event=zylon.gateway.chat&tokenId={TOKEN_ID}&first=25&include=Data,ChatRequestMessages,ChatResponse" \
+curl "https://{BASE_URL}/api/v1/platform/gateway/{GATEWAY_ID}/logs?event=zylon.gateway.chat&tokenId={TOKEN_ID}&first=25&include=Data,ChatRequestMessages,ChatResponse" \
   -H "Authorization: Bearer {API_TOKEN}"
 ```
 
@@ -301,7 +305,7 @@ It does not return full log payloads, request prompts, full responses, security 
 ### Example request
 
 ```bash
-curl "https://{BASE_URL}/v1/platform/usage?gatewayId={GATEWAY_ID}&tokenId={TOKEN_ID}" \
+curl "https://{BASE_URL}/api/v1/platform/usage?gatewayId={GATEWAY_ID}&tokenId={TOKEN_ID}" \
   -H "Authorization: Bearer {API_TOKEN}"
 ```
 
@@ -333,7 +337,7 @@ curl "https://{BASE_URL}/v1/platform/usage?gatewayId={GATEWAY_ID}&tokenId={TOKEN
 | Case | Result |
 | --- | --- |
 | Missing or invalid authentication | Request is rejected by authentication middleware. |
-| Authenticated account without at least the `operator` role | Request is rejected by the permission check. |
+| Token without the `meta.backoffice` permission, or session without at least the `operator` role | `403 PermissionDenied`. |
 | Invalid UUID, enum value, or pagination combination | Request is rejected before logs are returned. |
 | Internal storage disabled | New logs are not persisted to Zylon log storage. Manual retrieval returns only already stored records. |
 | Per-record modification or deletion | Not supported by the documented Logging API. Stored log retention is controlled by cleanup configuration. |

@@ -1,24 +1,42 @@
 ---
 title: "Requisitos de hardware"
-description: "El servidor que necesita Zylon, según el uso y el número de personas."
+description: "Configuraciones de servidor recomendadas según la carga de trabajo y el tamaño del equipo."
 ---
 
-Zylon usa modelos de IA en tu propio servidor, con una GPU de NVIDIA. Elige el servidor según lo que hará la gente con él, y cuántas personas son.
+Zylon ejecuta modelos de IA en tu propio servidor, con una GPU de NVIDIA. El servidor adecuado depende de tu carga de trabajo y del número de usuarios. Para el uso empresarial diario de hasta unos cientos de personas, suele bastar un servidor con una o dos GPU. Tus datos se quedan en tu propia infraestructura.
 
 ## Servidores recomendados
 
-| Uso | GPU | Servidor |
-|---|---|---|
-| **Chat y documentos**<br/>De 1 a 3 personas | DGX Spark (128 GB) | Es un ordenador completo |
-| **Chat y documentos**<br/>Hasta 150 personas | 1 × RTX PRO 6000 (96 GB) | 16 núcleos, 128 GB de RAM, 8 TB NVMe |
-| **Chat y documentos**<br/>Hasta 300 personas | 2 × RTX PRO 6000 (192 GB) | 16 núcleos o más, 256 GB de RAM, 8 TB NVMe |
-| **Programar con modelos grandes,** como DeepSeek o GLM | 8 × RTX PRO 6000 (768 GB) o 4 × H200 NVL (564 GB) | Servidor de rack, en una sala con suficiente potencia y refrigeración |
+- **Uso empresarial diario:** empleados que trabajan con el asistente de IA de Zylon para buscar en el conocimiento de la empresa, analizar documentos y datos, crear contenido y usar herramientas conectadas.
+- **Programación con agentes:** desarrolladores que usan agentes de IA para escribir y modificar código, lo que requiere modelos más grandes y más memoria de GPU.
+- **Automatizaciones y uso de la API:** flujos de trabajo programados y aplicaciones creadas con la API de Zylon. Comparten el servidor con tus usuarios y consumen parte de su capacidad.
 
-El número de personas es una estimación, no una garantía. Depende de los modelos que elijas y de cómo use la gente Zylon.
+| Carga de trabajo | Tamaño del equipo | GPU | Servidor |
+|---|---|---|---|
+| **Uso empresarial diario** | Unos 150 usuarios | 1 × RTX PRO 6000 (96 GB) | 16 núcleos, 128 GB de RAM, 8 TB NVMe |
+| **Uso empresarial diario** | Unos 300 usuarios | 2 × RTX PRO 6000 (192 GB) | 16 núcleos o más, 256 GB de RAM, 8 TB NVMe |
+| **Programación con agentes** y modelos grandes, como DeepSeek V4.1 Flash o GLM 5.3 Flash | Decenas de usuarios | 8 × RTX PRO 6000 (768 GB) o 4 × H200 NVL (564 GB) | Servidor de rack, en una sala con suficiente potencia y refrigeración |
+| **Automatizaciones y uso de la API** | Según el volumen, no según los usuarios | Desde 1 × RTX PRO 6000 (96 GB) | Lo dimensionamos contigo |
 
-Para programar, o para más personas, [habla con nosotros](/es/v2.0/customer-support-manual/zendesk-client-manual) antes de comprar.
+<Tip>
+**¿No sabes qué servidor necesitas?** [Reserva una llamada con nosotros](https://cal.com/zylon/demo?source=docs) antes de comprar. Revisaremos tu configuración y te ayudaremos a estimar el presupuesto. Lo recomendamos sobre todo para programar con agentes, procesar grandes volúmenes, crear aplicaciones con la API de Zylon y para equipos más grandes.
+</Tip>
+
+**¿Qué RTX PRO 6000 hay que pedir?** Para un servidor de rack, la Server Edition. Para una torre, la Workstation Edition, o la Max-Q si lleva varias GPU.
+
+El número de usuarios es el total. Es una estimación, no un límite. La capacidad real depende de los modelos que elijas y de cómo se use Zylon. Estas configuraciones son un punto de partida: Zylon usa todas las GPU de un servidor, así que con más GPU caben más usuarios y modelos más grandes.
+
+En la programación con agentes, lo que cuenta es cuántas sesiones hay activas a la vez. Si no todos trabajan al mismo tiempo, el mismo servidor sirve para un equipo más grande. Si cada persona usa varias sesiones, el equipo tiene que ser más pequeño.
+
+El modelo predeterminado también puede ejecutar agentes de programación en una sola GPU, pero la calidad de sus resultados no es suficiente para trabajos exigentes. Para programar con agentes, recomendamos modelos grandes.
+
+Las automatizaciones y el uso de la API comparten la capacidad de la GPU con tus usuarios. Un uso ligero, como unos pocos flujos de trabajo programados, suele caber en las configuraciones anteriores.
+
+**¿Estás evaluando Zylon o tienes un equipo muy pequeño?** Una NVIDIA DGX Spark (128 GB) permite el uso empresarial diario de 1 a 3 usuarios. Es un sistema completo, así que no hace falta otro servidor.
 
 ## Requisitos
+
+El resto de esta página es para tu equipo de IT.
 
 | | Mínimo | Recomendado |
 |---|---|---|
@@ -27,27 +45,13 @@ Para programar, o para más personas, [habla con nosotros](/es/v2.0/customer-sup
 | RAM | 64 GB | 128 GB o más |
 | Almacenamiento | 4 TB, SSD o NVMe | 8 TB o más, NVMe |
 
-- **Sistema operativo:** Ubuntu Server 24.04 LTS, recién instalado, sin otros drivers ni programas. Ubuntu 22.04 queda obsoleto después de Zylon 2.0.0.
-- **Secure Boot:** desactivado en el firmware (BIOS o UEFI).
-
-### Comprueba un servidor
-
-zylonctl dice si un servidor cumple los requisitos, antes de instalar nada en él:
-
-<Tabs>
-<Tab title="Consola">
-
-Pulsa **Add instance**, escribe un nombre y el usuario y la dirección del servidor, y pulsa **Add instance**. **Overview** dice después qué le falta al servidor. Esto no instala nada. Si no vas a usar ese servidor, quítalo en **Settings**, en **Instances**.
-
-</Tab>
-<Tab title="Terminal">
-
-```bash
-zylonctl check ubuntu@192.0.2.10
-```
-
-</Tab>
-</Tabs>
+- **Memoria de GPU:** la memoria disponible para Zylon, en una sola GPU o sumando 2, 4 u 8 GPU idénticas del mismo servidor.
+- **Sistema operativo:** Ubuntu Server 24.04 LTS, recién instalado. Ubuntu 22.04 LTS también funciona con Zylon 2.0, pero está en desuso: usa 24.04 en los servidores nuevos.
+- **Otro software:** puedes usar antivirus, agentes de monitorización y medidas de hardening, pero pueden reducir el rendimiento. No instales drivers de NVIDIA, salvo como se explica en Secure Boot.
+- **Secure Boot:** desactivado por defecto, en el firmware (BIOS o UEFI). El driver de NVIDIA que instala zylonctl no tiene una firma que Secure Boot acepte, así que no puede cargarse con Secure Boot activado. Para mantenerlo activado, instala antes de Zylon un driver de NVIDIA firmado, versión 590.44.01 o posterior. zylonctl conserva un driver que ya funciona.
+- **Kubernetes:** Zylon funciona sobre Kubernetes, y zylonctl lo prepara en el servidor nuevo. También puedes [instalar Zylon en un clúster que ya tienes](/es/v2.0/operator-manual/installation/existing-cluster).
+- **Mantenimiento:** el servidor es responsabilidad tuya, incluidos el hardware, las actualizaciones y las reparaciones. Planifica las [copias de seguridad](/es/v2.0/operator-manual/operations/backup) desde el principio.
+- **DGX Spark:** es una excepción a la CPU y al sistema operativo anteriores. Tiene un procesador ARM y viene con DGX OS, el sistema propio de NVIDIA basado en Ubuntu 24.04. Conserva ese sistema y elige la versión con 4 TB de almacenamiento.
 
 ## GPU compatibles
 
@@ -59,9 +63,13 @@ zylonctl check ubuntu@192.0.2.10
 | NVIDIA A100 | 80 GB |
 | NVIDIA DGX Spark | 128 GB |
 
-La GPU decide [qué modelos de IA puedes usar](/es/v2.0/operator-manual/ai-presets/presets). Si pones varias, que sean todas del mismo modelo, y dos, cuatro u ocho.
+La GPU determina [qué modelos de IA puedes usar](/es/v2.0/operator-manual/ai-presets/presets). En servidores con varias GPU, usa 2, 4 u 8 GPU idénticas.
 
-La Server Edition y la H200 NVL no tienen ventiladores propios: necesitan un servidor que las refrigere.
+El modelo predeterminado necesita una GPU Blackwell. Con una H200, H100 o A100, [elige los modelos](/es/v2.0/operator-manual/ai-presets/getting-started#una-instalación-nueva) antes de instalar Zylon.
+
+El modelo de búsqueda predeterminado es para documentos en inglés. Si los tuyos están en otros idiomas, [cámbialo](/es/v2.0/operator-manual/ai-presets/configuration#documentos-en-otros-idiomas) antes de que la gente añada documentos.
+
+Las GPU de centro de datos (H200, H100, A100 y la RTX PRO 6000 Server Edition) no tienen ventiladores propios. Requieren un chasis de servidor diseñado para GPU con refrigeración pasiva.
 
 ## Nube
 
@@ -70,4 +78,30 @@ La Server Edition y la H200 NVL no tienen ventiladores propios: necesitan un ser
 | AWS | `g7e.4xlarge` o mayor |
 | Azure | `Standard_NC40ads_H100_v5` o `Standard_NC144ds_xl_RTXPRO6000BSE_v6` |
 
-Añade un disco de 4 TB o más, porque el que trae la máquina es temporal. En Azure, desactiva Secure Boot al crearla.
+Añade un disco de 4 TB o más, porque el que trae la máquina es temporal. En Azure, desactiva Secure Boot al crearla, salvo que su driver de NVIDIA esté firmado como se describe arriba. Para el requisito de CPU, cuenta las vCPU de la máquina.
+
+## Para tu equipo de seguridad
+
+- [Puertos y DNS](/es/v2.0/operator-manual/configuration/network/ports-and-dns) y [restricciones de red](/es/v2.0/operator-manual/configuration/network/network-restrictions)
+- [Instalación sin internet](/es/v2.0/operator-manual/installation/airgap)
+- [Cifrado de disco](/es/v2.0/operator-manual/instance-hardening/disk-encryption)
+- [Auditabilidad y gobernanza de IA](/es/v2.0/operator-manual/auditability-ai-safety/overview)
+
+## Comprueba un servidor
+
+Usa zylonctl para verificar que un servidor cumple los requisitos antes de instalar nada en él:
+
+<Tabs>
+<Tab title="Consola">
+
+Pulsa **Add instance**, escribe un nombre y el usuario y la dirección del servidor, y pulsa **Add instance**. **Overview** muestra después qué le falta al servidor. Esto no instala nada. Si no vas a usar ese servidor, quítalo en **Settings**, en **Instances**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl check ubuntu@192.0.2.10
+```
+
+</Tab>
+</Tabs>

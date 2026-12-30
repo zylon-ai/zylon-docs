@@ -1,24 +1,42 @@
 ---
 title: "Hardware requirements"
-description: "The server that Zylon needs, by use and number of people."
+description: "Recommended server configurations by workload and team size."
 ---
 
-Zylon runs AI models on your own server, with an NVIDIA GPU. Choose the server by what people will do with it, and how many they are.
+Zylon runs AI models on your own server, with an NVIDIA GPU. The right server depends on your workload and number of users. For everyday business use by up to a few hundred people, that is usually one server with one or two GPUs. Your data stays in your own infrastructure.
 
 ## Recommended servers
 
-| Use | GPU | Server |
-|---|---|---|
-| **Chat and documents**<br/>1 to 3 people | DGX Spark (128 GB) | It's a complete computer |
-| **Chat and documents**<br/>Up to 150 people | 1 × RTX PRO 6000 (96 GB) | 16 cores, 128 GB RAM, 8 TB NVMe |
-| **Chat and documents**<br/>Up to 300 people | 2 × RTX PRO 6000 (192 GB) | 16 cores or more, 256 GB RAM, 8 TB NVMe |
-| **Coding with large models,** such as DeepSeek or GLM | 8 × RTX PRO 6000 (768 GB) or 4 × H200 NVL (564 GB) | Rack server, in a room with enough power and cooling |
+- **Everyday business use:** employees working with Zylon's AI assistant to search company knowledge, analyze documents and data, create content and use connected tools.
+- **Agentic coding:** developers using AI agents to write and modify code, which needs larger models and more GPU memory.
+- **Automations and API workloads:** scheduled workflows and applications built on the Zylon API. They run alongside your users and add load.
 
-The number of people is an estimate, not a guarantee. It depends on the models that you choose and on how people use Zylon.
+| Workload | Team size | GPU | Server |
+|---|---|---|---|
+| **Everyday business use** | Around 150 users | 1 × RTX PRO 6000 (96 GB) | 16 cores, 128 GB RAM, 8 TB NVMe |
+| **Everyday business use** | Around 300 users | 2 × RTX PRO 6000 (192 GB) | 16 cores or more, 256 GB RAM, 8 TB NVMe |
+| **Agentic coding** with large models, such as DeepSeek V4.1 Flash or GLM 5.3 Flash | Dozens of users | 8 × RTX PRO 6000 (768 GB) or 4 × H200 NVL (564 GB) | Rack server, in a room with enough power and cooling |
+| **Automations and API workloads** | Based on volume, not users | Starts at 1 × RTX PRO 6000 (96 GB) | Sized with you |
 
-For coding, or for more people, [talk to us](/en/v2.0/customer-support-manual/zendesk-client-manual) before you buy.
+<Tip>
+**Not sure which server you need?** [Book a call with us](https://cal.com/zylon/demo?source=docs) before you buy. We'll check your configuration and help you estimate the budget. We recommend it above all for agentic coding, high-volume processing, applications built on the Zylon API and larger teams.
+</Tip>
+
+**Which RTX PRO 6000 should you order?** For a rack server, the Server Edition. For a tower, the Workstation Edition, or Max-Q if it has several GPUs.
+
+User numbers are total users. They are estimates, not limits. Actual capacity depends on the models you choose and how people use Zylon. These configurations are starting points: Zylon uses all the GPUs of a server, so more GPUs make room for more users and larger models.
+
+For agentic coding, what counts is how many sessions are active at the same time. If not everyone works at once, the same server can serve a larger team. If each person runs several sessions, it serves a smaller one.
+
+The default model can also run coding agents on a single GPU, but the quality of its results isn't enough for demanding work. For agentic coding, we recommend large models.
+
+Automations and API workloads share GPU capacity with your users. Light use, such as a few scheduled workflows, usually fits in the configurations above.
+
+**Evaluating Zylon or a very small team?** An NVIDIA DGX Spark (128 GB) supports everyday business use for 1 to 3 users. It's a complete system, so no separate server is needed.
 
 ## Requirements
+
+The rest of this page is for your IT team.
 
 | | Minimum | Recommended |
 |---|---|---|
@@ -27,27 +45,13 @@ For coding, or for more people, [talk to us](/en/v2.0/customer-support-manual/ze
 | RAM | 64 GB | 128 GB or more |
 | Storage | 4 TB, SSD or NVMe | 8 TB or more, NVMe |
 
-- **Operating system:** Ubuntu Server 24.04 LTS, newly installed, without other drivers or software. Ubuntu 22.04 is deprecated after Zylon 2.0.0.
-- **Secure Boot:** turned off in the firmware settings (BIOS or UEFI).
-
-### Check a server
-
-zylonctl says whether a server meets the requirements, before you install anything on it:
-
-<Tabs>
-<Tab title="Console">
-
-Press **Add instance**, type a name and the user and address of the server, and press **Add instance**. **Overview** then says what the server lacks. This installs nothing. If you won't use that server, remove it in **Settings**, under **Instances**.
-
-</Tab>
-<Tab title="Terminal">
-
-```bash
-zylonctl check ubuntu@192.0.2.10
-```
-
-</Tab>
-</Tabs>
+- **GPU memory:** the memory available to Zylon, on one GPU or added up across 2, 4 or 8 identical GPUs in the same server.
+- **Operating system:** Ubuntu Server 24.04 LTS, newly installed. Ubuntu 22.04 LTS also works with Zylon 2.0, but it's deprecated: use 24.04 for new servers.
+- **Other software:** antivirus, monitoring agents and security hardening are allowed, but they can reduce performance. Don't install NVIDIA drivers, except as described in Secure Boot.
+- **Secure Boot:** turned off by default, in the firmware settings (BIOS or UEFI). The NVIDIA driver that zylonctl installs has no signature that Secure Boot accepts, so it can't load with Secure Boot on. To keep Secure Boot on, install a signed NVIDIA driver, version 590.44.01 or newer, before Zylon. zylonctl keeps a driver that already works.
+- **Kubernetes:** Zylon runs on Kubernetes, and zylonctl sets it up on the new server. You can also [install Zylon on a cluster you already have](/en/v2.0/operator-manual/installation/existing-cluster).
+- **Maintenance:** you're responsible for the server, including its hardware, updates and repairs. Plan your [backups](/en/v2.0/operator-manual/operations/backup) from the start.
+- **DGX Spark:** an exception to the CPU and the operating system above. It has an ARM processor and comes with DGX OS, NVIDIA's own system based on Ubuntu 24.04. Keep that system, and choose the version with 4 TB of storage.
 
 ## Supported GPUs
 
@@ -59,9 +63,13 @@ zylonctl check ubuntu@192.0.2.10
 | NVIDIA A100 | 80 GB |
 | NVIDIA DGX Spark | 128 GB |
 
-The GPU decides [which AI models you can use](/en/v2.0/operator-manual/ai-presets/presets). If you put in several, use the same model for all, and two, four or eight.
+The GPU determines [which AI models you can use](/en/v2.0/operator-manual/ai-presets/presets). For multi-GPU servers, use 2, 4 or 8 identical GPUs.
 
-The Server Edition and the H200 NVL have no fans of their own: they need a server that cools them.
+The default model needs a Blackwell GPU. With an H200, H100 or A100, [choose the models](/en/v2.0/operator-manual/ai-presets/getting-started#a-new-installation) before you install Zylon.
+
+The default search model is for documents in English. If yours are in other languages, [change it](/en/v2.0/operator-manual/ai-presets/configuration#documents-in-other-languages) before people add documents.
+
+Data center GPUs (H200, H100, A100 and the RTX PRO 6000 Server Edition) have no fans of their own. They require a server chassis designed for passively cooled GPUs.
 
 ## Cloud
 
@@ -70,4 +78,30 @@ The Server Edition and the H200 NVL have no fans of their own: they need a serve
 | AWS | `g7e.4xlarge` or larger |
 | Azure | `Standard_NC40ads_H100_v5` or `Standard_NC144ds_xl_RTXPRO6000BSE_v6` |
 
-Add a disk of 4 TB or more, because the one that comes with the machine is temporary. On Azure, turn off Secure Boot when you create it.
+Add a disk of 4 TB or more, because the one that comes with the machine is temporary. On Azure, turn off Secure Boot when you create it, unless its NVIDIA driver is signed as described above. For the CPU requirement, count the machine's vCPUs.
+
+## For your security team
+
+- [Ports and DNS](/en/v2.0/operator-manual/configuration/network/ports-and-dns) and [network restrictions](/en/v2.0/operator-manual/configuration/network/network-restrictions)
+- [Installation without internet](/en/v2.0/operator-manual/installation/airgap)
+- [Disk encryption](/en/v2.0/operator-manual/instance-hardening/disk-encryption)
+- [Auditability and AI governance](/en/v2.0/operator-manual/auditability-ai-safety/overview)
+
+## Check a server
+
+Use zylonctl to verify that a server meets the requirements before installing anything on it:
+
+<Tabs>
+<Tab title="Console">
+
+Press **Add instance**, type a name and the user and address of the server, and press **Add instance**. **Overview** then shows what the server lacks. This installs nothing. If you won't use that server, remove it in **Settings**, under **Instances**.
+
+</Tab>
+<Tab title="Terminal">
+
+```bash
+zylonctl check ubuntu@192.0.2.10
+```
+
+</Tab>
+</Tabs>

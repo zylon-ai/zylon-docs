@@ -18,12 +18,12 @@ Por ejemplo, `GET /v1/platform/logs` está disponible en `https://{BASE_URL}/api
 ## Autenticación y permisos
 
 <Warning>
-**Exportar registros mediante la API requiere una clave de API de un Operator creada dentro de un gateway, en la Consola de desarrollo de Backoffice. Estas claves dan acceso a los registros desde v1.58.**
+**Exportar registros mediante la API requiere una clave de API creada por un Operator, en la Consola de desarrollo de Backoffice, dentro de un gateway del que sea miembro. Estas claves dan acceso a los registros desde v1.58.**
 
 En v1.57, las claves de API creadas por un Operator, en un gateway o en Workspace, devuelven `403 PermissionDenied` por falta del permiso `meta.backoffice`. Para exportar registros con una clave de API, actualiza a v1.58 o posterior y crea una clave nueva. Para enviar registros a un sistema externo desde v1.57, usa la [entrega de registros](/es/v1.57/operator-manual/configuration/features/log-delivery-storage).
 </Warning>
 
-El acceso con clave de API requiere v1.58 o posterior y una clave de un Operator creada dentro de un gateway. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
+El acceso con clave de API requiere v1.58 o posterior y una clave creada por un Operator dentro de un gateway del que sea miembro. Las sesiones de cuenta interactivas requieren, al menos, el rol `operator`.
 
 ```bash
 -H "Authorization: Bearer {API_TOKEN}"

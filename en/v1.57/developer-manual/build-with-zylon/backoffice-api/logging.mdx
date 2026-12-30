@@ -12,14 +12,14 @@ These endpoints are read-only. The documented API exposes `GET` operations for l
 ## Authentication and permissions
 
 <Warning>
-**Exporting logs through the API requires an Operator API key created inside a gateway, in the Backoffice Developer Console. These keys can access logs from v1.58.**
+**Exporting logs through the API requires an API key created by an Operator, in the Backoffice Developer Console, inside a gateway that the Operator is a member of. These keys can access logs from v1.58.**
 
 In v1.57, API keys created by an Operator, in a gateway or in Workspace, return `403 PermissionDenied` with the missing permission `meta.backoffice`. To export logs with an API key, upgrade to v1.58 or later and create a new key. To send logs to an external system from v1.57, use [log delivery](/en/v1.57/operator-manual/configuration/features/log-delivery-storage).
 </Warning>
 
 | Requirement | Value |
 | --- | --- |
-| API key | Operator key created inside a gateway. Requires v1.58 or later |
+| API key | Created by an Operator inside a gateway that the Operator is a member of. Requires v1.58 or later |
 | Account session | Signed in with at least the `operator` role |
 
 ```bash

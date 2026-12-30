@@ -14,7 +14,7 @@ These endpoints are read-only. The documented API exposes `GET` operations for r
 ## Authentication and permissions
 
 <Warning>
-**Exporting logs through the API requires an Operator API key created inside a gateway, in the Backoffice Developer Console.** Sign in as an Operator, open **Developer Console**, and create an API key with the **Read** scope in a gateway that your account belongs to. If your account is not a member of the gateway, requests return `401`. See [Create a key for the Backoffice API](/en/v1.59/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api).
+**Exporting logs through the API requires an API key created by an Operator, in the Backoffice Developer Console, inside a gateway that the Operator is a member of.** Sign in as an Operator, open **Developer Console**, and create an API key with the **Read** scope in that gateway. If the Operator is not an active member of the gateway, the key can still be created, but requests return `401`. See [Create a key for the Backoffice API](/en/v1.59/developer-manual/get-started/developer-console#create-a-key-for-the-backoffice-api).
 
 Keys created in Workspace under **API Tokens** do not work, even when an Operator creates them. They return `403 PermissionDenied` with the missing permission `meta.backoffice`.
 </Warning>

@@ -17,6 +17,12 @@ A diferencia de la Workspace API, estos endpoints no usan el prefijo de workspac
 
 ## Autenticación y permisos
 
+<Warning>
+**Exportar registros mediante la API requiere un acceso especial.** Los tokens de Workspace y los de cuentas Developer no permiten recuperar registros. Usa un token de SuperAdmin o un token con el scope necesario cuyo propietario sea una cuenta Operator.
+
+Para generar un token de SuperAdmin, ejecuta [`sudo zylon-cli create-api-token`](/es/v1.57/operator-manual/configuration/cli#create-api-token) en el servidor de Zylon. El comando invalida los tokens de API existentes de la cuenta integrada `admin@zylon.ai`, así que actualiza las integraciones que los usen. El token nuevo tiene acceso completo a la plataforma: guárdalo en un gestor de secretos y no lo compartas.
+</Warning>
+
 Las solicitudes requieren un token de cuenta o una sesión de cuenta con, al menos, el rol `operator`.
 
 ```bash
